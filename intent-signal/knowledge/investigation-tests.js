@@ -1,0 +1,8 @@
+const makeInvestigator=require('./investigation.js');
+async function tests(makeInvestigator){
+ const a={id:"DEC-001",revision:1,text:"No account",status:"proposed"},b={id:"CON-001",revision:1,text:"Authorized recipients only"};const calls=[];
+ const retrieval={search:async q=>{calls.push(q);return {matches:[{record:q==="permissions"?b:a}],linked:[]}}};
+ const generate=async(stage,input)=>stage==="plan"?{queries:["signup","signup"]}:stage==="review"?{followup:"permissions"}:{findings:[{kind:"inference",text:"Accountless access must retain authorization.",refs:["DEC-001@1","CON-001@1"]}],gaps:["Verification mechanism unknown"]};
+ const inv=makeInvestigator(retrieval,generate);let n=0;const check=x=>{if(!x)throw Error("failed");n++};const x=await inv.investigate("share documents");check(calls.join(",")==="share documents,signup,permissions");check(x.sources.length===2);check(x.status==="unresolved");check(x.gaps.length===1);let rejected=false;try{await makeInvestigator(retrieval,async(s,i)=>s==="synthesize"?{findings:[{kind:"evidence",text:"invented",refs:["BAD-1@1"]}],gaps:[]}:generate(s,i)).investigate("share documents")}catch(e){rejected=true}check(rejected);const empty=await makeInvestigator({search:async()=>({matches:[],linked:[]})},generate).investigate("unknown");check(empty.findings.length===0&&empty.gaps.length===1);return n;
+}
+tests(makeInvestigator).then(n=>console.log(n+' investigation checks passed')).catch(e=>{console.error(e);process.exitCode=1});
