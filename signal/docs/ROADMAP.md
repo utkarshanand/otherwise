@@ -1,0 +1,3 @@
+# Roadmap and research
+Unvalidated opportunity: evidence intelligence upstream of product memory. Interview PMs with indirect customer access; compare with document search and general-purpose AI. Measure citation accuracy, recall, contradiction precision and time to useful evidence.
+Next: improve corpus and benchmark retrieval; compare embeddings; replace rules with evaluated Claude structured outputs; investigate AWS deployment/cost; unify Intent decision schema and evidence links. Consider bidirectional change impact after validating core workflow. Before real data: authorization, tenant isolation, privacy, audit and retention.
