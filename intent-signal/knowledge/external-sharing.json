@@ -1,0 +1,68 @@
+[
+  {
+    "id": "EVID-001",
+    "type": "evidence",
+    "text": "Customers want external lawyers to review and comment on documents through a link with minimal friction.",
+    "source": "Synthetic customer discovery",
+    "revision": 1
+  },
+  {
+    "id": "JUDG-001",
+    "type": "interpretation",
+    "text": "Manual account creation creates unnecessary reviewer friction.",
+    "source": "Synthetic PM judgment",
+    "revision": 1,
+    "refs": [
+      "EVID-001@1"
+    ]
+  },
+  {
+    "id": "CON-001",
+    "type": "constraint",
+    "text": "Only authorized recipients may access shared documents.",
+    "source": "Synthetic product constraint",
+    "revision": 1
+  },
+  {
+    "id": "DEC-001",
+    "type": "decision",
+    "text": "External reviewers should not manually create an account.",
+    "rationale": "Minimize reviewer friction while preserving authorized access.",
+    "refs": [
+      "EVID-001@1",
+      "JUDG-001@1",
+      "CON-001@1"
+    ],
+    "status": "proposed",
+    "source": "Synthetic PM decision",
+    "revision": 1
+  },
+  {
+    "id": "ENG-001",
+    "type": "constraint",
+    "text": "Existing document access requires an internal authenticated session. External identity verification support has not been established.",
+    "source": "Fictional engineering note for testing",
+    "revision": 1
+  },
+  {
+    "id": "CON-002",
+    "type": "constraint",
+    "text": "Every external document access must be attributable to a verified identity in the audit trail.",
+    "source": "Fictional security policy",
+    "revision": 1
+  },
+  {
+    "id": "ENG-002",
+    "type": "constraint",
+    "text": "Current document permissions are designed for internal users; document-scoped external grants have not been validated.",
+    "source": "Fictional engineering note",
+    "revision": 1
+  },
+  {
+    "id": "EVID-002",
+    "type": "evidence",
+    "text": "Outside counsel needs to comment on individual passages without creating a separate annotated copy.",
+    "source": "Synthetic customer discovery",
+    "revision": 1
+  }
+]

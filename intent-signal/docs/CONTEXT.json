@@ -1,0 +1,55 @@
+{
+  "goal": "Help PMs make sense of product knowledge and preserve the reasoning behind new decisions.",
+  "scenario": "Synthetic secure external document sharing for lawyers; minimum friction, authorized access, no manual signup is a PM judgment; email verification not decided.",
+  "scope": [
+    "one shared store",
+    "Intent capture and human confirmation",
+    "Signal natural question and grounded investigation",
+    "new decision available to subsequent investigation"
+  ],
+  "state": {
+    "schema": "implemented",
+    "store": "implemented; 8 in-memory checks passed before relocation",
+    "capture": "manual lab implemented; browser unverified",
+    "retrieval": "semantic adapter and link traversal implemented; 4 mocked-vector checks passed before relocation",
+    "live_embeddings": "unverified",
+    "rag": "Experimental orchestration retained, disconnected from public UI. Live trial returned Invalid investigation plan.",
+    "handoff": "Implemented same-origin unresolved report transfer with source reference validation; browser roundtrip unverified",
+    "ai_capture": "Experimental adapter retained; public UI uses human selections and editable rationale in the prepared decision workspace only.",
+    "component_tests": "24 checks rerun successfully against committed source in JS harness",
+    "integration": "Code-level loop passed using real keyword retrieval, mocked LLM, in-memory storage; browser and live models not verified",
+    "guided": "Curated fixed investigation and five prepared decision questions; real shared store, human-selected decisions, handoff and keyword search.",
+    "ui": "Minimal shared visual system with progressive disclosure",
+    "orientation": "One clearly labeled fictional scenario, plain-language findings with sources, standalone decision capture, optional handoff and searchable saved records. No model downloads. Signal uses a two-pane investigation desk with persistent question/context and a dedicated findings pane; narrow screens stack and scroll to findings. Intent now restores curated decision decomposition (five topics), context, possible directions, explicit unknowns, navigable illustrative relationships and human-confirmed per-topic records. Intent entry uses one read-only prepared request and a single Explore decisions action; arbitrary manual capture is removed from the public UI."
+  },
+  "next_action": "Validate browser guided investigation → capture → save → return and search; publish prototype narrative.",
+  "open_decisions": [
+    "relevance threshold based on evaluation",
+    "model changes only if minimum product experience fails"
+  ],
+  "deferred": [
+    "employee recommendations",
+    "enterprise connectors",
+    "production authorization and tenancy",
+    "unbounded agents"
+  ],
+  "canonical_root": "main: intent-signal/",
+  "legacy_paths": "Old /intent/, /signal/ and /intent/signal.html now redirect to canonical simplified apps; originals archived under legacy/. Existing links preserved.",
+  "references": [
+    "ARCHITECTURE.md",
+    "DECISIONS.md",
+    "EVALUATION.md"
+  ],
+  "constraints": [
+    "synthetic data only",
+    "no secrets in browser",
+    "no automatic approval",
+    "no unsupported claims",
+    "preserve existing public URLs; release only after end-to-end validation",
+    "no paid API or hosting required for experiment; prioritize knowledge architecture and usability over speed or model optimization",
+    "No AI inference or model downloads in public prototype; distinguish prepared findings from real storage and retrieval."
+  ],
+  "blockers": [
+    "Live model failed plan validation; AI deferred. Browser end-to-end verification pending."
+  ]
+}
