@@ -1,0 +1,3 @@
+# Architecture
+Static intent/index.html contains UI, five fixed decision questions, synthetic evidence, predefined recommendations and illustrative dependency logic. Browser localStorage intent-v1 persists state and extra context; hash-based routes expose views. Product explorer consumes example choices. Guided walkthroughs use temporary state. Signal handoff uses versioned same-origin localStorage and intent/signal.html; separate storage from the original decision model.
+No live LLM, vector retrieval, backend, authentication or verified enterprise dependency graph. Production would need versioned decision/evidence schema, durable storage, provenance, authorization, model evaluation and migration plan.

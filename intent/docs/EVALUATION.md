@@ -1,0 +1,4 @@
+# Evaluation and next steps
+Manual regression: approve/defer a decision; verify history; change context and inspect review flags; verify product explorer reflects applicable choices; inspect library; reload saved state; run both walkthroughs and confirm independent state unchanged; import Signal record and confirm unresolved status and no duplicate. Not executed in this documentation pass.
+Research: compare successor-PM onboarding with existing docs; assess time to explain rationale, citation accuracy and decision continuity. Validate whether structured records reduce effort rather than create new documentation overhead.
+Roadmap: unified decision/evidence model, live retrieval and evaluated reasoning, source ingestion, access control and real customer pilots. These are proposals, not approved commitments.
