@@ -1,0 +1,2 @@
+# Otherwise — visual system
+Warm archival paper, forest ink, oxidised rust and soft sage. Editorial serif headlines, neutral functional body type, monospaced marginalia. Locally available serif fallbacks, no remote fonts. Thin rules and restrained geometry; no generic gradients or pill-heavy navigation. DreamsCatcher is a darkroom variant to preserve contrast for editing and media. Keep project-specific compositions and semantic state colors. Shared tokens live in otherwise.css. Browser review pending.

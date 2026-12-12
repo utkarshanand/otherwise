@@ -1,0 +1,5 @@
+# DreamsCatcher — browser adaptation
+Goal: explore a low-friction music visual editing workflow with timed lyrics, clips and visual treatment. Browser demo uses a fictional 15-second project, canvas preview, generated sample audio and motion graphics, editable timeline/captions, beat-aware editing, imported media and project JSON export.
+Architecture: static HTML/JS canvas and browser audio, transient media object URLs and in-memory state. Export is demo settings only, not the original Remotion schema; imported media not included. No live transcription or final server render. The separate dreamsCatcher repository contains the local Vite/Remotion application.
+Decision rationale inferred from implementation: zero-install demo makes portfolio experience accessible without distributing local renderer; keep limitations explicit. Historical alternatives not recovered.
+Evaluation: play/seek, edit captions and clips, reset, import media, export JSON, check mobile/browser compatibility. Not run in this pass. Future: validate creator workflow with real users, assess schema interoperability and export fidelity before promising production compatibility.
