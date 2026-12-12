@@ -1,0 +1,4 @@
+# Evaluation
+Run node signal/tests.js. Checks: relevant retrieval, known conflict, gaps, irrelevant objective, notification scenario, citation integrity and unresolved status.
+Manual browser checks required before release: guided flow, sandbox, source selection, mobile layout, handoff creates unresolved record, reload persists, duplicate report does not duplicate, notes persist, existing Intent walkthrough unchanged.
+Limitations: lexical retrieval misses synonyms and can overmatch generic words. Rules only cover known synthetic evidence; no novel reasoning, accuracy benchmark or user validation.

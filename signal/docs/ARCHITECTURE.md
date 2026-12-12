@@ -1,0 +1,4 @@
+# Architecture
+Signal index.html → engine.js (corpus, retrieval, scripted rules) → version 1 report → same-origin localStorage pending key → Intent signal.html → persisted unresolved decision list. Original source snapshots retained. Duplicate IDs ignored; pending removed after import.
+Report: version, id, objective, createdAt, status, reasoning, findings[{kind,text,sourceIds}], sources[{id,title,team,body}]. No automatic approval. Separate storage from existing Intent walkthrough. Text rendered via textContent.
+Production: authenticated server API, tenant-scoped storage, authorization before retrieval, model adapter, source-level evaluation, audit, retention and unified decision graph. Never load confidential data into this demo.

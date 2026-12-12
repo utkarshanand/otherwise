@@ -1,0 +1,4 @@
+# signal. — Know enough to decide.
+A local-first prototype for product managers investigating fragmented evidence before making decisions.
+Run from repository root: python3 -m http.server 8000, then open http://localhost:8000/signal/. Use guided walkthrough or sandbox, inspect sources, and Continue in Intent. Both apps must share an origin. No paid services or API keys. Run node signal/tests.js.
+Inputs: fictional documents and objective. Output: structured evidence report with source IDs, findings, potential conflicts and gaps. Real weighted keyword retrieval; scripted analysis cannot discover arbitrary novel contradictions. All data fictional and unrestricted. See [product](docs/PRODUCT.md), [decisions](docs/DECISIONS.md), [architecture](docs/ARCHITECTURE.md), [evaluation](docs/EVALUATION.md), [roadmap](docs/ROADMAP.md).

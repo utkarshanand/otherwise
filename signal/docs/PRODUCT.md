@@ -1,0 +1,5 @@
+# Product and vision
+PM experience with fragmented enterprise documentation and indirect customer access inspired the hypothesis that decision-makers need evidence quality and uncertainty, not just answers. No independent market validation.
+Guided shared AI search investigation or open sandbox → local retrieval → split-screen findings and originals → automatic handoff to Intent as unresolved decision. Human judgment remains responsible for approval.
+Scope: nine fictional documents, source inspection, relevant results, known contradictions and gaps, local handoff. No identities, permissions, live connectors, autonomous agents or cloud infrastructure.
+Success hypothesis: a PM can identify useful evidence, conflicts and next steps faster and with better traceability than manual search. Test against a conventional chatbot before claiming superiority.
