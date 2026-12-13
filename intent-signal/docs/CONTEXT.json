@@ -61,6 +61,39 @@
       "contextual authority"
     ],
     "status": "Proposed; no comparative results",
-    "next": "Explore time and provenance, then storage and AI consumption formats"
+    "next": "Explore time and provenance, then storage and AI consumption formats",
+    "topics": [
+      {
+        "path": "../research/anatomy/",
+        "title": "Anatomy of knowledge",
+        "status": "Working principle"
+      },
+      {
+        "path": "../research/relationships/",
+        "title": "Anatomy of relationships",
+        "status": "Working principle"
+      },
+      {
+        "path": "../research/authority/",
+        "title": "Contextual authority",
+        "status": "Working principle"
+      },
+      {
+        "path": "../research/time/",
+        "title": "Time and validity",
+        "status": "Open investigation"
+      },
+      {
+        "path": "../research/storage/",
+        "title": "Storage and AI consumption",
+        "status": "Open investigation"
+      },
+      {
+        "path": "../research/experiments/",
+        "title": "Experiments and evaluation",
+        "status": "Proposed experiment"
+      }
+    ],
+    "ui": "Research library index, separate investigations, shared editorial layout and illustrative interactive controls; no experimental results claimed."
   }
 }
