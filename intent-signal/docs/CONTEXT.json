@@ -22,7 +22,7 @@
     "ui": "Minimal shared visual system with progressive disclosure",
     "orientation": "One clearly labeled fictional scenario, plain-language findings with sources, standalone decision capture, optional handoff and searchable saved records. No model downloads. Signal uses a two-pane investigation desk with persistent question/context and a dedicated findings pane; narrow screens stack and scroll to findings. Intent now restores curated decision decomposition (five topics), context, possible directions, explicit unknowns, navigable illustrative relationships and human-confirmed per-topic records. Intent entry uses one read-only prepared request and a single Explore decisions action; arbitrary manual capture is removed from the public UI."
   },
-  "next_action": "Design equivalent synthetic workflow tasks and reviewed reference answers/relationships for the text-first versus structured comparison. Browser verification remains pending.",
+  "next_action": "Define a small representation comparison, then explore knowledge-producing workflows and AI-assisted extraction separately. No agent architecture or fixed taxonomy selected.",
   "open_decisions": [
     "relevance threshold based on evaluation",
     "model changes only if minimum product experience fails"
@@ -61,7 +61,7 @@
       "contextual authority",
       "minimum necessary structure, maximum retained context"
     ],
-    "status": "Proposed; no comparative results",
+    "status": "Exploratory design research; candidate representations and workflows, no comparative results or selected agent architecture",
     "next": "Explore time and provenance, then storage and AI consumption formats",
     "topics": [
       {
@@ -106,6 +106,11 @@
       "correction and reuse",
       "change impact"
     ],
-    "evaluation": "Compare contextual text-first retrieval and persistent inferred findings fairly against explicitly structured records; measure downstream capability quality, cost and capture/maintenance effort. No results yet."
+    "evaluation": "Separate representation experiments from capture-workflow experiments; compare text-first, enriched and candidate lightweight structured approaches fairly, including AI-assisted extraction and persistence. Measure downstream quality and effort.",
+    "capture_hypotheses": [
+      "AI-assisted extraction",
+      "workflow-native knowledge as by-product",
+      "hybrid capture with selective human review"
+    ]
   }
 }
