@@ -7,6 +7,9 @@ What levels of knowledge structure enable reliable, inspectable and useful exper
 
 AI may already interpret unstructured information when supplied with sufficient context. We are not trying to compensate for an assumed inability to understand prose. Understanding something once is different from operationalizing that understanding: exposing it in a user interface, inspecting and correcting it, preserving it and reusing it as knowledge changes. Text-first systems can also infer and persist useful structures; compare them fairly. The benefit of explicit capture-time structure, and the minimum useful amount, remain open empirical questions.
 
+## Shared fictional case study
+An enterprise document management platform primarily serves authenticated internal users. Customers request secure external sharing so lawyers can review sensitive documents and provide feedback with minimal friction. The team must consider authentication, permissions, access lifecycle and auditing. The research initially focuses on authentication: email-based verification is a proposed experiment, not an approved solution. This case is synthetic and is not a claim about any real product or customer.
+
 ## Working principles
 1. **A stable core. An extensible vocabulary.** Standardize record identity, content, provenance, revision history and relationships, not a fixed taxonomy. Types have explicit definitions and interpretation rules. Adding a type is easy; making consumers interpret it correctly is not.
 2. **Relationships have their own anatomy.** A relationship is a first-class, revisable record with identity, source, target, defined extensible type, reasoning, provenance and validity. Candidate verbs: supports, contradicts, constrains, depends_on, supersedes. Direction and revision semantics need investigation. Relationships can change without changing the underlying claims.
