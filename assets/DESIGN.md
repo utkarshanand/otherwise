@@ -9,3 +9,5 @@ One independent practice, many forms. Neutral paper, ink, electric blue and stro
 - Keep historical demos and redirects until deliberately audited; Git history archives superseded implementations.
 
 Browser visual and interaction regression review pending.
+
+External web links open in a new tab with `target="_blank" rel="noopener noreferrer"`. Internal Otherwise navigation stays in the current tab; downloads and redirects retain their intended behavior.
