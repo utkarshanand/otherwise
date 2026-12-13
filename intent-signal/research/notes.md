@@ -3,7 +3,9 @@
 Started 2026-12-12 · Ongoing · Design research, not validated findings
 
 ## Research question
-How might organizations create and preserve knowledge so both people and AI can recover context, distinguish claims from constraints, and understand why decisions were made?
+What levels of knowledge structure enable reliable, inspectable and useful experiences for humans and AI together?
+
+AI may already interpret unstructured information when supplied with sufficient context. We are not trying to compensate for an assumed inability to understand prose. Understanding something once is different from operationalizing that understanding: exposing it in a user interface, inspecting and correcting it, preserving it and reusing it as knowledge changes. Text-first systems can also infer and persist useful structures; compare them fairly. The benefit of explicit capture-time structure, and the minimum useful amount, remain open empirical questions.
 
 ## Working principles
 1. **A stable core. An extensible vocabulary.** Standardize record identity, content, provenance, revision history and relationships, not a fixed taxonomy. Types have explicit definitions and interpretation rules. Adding a type is easy; making consumers interpret it correctly is not.
@@ -18,7 +20,7 @@ How might organizations create and preserve knowledge so both people and AI can 
 - Related fields: knowledge engineering, temporal knowledge graphs, provenance, information retrieval. These are reading leads, not evidence that our model improves AI performance.
 
 ## Proposed experiment (not run)
-Compare a document-chunk retrieval baseline with a typed, relationship-aware knowledge representation of the same synthetic product scenario. Hold the source information, model and context budget constant where feasible; include a text-enriched baseline to distinguish structure from added information. Define questions involving source attribution, conflicting evidence, constraints and outdated decisions. Measure relevant evidence coverage, unsupported claims, correct attribution, constraint handling, and retrieval cost. Record failures, sample size and limitations. No results yet.
+Compare original documents with surrounding context, context-enriched text with reusable inferred findings, and explicitly typed, linked records backed by the same synthetic evidence. Hold available information, tasks, model and context budget constant where feasible. Do not artificially restrict the text-first baseline; distinguish capture-time modeling from inference-time extraction and persistence. Run equivalent tasks: answer a product question, visualize decision dependencies, inspect and correct a relationship, introduce changed knowledge, and identify affected decisions. Evaluate interpretation accuracy, relevant evidence coverage, grounding, source attribution, visual consistency and completeness, correction persistence, change-impact accuracy, latency and inference cost, plus capture/validation/maintenance effort. Use reviewed reference answers and relationships; report failures, sample size, limitations and cases where less structure is enough. No results yet.
 
 ## Open questions
 - Time: separate recorded time, effective validity and revision history?

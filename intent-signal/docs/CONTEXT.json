@@ -22,7 +22,7 @@
     "ui": "Minimal shared visual system with progressive disclosure",
     "orientation": "One clearly labeled fictional scenario, plain-language findings with sources, standalone decision capture, optional handoff and searchable saved records. No model downloads. Signal uses a two-pane investigation desk with persistent question/context and a dedicated findings pane; narrow screens stack and scroll to findings. Intent now restores curated decision decomposition (five topics), context, possible directions, explicit unknowns, navigable illustrative relationships and human-confirmed per-topic records. Intent entry uses one read-only prepared request and a single Explore decisions action; arbitrary manual capture is removed from the public UI."
   },
-  "next_action": "Design a controlled comparison of different levels of knowledge structure; continue time and provenance investigation. Browser verification remains pending.",
+  "next_action": "Design equivalent synthetic workflow tasks and reviewed reference answers/relationships for the text-first versus structured comparison. Browser verification remains pending.",
   "open_decisions": [
     "relevance threshold based on evaluation",
     "model changes only if minimum product experience fails"
@@ -96,6 +96,16 @@
       }
     ],
     "ui": "Research library index, separate investigations, shared editorial layout and illustrative interactive controls; no experimental results claimed.",
-    "positioning": "Research-led exploration; prototypes are supporting demonstrations, not the primary deliverable. Prioritize meaningful investigations and evidence over UI polish or broad visibility."
+    "positioning": "Research-led exploration; prototypes are supporting demonstrations, not the primary deliverable. Prioritize meaningful investigations and evidence over UI polish or broad visibility.",
+    "question": "What levels of knowledge structure enable more reliable, inspectable and useful experiences for humans and AI together, beyond understanding ordinary text once?",
+    "capabilities": [
+      "understanding",
+      "retrieval",
+      "visualization",
+      "traceability",
+      "correction and reuse",
+      "change impact"
+    ],
+    "evaluation": "Compare contextual text-first retrieval and persistent inferred findings fairly against explicitly structured records; measure downstream capability quality, cost and capture/maintenance effort. No results yet."
   }
 }
