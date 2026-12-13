@@ -10,6 +10,8 @@ How might organizations create and preserve knowledge so both people and AI can 
 2. **Relationships have their own anatomy.** A relationship is a first-class, revisable record with identity, source, target, defined extensible type, reasoning, provenance and validity. Candidate verbs: supports, contradicts, constrains, depends_on, supersedes. Direction and revision semantics need investigation. Relationships can change without changing the underlying claims.
 3. **Authority is contextual, not hierarchical.** Preserve who made a claim, their relationship to the subject and who validated it. Avoid universal authority scores. A security requirement, customer preference and engineering assessment carry different authority in different domains. Conflicts remain visible rather than automatically resolved.
 
+4. **Minimum necessary structure. Maximum retained context.** Preserve original information, require structure only where ambiguity has meaningful consequences, and introduce complexity only when its value is demonstrated. Relationship rationale may be optional; test whether lighter structures are sufficient. The research leads the work; prototypes support investigation rather than define success.
+
 ## Research leads
 - Anthropic, Contextual Retrieval: https://www.anthropic.com/news/contextual-retrieval — investigate how retrieval-time context enrichment compares with capture-time structure.
 - OpenAI, Inside our in-house data agent: https://openai.com/index/inside-our-in-house-data-agent/ — investigate the role of institutional knowledge and human annotations.
