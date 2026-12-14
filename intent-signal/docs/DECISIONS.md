@@ -21,3 +21,6 @@ RAG orchestration uses an injected model adapter so model choice can change inde
 | Temporary unresolved report handoff | Close loop without backend | Single browser; report not persisted as a first-class record yet |
 
 | Restore guided decision decomposition | Intent should help people navigate choices, not only record them | Five curated scenario questions and illustrative relationships; arbitrary requests remain manual until real AI is validated |
+
+## Portfolio discoverability
+Keep the research library as the primary entry point, while offering a direct jump to supporting prototypes and links to source, architecture and decision rationale. Acceptance: visitors can find these from the landing hero without changing the research scope or implying live AI. Deployment and browser verification remain pending.
