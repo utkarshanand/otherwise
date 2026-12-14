@@ -51,3 +51,6 @@ Retrieval finds information; augmentation supplies it to the model; generation i
 
 ## 5. Close the loop
 Signal sends an unresolved investigation to Intent via same-origin localStorage. Intent resolves cited source revisions, receives human decision and why, and drafts linked records. Human confirms before saving. Subsequent Signal searches read the shared store. Raw investigation report is temporary; supporting source links are persisted. Browser roundtrip remains unverified.
+
+## Public entry points
+The research landing page links directly to the supporting prototype section and public implementation, architecture and decision documentation. This is a navigation change, not a change to the runtime or AI boundary.
