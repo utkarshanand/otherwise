@@ -96,7 +96,7 @@
         "status": "Proposed experiment"
       }
     ],
-    "ui": "Research library index, separate investigations, shared editorial layout and illustrative interactive controls; no experimental results claimed. Landing page provides a direct jump to supporting prototypes and links to public source, architecture and decision rationale.",
+    "ui": "Research library index, separate investigations, shared editorial layout and illustrative interactive controls; no experimental results claimed. Landing page provides a direct jump to supporting prototypes and links to public source, architecture and decision rationale. Project wordmarks on the overview, research library, six investigation pages and both active prototype pages link to the canonical project overview.",
     "positioning": "Research-led exploration; prototypes are supporting demonstrations, not the primary deliverable. Prioritize meaningful investigations and evidence over UI polish or broad visibility.",
     "question": "What levels of knowledge structure enable more reliable, inspectable and useful experiences for humans and AI together, beyond understanding ordinary text once?",
     "capabilities": [
