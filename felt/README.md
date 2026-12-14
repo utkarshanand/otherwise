@@ -1,7 +1,15 @@
 # felt.
 
-Material Study 001 — Living Pigment, v0.1.
+A personal music studio for discovery and intentional composition. Built through making music, not through replicating a DAW feature checklist.
 
-An unlisted experimental audiovisual instrument. The user creates the form; the instrument provides the physics. Canvas 2D particle trails and Web Audio synthesis run locally, without dependencies. Pigment and disturbance influence the underlying voice; independent resonance points control pitch and stereo position. Erase removes nearby particles and voices. Sound starts disabled.
+## 0.2.0 — Soft circuit
 
-Current limitations: particle approximation rather than fluid simulation; no recording, archive or sharing; live browser and listening tests still pending. No public index entry. Iterate from firsthand creative use before expanding scope.
+Implemented: browser-based polyphonic subtractive synth; three oscillators per voice; low-pass filtering, detuning, amplitude envelope, filter modulation and feedback delay; four presets; bounded random-walk Wander control; playable scale keyboard; eight-bar, 16-step-per-bar sequencer; adjacent same-pitch steps sustain within each bar; key/scale, BPM, gate and bar-count controls; local browser persistence; live waveform.
+
+Limitations: one instrument/pattern, one-octave scale grid, no drums, arrangement, vocal recording, audio export, mixer or mastering. Space currently implements delay, not reverb. Most synth settings apply to newly triggered notes. No live listening or browser interaction verification yet.
+
+## 0.1.3 — Living pigment
+
+Original audiovisual experiment preserved at `pigment/index.html`. Canvas 2D particle trails and synthesized resonance. Sound defaults on after a user gesture. This remains a separate material study rather than a mandatory music workflow.
+
+Next iterations should respond to firsthand musical use.
