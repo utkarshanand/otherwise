@@ -50,7 +50,8 @@
     "No AI inference or model downloads in public prototype; distinguish prepared findings from real storage and retrieval."
   ],
   "blockers": [
-    "Live model failed plan validation; AI deferred. Browser end-to-end verification pending."
+    "Live model failed plan validation; AI deferred. Browser end-to-end verification pending.",
+    "Landing-page discoverability change committed; deployed rendering and browser workflow not yet verified."
   ],
   "research": {
     "notebook": "../research/notes.md",
@@ -95,7 +96,7 @@
         "status": "Proposed experiment"
       }
     ],
-    "ui": "Research library index, separate investigations, shared editorial layout and illustrative interactive controls; no experimental results claimed.",
+    "ui": "Research library index, separate investigations, shared editorial layout and illustrative interactive controls; no experimental results claimed. Landing page provides a direct jump to supporting prototypes and links to public source, architecture and decision rationale.",
     "positioning": "Research-led exploration; prototypes are supporting demonstrations, not the primary deliverable. Prioritize meaningful investigations and evidence over UI polish or broad visibility.",
     "question": "What levels of knowledge structure enable more reliable, inspectable and useful experiences for humans and AI together, beyond understanding ordinary text once?",
     "capabilities": [
