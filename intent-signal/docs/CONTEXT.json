@@ -22,7 +22,7 @@
     "ui": "Minimal shared visual system with progressive disclosure",
     "orientation": "One clearly labeled fictional scenario, plain-language findings with sources, standalone decision capture, optional handoff and searchable saved records. No model downloads. Signal uses a two-pane investigation desk with persistent question/context and a dedicated findings pane; narrow screens stack and scroll to findings. Intent now restores curated decision decomposition (five topics), context, possible directions, explicit unknowns, navigable illustrative relationships and human-confirmed per-topic records. Intent entry uses one read-only prepared request and a single Explore decisions action; arbitrary manual capture is removed from the public UI."
   },
-  "next_action": "Define a small representation comparison, then explore knowledge-producing workflows and AI-assisted extraction separately. No agent architecture or fixed taxonomy selected.",
+  "next_action": "Define a small representation comparison, then separately investigate workflow-native knowledge creation and cross-persona consumption. Explore tool-assisted investigation against a simpler baseline where justified.",
   "open_decisions": [
     "relevance threshold based on evaluation",
     "model changes only if minimum product experience fails"
@@ -51,7 +51,8 @@
   ],
   "blockers": [
     "Live model failed plan validation; AI deferred. Browser end-to-end verification pending.",
-    "Landing-page discoverability change committed; deployed rendering and browser workflow not yet verified."
+    "Landing-page discoverability change committed; deployed rendering and browser workflow not yet verified.",
+    "New thesis landing sections committed; live rendering and browser verification pending."
   ],
   "research": {
     "notebook": "../research/notes.md",
@@ -96,7 +97,7 @@
         "status": "Proposed experiment"
       }
     ],
-    "ui": "Research library index, separate investigations, shared editorial layout and illustrative interactive controls; no experimental results claimed. Landing page provides a direct jump to supporting prototypes and links to public source, architecture and decision rationale. Project wordmarks on the overview, research library, six investigation pages and both active prototype pages link to the canonical project overview.",
+    "ui": "Research library index, separate investigations, shared editorial layout and illustrative interactive controls; no experimental results claimed. Landing page provides a direct jump to supporting prototypes and links to public source, architecture and decision rationale. Project wordmarks on the overview, research library, six investigation pages and both active prototype pages link to the canonical project overview. Overview now frames the organizational problem, three pillars and illustrative bidirectional persona contributions before research and prototypes.",
     "positioning": "Research-led exploration; prototypes are supporting demonstrations, not the primary deliverable. Prioritize meaningful investigations and evidence over UI polish or broad visibility.",
     "question": "What levels of knowledge structure enable more reliable, inspectable and useful experiences for humans and AI together, beyond understanding ordinary text once?",
     "capabilities": [
@@ -112,6 +113,17 @@
       "AI-assisted extraction",
       "workflow-native knowledge as by-product",
       "hybrid capture with selective human review"
-    ]
+    ],
+    "thesis": {
+      "status": "Hypothesis; not validated",
+      "asset": "Accumulating organizational knowledge; applications are possible interfaces",
+      "pillars": {
+        "creation": "How can useful knowledge emerge naturally from everyday work?",
+        "representation": "How should that knowledge be organized, connected and maintained?",
+        "consumption": "How can different people and AI systems use that knowledge meaningfully?"
+      },
+      "possibilities": "Product, engineering, design and sales could consume and contribute knowledge within their existing workflows, with provenance, permissions and validation.",
+      "architecture": "Tool-assisted investigation and MCP are possible mechanisms; no agent, database or integration architecture selected."
+    }
   }
 }
