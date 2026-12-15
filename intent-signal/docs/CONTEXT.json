@@ -52,7 +52,8 @@
   "blockers": [
     "Live model failed plan validation; AI deferred. Browser end-to-end verification pending.",
     "Landing-page discoverability change committed; deployed rendering and browser workflow not yet verified.",
-    "New thesis landing sections committed; live rendering and browser verification pending."
+    "New thesis landing sections committed; live rendering and browser verification pending.",
+    "Interactive overview journey: static and mocked-DOM checks only; browser rendering and deployment unverified."
   ],
   "research": {
     "notebook": "../research/notes.md",
@@ -97,7 +98,7 @@
         "status": "Proposed experiment"
       }
     ],
-    "ui": "Research library index, separate investigations, shared editorial layout and illustrative interactive controls; no experimental results claimed. Landing page provides a direct jump to supporting prototypes and links to public source, architecture and decision rationale. Project wordmarks on the overview, research library, six investigation pages and both active prototype pages link to the canonical project overview. Overview now frames the organizational problem, three pillars and illustrative bidirectional persona contributions before research and prototypes.",
+    "ui": "Research library index, separate investigations, shared editorial layout and illustrative interactive controls; no experimental results claimed. Landing page provides a direct jump to supporting prototypes and links to public source, architecture and decision rationale. Project wordmarks on the overview, research library, six investigation pages and both active prototype pages link to the canonical project overview. Overview now frames the organizational problem, three pillars and illustrative bidirectional persona contributions before research and prototypes. Overview streamlined around the three research pillars, interactive cross-role knowledge journey, wider possibilities, research library and supporting prototypes. The journey is a prepared four-stage illustration of five cumulative context items, not a live knowledge system.",
     "positioning": "Research-led exploration; prototypes are supporting demonstrations, not the primary deliverable. Prioritize meaningful investigations and evidence over UI polish or broad visibility.",
     "question": "What levels of knowledge structure enable more reliable, inspectable and useful experiences for humans and AI together, beyond understanding ordinary text once?",
     "capabilities": [
