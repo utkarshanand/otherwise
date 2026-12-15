@@ -2,6 +2,9 @@
 
 Started 2026-12-12 · Ongoing · Design research, not validated findings
 
+## Overarching thesis (2026-12-14)
+Organizational knowledge is the accumulating asset; individual applications are possible interfaces for creating and using it. Investigate three connected questions: **Creation** — how useful knowledge can emerge naturally from everyday work; **Representation** — how to organize, connect and maintain it without losing evidence or context; **Consumption** — how different people and AI systems can use it meaningfully in their own workflows. Product managers, engineers, designers and salespeople could each both contribute and consume knowledge. For example, a product decision could inform implementation and design, while engineering discoveries, usability evidence and sales conversations could inform later decisions. These are hypotheses, not demonstrated organizational benefits. Permission, provenance and validation remain necessary. Tool-assisted investigations and MCP are candidate mechanisms, not architectural commitments. Intent and Signal demonstrate one possible product management workflow; no centralized database or graph architecture is selected.
+
 ## Research question
 What levels of knowledge structure enable reliable, inspectable and useful experiences for humans and AI together?
 
