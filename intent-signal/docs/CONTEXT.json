@@ -1,4 +1,9 @@
 {
+  "appearance": {
+    "purpose": "Keep the reading preference consistent across the research pages and both workspaces.",
+    "implementation": "Shared assets/theme.js applies the system preference before paint and stores explicit choices under otherwise.theme. Shared theme.css overrides the site palette.",
+    "verification": "Local Chromium passed toggle and reload checks, width checks at 320, 375 and 1300 pixels, and synthetic Signal to Intent save and retrieval."
+  },
   "goal": "Help PMs make sense of product knowledge and preserve the reasoning behind new decisions.",
   "scenario": "Synthetic secure external document sharing for lawyers; minimum friction, authorized access, no manual signup is a PM judgment; email verification not decided.",
   "scope": [
