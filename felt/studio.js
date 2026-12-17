@@ -258,7 +258,7 @@ function setTool(next){
   for(const name of ['draw','stamp','split']){const b=$('#'+name+'Tool');b.classList.toggle('active',name===tool);b.setAttribute('aria-pressed',name===tool);}
   grid.dataset.tool=tool;selectNote(null);clearPreview();
 }
-$('#drawTool').onclick=()=>setTool('draw');$('#stampTool').onclick=()=>setTool('stamp');$('#splitTool').onclick=()=>setTool('split');$('#chord').onchange=()=>clearPreview();
+$('#drawTool').onclick=()=>setTool(tool==='draw'?'select':'draw');$('#stampTool').onclick=()=>setTool(tool==='stamp'?'select':'stamp');$('#splitTool').onclick=()=>setTool(tool==='split'?'select':'split');$('#chord').onchange=()=>clearPreview();
 function point(x,y,target){
   const lane=target.closest('.lane[data-midi]');if(!lane)return null;
   const r=lane.getBoundingClientRect(),value=(x-r.left)/stepPx;
