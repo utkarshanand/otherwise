@@ -17,6 +17,7 @@ Felt should make musical intention easy to turn into sound without removing crea
 | Local-first static app and isolated engine/model | Keep the prototype easy to run, test and maintain without subscriptions or network dependencies | Premature backend, account, billing or AI integration |
 | Preserve hidden intervals on bar-count change and migration keys | Reducing loop length and upgrading code should not erase compositions | Destructive clipping or overwriting legacy data |
 | Split and clipboard cut are distinct actions | Split changes note segmentation, Cut moves a selected event to a local clipboard | Ambiguous multifunction scissors |
+| One piano roll with switchable color-coded instrument layers | Preserve the chord sound while composing new parts; all layers share time, only the active layer is editable | Separate playlist, channel rack and mixer windows |
 | Horizontal pinch zoom; fixed pitch height | Time scale and pitch density are independent; keep editing predictable | Simultaneous zoom in both dimensions |
 
 ## Data and architecture
@@ -57,3 +58,14 @@ Open questions: Which moments in composition create the most friction? Does a co
 ## 0.6.0 — Instruments with character
 
 Separate instrument identity from preset selection. Ghost Keys uses a velocity-sensitive FM carrier, decaying tine partial and pitch drift, sharing the existing delay and output graph. Existing schema-5 projects default to Soft Circuit when instrument identity is absent. Instrument selection is saved alongside notes; switching stops transport and loads the selected instrument's default preset. One instrument per project remains a constraint. True reverb, stereo delay and saturation are deferred. Implementation committed; syntax, regression, live deployment and listening validation are pending.
+
+
+## 0.7.0 — Layers, not windows
+
+**Observed friction:** The first chord loop sounds promising but empty. Changing its instrument to try a melodic line destroys the existing sound. The musician needs independent parts, not additional DAW panels.
+
+**Decision:** A persistent strip of up to eight layer cards above one piano roll. The active card chooses both note and sound editing context, with inactive notes visible as non-interactive ghosts. Add menu offers three role-based sound starting points or a blank layer, without generating musical content. Per-layer mute/solo/volume, rename and confirmed removal keep essential mixing in context. The sound panel remains collapsible. The eight-layer maximum is a provisional resource limit, not a measured performance guarantee.
+
+**Architecture and preservation:** `project.js` validates/migrates schema 7; the old single-instrument project becomes a first layer. Legacy storage is untouched. Note histories are independent per layer for the session. One AudioContext and common output compressor keep scheduling in sync; each layer owns its synth graph, effects and gain. Loop end uses occupied bars across all layers, regardless of mute or solo. The current layer can change during transport. New layers start at 75% volume, migrated ones at 100%. Track removal is confirmed, not reversible. Role presets use the existing synths, not new sample instruments.
+
+**Validation:** 17 automated model/project tests passed, including migration, independent data, mixer/solo rules, round-trip persistence, loop bounds and layer cap. Syntax checks passed. Browser smoke test could not run because the Chromium binary was missing; deployed interaction, actual listening, multi-layer latency/clipping and mobile layout remain unverified. A paid release still requires durable import/export/recovery, broader instrument coverage and device testing.

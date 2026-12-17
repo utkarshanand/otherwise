@@ -3,17 +3,17 @@
 'use strict';
 class FeltSynth {
   constructor(params,bpm,instrument='soft') {
-    this.instrument=instrument; this.params=params.slice(); this.bpm=bpm; this.muted=false; this.context=null; this.voices=new Set();
+    this.instrument=instrument; this.params=params.slice(); this.bpm=bpm; this.muted=false; this.volume=100; this.context=null; this.voices=new Set();
   }
-  async resume() {
+  async resume(sharedContext=null,output=null) {
     if(!this.context) {
       const Ctor=window.AudioContext||window.webkitAudioContext;
       if(!Ctor) throw new Error('Web Audio unavailable');
-      const ac=this.context=new Ctor();
-      this.master=ac.createGain(); this.master.gain.value=this.muted?0:.55;
+      const ac=this.context=sharedContext||new Ctor();
+      this.master=ac.createGain(); this.master.gain.value=this.muted?0:.55*this.volume/100;
       const comp=ac.createDynamicsCompressor(); comp.threshold.value=-18; comp.ratio.value=4;
       this.analyser=ac.createAnalyser(); this.analyser.fftSize=1024;
-      this.master.connect(comp).connect(this.analyser).connect(ac.destination);
+      this.master.connect(comp).connect(this.analyser).connect(output||ac.destination);
       this.dry=ac.createGain(); this.dry.gain.value=.7; this.dry.connect(this.master);
       this.wet=ac.createGain(); this.wet.connect(this.master);
       this.delay=ac.createDelay(2); this.feedback=ac.createGain(); this.feedback.gain.value=.32;
@@ -34,8 +34,11 @@ class FeltSynth {
   }
   setMuted(muted) {
     this.muted=muted;
-    if(this.context)this.master.gain.setTargetAtTime(muted?0:.55,this.context.currentTime,.06);
+    this.updateGain();
   }
+  setVolume(volume){this.volume=volume;this.updateGain();}
+  updateGain(){if(this.context)this.master.gain.setTargetAtTime(this.muted?0:.55*this.volume/100,this.context.currentTime,.035);}
+  dispose(){this.stopAll();if(this.context){this.master.disconnect();this.analyser.disconnect();this.feedback.disconnect();this.delay.disconnect();}}
   voice(m,t,duration,velocity=96) {
     if(this.instrument==='ghost')return this.ghostVoice(m,t,duration,velocity);
     const ac=this.context;if(!ac)return null;
@@ -94,3 +97,4 @@ class FeltSynth {
 }
 root.FeltSynth=FeltSynth;
 })(globalThis);
+
