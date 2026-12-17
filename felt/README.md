@@ -10,7 +10,7 @@ Choose Stamp, select a chord type (triads, suspended, sevenths, sixths, add9 and
 
 Decision: a stamp is a starting point rather than a locked chord object. No AI, automatic harmony, track arrangement or progression generation added. One-bar editing, a single synthesizer and sixteenth-note snapping remain intentional prototype constraints.
 
-Evaluation: script syntax and isolated chord logic checks passed for minor ninth and major seventh, separate note IDs, bar-end duration, overlap/range rejection, one undo snapshot and audition invocation. Live browser interaction, audio quality and musical workflow still need firsthand validation.
+Evaluation: script syntax and isolated chord logic checks passed for minor ninth and major seventh, separate note IDs, bar-end duration, overlap/range rejection, one undo snapshot and audition invocation. Live desktop verification confirmed the redesigned workspace, hover preview, F-sharp minor ninth placement as five separate notes, waveform activity, one-action undo and sidebar collapse. Mobile interaction, listening quality and the full composition workflow still need firsthand validation.
 
 ## 0.3.0 — Chromatic piano roll
 
