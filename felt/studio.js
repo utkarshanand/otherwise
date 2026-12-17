@@ -15,7 +15,7 @@ let page=0,selected=null,editTick=0,defaultVelocity=96,drawLength=4,stampLength=
 let history=[],future=[],clipboard=null,pasteArmed=false,drag=null,preview=null,stepPx=0,zoomManual=false,muted=false,wander=false,wanderTimer;
 let playing=false,step=0,nextTime=0,visuals=[],timer,run=0,lastVisual=null;
 const held=new Map(),grid=$('#grid'),wrap=$('.gridwrap'),status=$('#feedback'),saveStatus=$('#saveStatus');
-const limit=()=>barCount*BAR, noteName=m=>names[m%12]+(Math.floor(m/12)-1);
+const limit=()=>barCount*BAR, loopEnd=()=>Math.min(limit(),Math.max(BAR,Math.ceil(Math.max(0,...notes.filter(n=>n.start<limit()).map(n=>n.start+n.len))/BAR)*BAR)), noteName=m=>names[m%12]+(Math.floor(m/12)-1);
 const length=()=>tool==='stamp'?stampLength:drawLength;
 const chosen=()=>notes.find(n=>n.id===selected);
 const setStatus=message=>{status.textContent=message;};
@@ -65,8 +65,8 @@ function schedule() {
   if(nextTime<ac.currentTime-.2)nextTime=ac.currentTime+.03;
   while(nextTime<ac.currentTime+.12){
     const dt=60/bpm/4;
-    for(const n of M.eventsAt(notes,step,limit()))synth.voice(n.m,nextTime,dt*(n.len-.12),n.vel);
-    visuals.push({time:nextTime,tick:step});nextTime+=dt;step=(step+1)%limit();
+    for(const n of M.eventsAt(notes,step,loopEnd()))synth.voice(n.m,nextTime,dt*(n.len-.12),n.vel);
+    visuals.push({time:nextTime,tick:step});nextTime+=dt;step=(step+1)%loopEnd();
   }
 }
 function stop() {
@@ -413,7 +413,7 @@ addEventListener('keydown',e=>{
   if(modifier&&(key==='x'||key==='c')&&chosen()){e.preventDefault();copySelected(key==='x');return;}
   if(modifier&&key==='v'&&clipboard){e.preventDefault();pasteAt();return;}
   if((e.key==='Delete'||e.key==='Backspace')&&chosen()){e.preventDefault();deleteSelected();return;}
-  if(e.code==='Space'&&!/BUTTON|A/.test(e.target.tagName)&&!e.repeat){e.preventDefault();$('#play').click();return;}
+  if(e.code==='Space'&&!e.target.closest('.key')&&!e.repeat){e.preventDefault();$('#play').click();return;}
   if(e.key==='Escape'){cancelDrag();pasteArmed=false;$('#paste').setAttribute('aria-pressed','false');$('#paste').classList.remove('active');selectNote(null);clearPreview();return;}
   if(chosen()&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)&&!modifier){
     e.preventDefault();const n=chosen(),dx=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0,dy=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0;
