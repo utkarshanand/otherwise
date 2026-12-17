@@ -11,7 +11,7 @@ const defs=['Shape','Detune','Filter','Envelope','Motion','Space'];
 const STORAGE='felt-studio-050', ROW=25, KEY=64;
 let uid=0;const id=()=>Date.now().toString(36)+'-'+(++uid);
 let params=presets.haze.slice(),notes=[],barCount=8,bpm=84,root=5,mode='minor',preset='haze';
-let page=0,selected=null,editTick=0,defaultVelocity=96,drawLength=4,stampLength=16,tool='draw',highlight=true;
+let page=0,selected=null,editTick=0,defaultVelocity=96,drawLength=4,stampLength=16,tool='select',highlight=true;
 let history=[],future=[],clipboard=null,pasteArmed=false,drag=null,preview=null,stepPx=0,zoomManual=false,muted=false,wander=false,wanderTimer;
 let playing=false,step=0,nextTime=0,visuals=[],timer,run=0,lastVisual=null;
 const held=new Map(),grid=$('#grid'),wrap=$('.gridwrap'),status=$('#feedback'),saveStatus=$('#saveStatus');
@@ -247,6 +247,7 @@ function renderGrid(){
   if(!stepPx)stepPx=defaultStep();setGridSize();paintNotes();wrap.scrollTop=top;wrap.scrollLeft=left;
 }
 function defaultMessage(){
+  if(tool==='select')return 'Drag to select notes · drag notes to move · trim either edge';
   if(tool==='stamp')return 'Hover to preview · Click the root pitch to stamp';
   if(tool==='split')return 'Click within a note to split it at the nearest grid step';
   return 'Click to draw · Drag to move · Trim either edge · Pinch to zoom';
@@ -299,6 +300,7 @@ function activate(p,pointer,allowDrag){
     const events=chordAt(p),issue=chordIssue(events);if(issue){setStatus(issue);return;}
     selected=null;replaceNotes([...notes,...events.map(n=>({...n,id:id()}))],chordLabel(p.m)+' placed · '+events.length+' notes');auditionChord(events);return;
   }
+  if(tool==='select'){selectNote(null);return;}
   const event=M.drawAt(notes,p.m,p.tick,length(),defaultVelocity,limit());
   if(!event){setStatus('This pitch is already occupied');return;}
   const before=M.snapshot(notes),created={...event,id:id()};notes.push(created);selected=created.id;paintNotes();audition(created.m,created.vel);
@@ -380,21 +382,17 @@ grid.addEventListener('contextmenu',e=>{const el=e.target.closest('.noteBlock');
 
 /* Desktop marquee and group movement; capture before single-note editor. */
 let group=new Set(), groupGesture=null;
-const groupButton=document.createElement('button');
-groupButton.textContent='Select';groupButton.type='button';
-$('#drawTool').after(groupButton);
-let selecting=false;
-function groupPaint(){grid.querySelectorAll('.noteBlock').forEach(el=>el.classList.toggle('selected',group.has(el.dataset.id)));if(group.size)$('#selection').textContent=group.size+' notes selected';}
-function groupClear(){group.clear();groupPaint();}
-groupButton.onclick=()=>{selecting=!selecting;groupButton.classList.toggle('active',selecting);groupButton.setAttribute('aria-pressed',selecting);groupClear();setStatus(selecting?'Drag a box to select notes · drag selected notes to move':'Draw mode');};
-for(const name of ['draw','stamp','split'])$('#'+name+'Tool').addEventListener('click',()=>{selecting=false;groupButton.classList.remove('active');groupButton.setAttribute('aria-pressed','false');groupClear();});
+function groupPaint(){grid.querySelectorAll('.noteBlock').forEach(el=>el.classList.toggle('selected',group.has(el.dataset.id)||el.dataset.id===selected));if(group.size)$('#selection').textContent=group.size+' notes selected';}
+function groupClear(){group.clear();selectionUI();groupPaint();}
+for(const name of ['draw','stamp','split'])$('#'+name+'Tool').addEventListener('click',()=>groupClear());
 grid.addEventListener('pointerdown',e=>{
  if(e.pointerType==='touch'||e.button!==0)return;
  const p=point(e.clientX,e.clientY,e.target);if(!p)return;
  const nid=p.block?.dataset.id;
- if(!selecting&&!e.shiftKey&&!group.has(nid)){groupClear();return;}
+ if(tool!=='select'&&!e.shiftKey&&!group.has(nid)){groupClear();return;}
  e.preventDefault();e.stopImmediatePropagation();clearPreview(false);selectNote(null);
  if(nid){
+  if(p.edge&&!e.shiftKey&&group.size<=1){groupClear();activate(p,e.pointerId,true);if(drag)grid.setPointerCapture(e.pointerId);return;}
   if(e.shiftKey){group.has(nid)?group.delete(nid):group.add(nid);groupPaint();return;}
   if(!group.has(nid)){group.clear();group.add(nid);}
   groupGesture={kind:'move',pointer:e.pointerId,x:e.clientX,y:e.clientY,sx:wrap.scrollLeft,sy:wrap.scrollTop,before:M.snapshot(notes)};
@@ -421,7 +419,7 @@ function endGroup(e,cancel=false){const g=groupGesture;if(!g||g.pointer!==e.poin
 grid.addEventListener('pointerup',e=>endGroup(e),true);
 grid.addEventListener('pointercancel',e=>endGroup(e,true),true);
 grid.addEventListener('lostpointercapture',e=>endGroup(e,true),true);
-addEventListener('keydown',e=>{if(e.key==='Escape')groupClear();},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'){groupClear();setTool('select');}},true);
 
 /* Editing actions and keyboard shortcuts */
 function deleteSelected(){
@@ -493,7 +491,7 @@ $('#example').onclick=()=>{
 };
 
 /* Visual feedback */
-keys();renderGrid();wrap.scrollTop=ROW*(MAX-72);updateHistory();saveStatus.textContent=storageReadFailed?'Storage unreadable':loadedProject?'Loaded locally':'Local project';if(loadedProject&&!storageReadFailed)saveStatus.parentElement.dataset.state='saved';
+keys();renderGrid();setTool('select');wrap.scrollTop=ROW*(MAX-72);updateHistory();saveStatus.textContent=storageReadFailed?'Storage unreadable':loadedProject?'Loaded locally':'Local project';if(loadedProject&&!storageReadFailed)saveStatus.parentElement.dataset.state='saved';
 const cv=$('#scope'),ctx=cv.getContext('2d'),wave=new Uint8Array(1024);
 function animate(){
   requestAnimationFrame(animate);
