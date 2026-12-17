@@ -1,0 +1,49 @@
+# Felt — living product document
+
+## Problem and vision
+
+The initial target is a musician who can describe an emotion or harmonic direction, yet loses momentum translating musical theory into notes. Utkarsh previously obtained chord progression guidance externally and stamped the suggested chords into a traditional piano roll, then changed voicings, sounds and melodies himself. This is firsthand workflow context, not a market-wide usability finding.
+
+Felt should make musical intention easy to turn into sound without removing creative agency. The goal is a product people could eventually choose to pay for, not just a demo. Payment willingness and a broader audience are hypotheses, not measured evidence.
+
+## Decisions and alternatives
+
+| Decision | Rationale | Alternative deferred |
+|---|---|---|
+| Chromatic events, not scale-only cells | Scale guidance is optional; the musician owns every pitch | An enforced scale |
+| Independent note events after stamping | Chords start an exploration and can be revoiced, edited or split | Locked chord blocks and automatically generated arrangements |
+| Continuous timeline with absolute musical ticks | Bars are landmarks, not containers; notes can sustain and move over boundaries | Bar-local arrays or a second overlapping-note layer |
+| Zoom controls affect view geometry only | Pinching should never modify musical timing or saved data | Rebuilding or paging patterns while zooming |
+| Local-first static app and isolated engine/model | Keep the prototype easy to run, test and maintain without subscriptions or network dependencies | Premature backend, account, billing or AI integration |
+| Preserve hidden intervals on bar-count change and migration keys | Reducing loop length and upgrading code should not erase compositions | Destructive clipping or overwriting legacy data |
+| Split and clipboard cut are distinct actions | Split changes note segmentation, Cut moves a selected event to a local clipboard | Ambiguous multifunction scissors |
+| Horizontal pinch zoom; fixed pitch height | Time scale and pitch density are independent; keep editing predictable | Simultaneous zoom in both dimensions |
+
+## Data and architecture
+
+`model.js` has no browser or audio dependencies; its public operations are tested in Node. `studio.js` owns transactions and state, including bounded note-history snapshots, view scale, transient drag state, transport and local persistence. `synth.js` owns the Web Audio graph. `studio.css` owns layout. The scheduler consumes the same absolute note events as the editor. A note crossing a bar line is triggered once, with duration capped only at the active loop end.
+
+No server or analytics is connected. Project and synth settings remain in the current browser origin. Saving may fail if storage is denied or full; the workspace reports this and does not claim successful saving. Malformed unreadable stored data is left untouched rather than overwritten. There is no cloud backup; clearing browser data can lose work. The previous project keys remain available as migration sources.
+
+## Release evaluation
+
+For every material release:
+
+- [ ] Run the dependency-free model tests and syntax checks.
+- [ ] Verify the public page after deployment.
+- [ ] Exercise draw, stamp, drag, trim, split, cut/paste, undo/redo and bar operations.
+- [ ] Verify timeline zoom anchoring, scrolling and playback across a bar boundary.
+- [ ] Verify reload, old-project migration and failure states. Avoid destructive tests against an existing user session.
+- [ ] Try trackpad and touchscreen gestures on physical devices, and test audio by listening.
+- [ ] Check keyboard operation, contrast, small-screen layout, responsiveness and audio performance.
+- [ ] Update the public release journal with actual results and open gaps.
+
+### 0.5.0 evidence
+
+Automated: 11 model tests passed and all JavaScript files passed syntax checks. Tests cover 0.2 and 0.3/0.4 migration with hidden bars, chord formula/range, movement and both trims across boundaries, collisions, splitting, clear/repeat interval preservation, playback crossing, zoom anchoring and malformed event normalization. These are logic tests; they do not prove real-device gesture feel, audio quality, storage quotas or browser rendering.
+
+## Path to a paid product
+
+Keep learning through the first complete instrumental workflow. A usable paid release needs at least a clear reason to choose Felt over alternatives, reliable project ownership/recovery and audio output, predictable editing, robust desktop/mobile support where promised, accessible controls, performance testing, privacy/security review, user onboarding, and a clear licensing/payment/support plan. Export/import and durable recovery should precede accepting money for saved compositions. Monetization is a product decision to validate with people, not a reason to bolt on premature billing. No pricing model has been selected.
+
+Open questions: Which moments in composition create the most friction? Does a continuous piano roll improve creative flow? Are stamp, voicing and synthesis enough for someone to want to return? Where is harmonic assistance helpful without generating the music for the musician?
