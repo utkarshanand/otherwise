@@ -20,7 +20,7 @@ const setStatus=message=>{status.textContent=message;};
 function load() {
   try {
     const raw=localStorage.getItem(STORAGE),old30=localStorage.getItem('felt-studio-030'),old20=localStorage.getItem('felt-studio-020');
-    const data=JSON.parse(raw||old30||old20||'null'); if(!data)return;
+    const data=JSON.parse(raw||old30||old20||'null'); if(!data)return;loadedProject=true;
     if(Array.isArray(data.params)&&data.params.length===6)params=data.params.map(x=>clamp(Number(x)||0,0,100));
     bpm=clamp(Number(data.bpm)||84,45,200);root=clamp(Math.round(Number(data.root)||0),0,11);
     mode=Object.hasOwn(scales,data.mode)?data.mode:'minor';
@@ -29,7 +29,7 @@ function load() {
     notes=raw?M.normalize(data.notes,id):M.migratePattern(data.pattern,old30?30:20,id,root,scales[mode]);
   } catch(error){setStatus('Could not read local project. Existing storage has not been deleted.');saveStatus.textContent='Storage unreadable';saveStatus.parentElement.dataset.state='error';storageReadFailed=true;}
 }
-let storageReadFailed=false;
+let storageReadFailed=false,loadedProject=false;
 function save() {
   if(storageReadFailed){saveStatus.textContent='Storage unreadable';return;}
   try{localStorage.setItem(STORAGE,JSON.stringify({schema:5,params,notes,bpm,root,mode,barCount,preset}));saveStatus.textContent='Saved locally';saveStatus.parentElement.dataset.state='saved';}
@@ -47,11 +47,11 @@ function replaceNotes(next,message) {
   clearPreview(false);paintNotes();commit(before,message);
 }
 function undo() {
-  if(!history.length)return;
+  if(drag)cancelDrag();if(!history.length)return;
   future.push(M.snapshot(notes));notes=history.pop();selected=null;clearPreview(false);paintNotes();updateHistory();setStatus('Last edit undone');save();
 }
 function redo() {
-  if(!future.length)return;
+  if(drag)cancelDrag();if(!future.length)return;
   history.push(M.snapshot(notes));notes=future.pop();selected=null;clearPreview(false);paintNotes();updateHistory();setStatus('Edit restored');save();
 }
 
@@ -135,9 +135,11 @@ function setGridSize(){
   $('#zoomValue').textContent=(Math.min(barCount,bars)).toFixed(1).replace(/\.0$/,'')+' bars';
   $('#zoomOut').disabled=stepPx<=fitStep()+.01;$('#zoomIn').disabled=stepPx>=96;
 }
-function zoomTo(raw,localX=available()/2,anchor=(wrap.scrollLeft+localX)/stepPx) {
+function zoomTo(raw,localX=available()/2,anchor) {
   clearPreview(false);
-  stepPx=clamp(raw,fitStep(),Math.max(96,fitStep()));zoomManual=true;setGridSize();wrap.scrollLeft=Math.max(0,anchor*stepPx-localX);
+  const next=clamp(raw,fitStep(),Math.max(96,fitStep()));
+  const scroll=anchor===undefined?M.scrollForAnchor(wrap.scrollLeft,localX,stepPx,next):Math.max(0,anchor*next-localX);
+  stepPx=next;zoomManual=true;setGridSize();wrap.scrollLeft=scroll;
 }
 function zoomBy(factor,localX=available()/2){zoomTo(stepPx*factor,localX);}
 function timelineX(clientX){const rect=wrap.getBoundingClientRect();return Number.isFinite(clientX)?clamp(clientX-rect.left-KEY,0,available()):available()/2;}
@@ -425,7 +427,7 @@ $('#example').onclick=()=>{
 };
 
 /* Visual feedback */
-keys();renderGrid();wrap.scrollTop=ROW*(MAX-72);updateHistory();saveStatus.textContent=storageReadFailed?'Storage unreadable':'Local project';
+keys();renderGrid();wrap.scrollTop=ROW*(MAX-72);updateHistory();saveStatus.textContent=storageReadFailed?'Storage unreadable':loadedProject?'Loaded locally':'Local project';if(loadedProject&&!storageReadFailed)saveStatus.parentElement.dataset.state='saved';
 const cv=$('#scope'),ctx=cv.getContext('2d'),wave=new Uint8Array(1024);
 function animate(){
   requestAnimationFrame(animate);

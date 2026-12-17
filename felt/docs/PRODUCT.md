@@ -42,6 +42,8 @@ For every material release:
 
 Automated: 11 model tests passed and all JavaScript files passed syntax checks. Tests cover 0.2 and 0.3/0.4 migration with hidden bars, chord formula/range, movement and both trims across boundaries, collisions, splitting, clear/repeat interval preservation, playback crossing, zoom anchoring and malformed event normalization. These are logic tests; they do not prove real-device gesture feel, audio quality, storage quotas or browser rendering.
 
+Live desktop browser verification: four-bar default and eight-bar Fit, zoom-in, chord preview and placement across a bar boundary, individual pitch/time movement, right-edge extension and left-edge trim, split at a bar line, cut/paste at a new pitch/time, undo/redo, playback cursor and waveform activity, persistence across refresh, and bar clearing. Temporary test notes removed. Physical-device pinch, touch interaction, subjective audio quality and complete music-making workflow remain unverified.
+
 ## Path to a paid product
 
 Keep learning through the first complete instrumental workflow. A usable paid release needs at least a clear reason to choose Felt over alternatives, reliable project ownership/recovery and audio output, predictable editing, robust desktop/mobile support where promised, accessible controls, performance testing, privacy/security review, user onboarding, and a clear licensing/payment/support plan. Export/import and durable recovery should precede accepting money for saved compositions. Monetization is a product decision to validate with people, not a reason to bolt on premature billing. No pricing model has been selected.
