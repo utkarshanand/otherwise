@@ -395,7 +395,7 @@ grid.addEventListener('pointerdown',e=>{
   if(p.edge&&!e.shiftKey&&group.size<=1){groupClear();activate(p,e.pointerId,true);if(drag)grid.setPointerCapture(e.pointerId);return;}
   if(e.shiftKey){group.has(nid)?group.delete(nid):group.add(nid);groupPaint();return;}
   if(!group.has(nid)){group.clear();group.add(nid);}
-  groupGesture={kind:'move',pointer:e.pointerId,x:e.clientX,y:e.clientY,sx:wrap.scrollLeft,sy:wrap.scrollTop,before:M.snapshot(notes)};
+  groupGesture={kind:p.edge?(p.edge.classList.contains('left')?'left':'right'):'move',pointer:e.pointerId,x:e.clientX,y:e.clientY,sx:wrap.scrollLeft,sy:wrap.scrollTop,before:M.snapshot(notes)};
  }else{
   if(!e.shiftKey)group.clear();
   const box=document.createElement('div');box.style.cssText='position:fixed;pointer-events:none;z-index:9999;border:1px solid #c5a786;background:#c5a78633';document.body.append(box);
@@ -411,11 +411,11 @@ grid.addEventListener('pointermove',e=>{
   group=new Set(g.base);grid.querySelectorAll('.noteBlock').forEach(el=>{const q=el.getBoundingClientRect();if(q.left<r&&q.right>l&&q.top<b&&q.bottom>t)group.add(el.dataset.id);});groupPaint();return;
  }
  const dx=Math.round((e.clientX-g.x+wrap.scrollLeft-g.sx)/stepPx),dy=Math.round((e.clientY-g.y+wrap.scrollTop-g.sy)/ROW);
- const rest=g.before.filter(n=>!group.has(n.id)),moved=g.before.filter(n=>group.has(n.id)).map(n=>({...n,start:n.start+dx,m:n.m-dy}));
- if(moved.some(n=>!M.fits(rest,n,limit())))return;
- notes=[...rest,...moved];g.changed=dx!==0||dy!==0;paintNotes();groupPaint();
+ const rest=g.before.filter(n=>!group.has(n.id)),moved=g.before.filter(n=>group.has(n.id)).map(n=>g.kind==='left'?({...n,start:n.start+dx,len:n.len-dx}):g.kind==='right'?({...n,len:n.len+dx}):({...n,start:n.start+dx,m:n.m-dy}));
+ if(moved.some(n=>n.len<1||!M.fits([...rest,...moved.filter(o=>o.id!==n.id)],n,limit())))return;
+ notes=[...rest,...moved];g.changed=dx!==0||(g.kind==='move'&&dy!==0);paintNotes();groupPaint();
 },true);
-function endGroup(e,cancel=false){const g=groupGesture;if(!g||g.pointer!==e.pointerId)return;e.stopImmediatePropagation();groupGesture=null;g.box?.remove();if(g.kind==='move'){if(cancel){notes=g.before;paintNotes();}else if(g.changed)commit(g.before,'Notes moved together');}groupPaint();}
+function endGroup(e,cancel=false){const g=groupGesture;if(!g||g.pointer!==e.pointerId)return;e.stopImmediatePropagation();groupGesture=null;g.box?.remove();if(g.kind!=='box'){if(cancel){notes=g.before;paintNotes();}else if(g.changed)commit(g.before,g.kind==='move'?'Notes moved together':'Notes resized together');}groupPaint();}
 grid.addEventListener('pointerup',e=>endGroup(e),true);
 grid.addEventListener('pointercancel',e=>endGroup(e,true),true);
 grid.addEventListener('lostpointercapture',e=>endGroup(e,true),true);
