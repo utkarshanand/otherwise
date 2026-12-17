@@ -25,6 +25,10 @@ Felt should make musical intention easy to turn into sound without removing crea
 
 No server or analytics is connected. Project and synth settings remain in the current browser origin. Saving may fail if storage is denied or full; the workspace reports this and does not claim successful saving. Malformed unreadable stored data is left untouched rather than overwritten. There is no cloud backup; clearing browser data can lose work. The previous project keys remain available as migration sources.
 
+## Mandatory development standard
+
+Every material release must document the user problem, rationale, alternatives and trade-offs; maintain modular architecture and backward compatibility; run regression tests and real interaction checks; and update the public versioned release journal with evidence and known limitations. Creative validation means making actual music with the feature, not merely confirming that audio is emitted. Distinguish implemented, deployed, technically verified and creatively validated states. Any unmet gate must be explicitly disclosed; never describe an unverified release as validated.
+
 ## Release evaluation
 
 For every material release:
