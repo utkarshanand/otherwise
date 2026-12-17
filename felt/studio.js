@@ -423,6 +423,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){groupClear();setTool('select
 
 /* Editing actions and keyboard shortcuts */
 function deleteSelected(){
+  if(group.size){const ids=new Set(group);group.clear();selected=null;replaceNotes(notes.filter(n=>!ids.has(n.id)),ids.size+' notes deleted');groupPaint();return;}
+
   const n=chosen();if(!n)return;selected=null;replaceNotes(notes.filter(o=>o.id!==n.id),'Note deleted');
 }
 function copySelected(cut=false){
@@ -456,7 +458,7 @@ addEventListener('keydown',e=>{
   if(modifier&&key==='y'){e.preventDefault();redo();return;}
   if(modifier&&(key==='x'||key==='c')&&chosen()){e.preventDefault();copySelected(key==='x');return;}
   if(modifier&&key==='v'&&clipboard){e.preventDefault();pasteAt();return;}
-  if((e.key==='Delete'||e.key==='Backspace')&&chosen()){e.preventDefault();deleteSelected();return;}
+  if((e.key==='Delete'||e.key==='Backspace')&&(chosen()||group.size)){e.preventDefault();deleteSelected();return;}
   if(e.code==='Space'&&!e.target.closest('.key')&&!e.repeat){e.preventDefault();$('#play').click();return;}
   if(e.key==='Escape'){cancelDrag();pasteArmed=false;$('#paste').setAttribute('aria-pressed','false');$('#paste').classList.remove('active');selectNote(null);clearPreview();return;}
   if(chosen()&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)&&!modifier){
