@@ -32,3 +32,47 @@
 .intent-workspace main,.intent-workspace header{max-width:1200px}.intent-workspace main{padding-top:28px}.intent-workspace .hero{grid-template-columns:minmax(0,1fr) 120px;margin-bottom:12px}.intent-workspace .hero h1{font-size:clamp(36px,4vw,51px)}.intent-workspace .hero .intro{max-width:75ch;font-size:15px}.intent-workspace #start,.intent-workspace #capture{max-width:740px}.intent-workspace #start .composer .muted{font:12px/1.5 var(--ow-body);text-transform:none;margin:12px 0 0}.intent-case{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:16px 0 22px}.intent-case h2{font-size:27px;margin:4px 0}.decision-desk{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(0,2fr) minmax(175px,1fr);gap:22px;align-items:start}.decision-index,.decision-relationships{min-width:0}.decision-detail{min-width:0;padding:0 22px;border-left:1px solid var(--line);border-right:1px solid var(--line)}.decision-detail h2{font-size:30px;margin:8px 0 12px}.decision-detail p{font-size:14px}.topic-button{display:block;width:100%;text-align:left;color:var(--ink);background:transparent;border-bottom:1px solid var(--line);padding:10px 8px;border-radius:0;font-size:14px}.topic-button small{display:block;font-size:11px;margin-top:2px}.topic-button[aria-current=true]{background:var(--ow-soft);border-left:2px solid var(--rust)}.topic-button:hover:not(:disabled){background:var(--ow-soft)}#topic-progress{margin-top:10px}#options legend{font-weight:600;font-size:13px;margin:10px 0 4px}#options label{display:flex;align-items:start;gap:7px;border:1px solid var(--line);background:var(--paper);padding:10px;font-size:14px;margin:6px 0;font-weight:400}#options input{accent-color:var(--accent);margin-top:4px}#guided-why{border:1px solid var(--line);background:var(--paper);padding:10px;font-size:14px}.relationship-root{display:block;background:var(--accent);color:white;padding:12px;font-size:14px}.relationship-branch{border-left:1px solid var(--line);margin-left:12px;padding:10px 0 2px 12px}.relationship-branch button{font-size:13px;text-align:left;padding:7px 10px;min-height:34px;width:100%}.relationship-branch p{font-size:12px;color:var(--muted);margin:7px 0}.decision-relationships>.muted{font-size:11px;margin-top:12px}.intent-workspace #review{max-width:720px}@media(max-width:900px){.decision-desk{grid-template-columns:minmax(145px,.8fr) minmax(0,2fr)}.decision-relationships{grid-column:2}.decision-detail{border-right:0;padding-right:0}}@media(max-width:600px){.decision-desk{grid-template-columns:1fr;gap:15px}.decision-detail,.decision-relationships{grid-column:auto;border:0;padding:0}.decision-index #topic-list{display:flex;flex-wrap:wrap;gap:6px}.topic-button{width:auto;border:1px solid var(--line);padding:7px 9px}.topic-button small{display:none}.intent-workspace .hero{grid-template-columns:minmax(0,1fr) 80px;gap:12px}.intent-case{align-items:flex-start;flex-direction:column}.decision-relationships{border-top:1px solid var(--line);padding-top:12px}}
 
 .intent-workspace #request[readonly]{cursor:default;min-height:76px}.intent-workspace #request::placeholder{color:var(--ink);opacity:1}.intent-workspace #start .composer{box-shadow:none}
+
+/* Focused prototype entry: no introductory hero or extra start step. */
+.focused-app header nav{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.focused-app header strong{font:400 italic 30px/1 var(--ow-display);letter-spacing:-.05em}
+.focused-app main{padding-top:26px;padding-bottom:36px}
+.focused-app .app-heading{margin:0 0 24px;max-width:950px}
+.focused-app .app-heading .eyebrow{margin-bottom:8px}
+.focused-app .app-heading h1{font:400 clamp(34px,4.3vw,53px)/1.06 var(--ow-display);letter-spacing:-.04em;margin:0}
+.focused-app .app-description{font-size:14px;color:var(--muted);margin:9px 0 0}
+.focused-app .focused-investigation{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px}
+.focused-app .finding-overview{border:1px solid var(--line);background:var(--ow-soft);padding:20px}
+.finding-overview h2{font:400 clamp(24px,2.75vw,34px)/1.13 var(--ow-display);margin:0 0 10px;letter-spacing:-.025em}
+.finding-overview>p:not(.eyebrow){font-size:15px;margin:0 0 13px}
+.finding-overview .next-question-label{border-top:1px solid var(--line);padding-top:12px;margin:14px 0 6px}
+#handoff-action{margin-top:16px}
+.focused-app .investigation-output{border-left:0;padding:0;min-height:0}
+.focused-app .output-header{align-items:baseline}
+.focused-app .output-header h2{font:400 25px/1.15 var(--ow-display);margin:0}
+.focused-app #results>article{padding:15px 0}
+.focused-app #results h3{font-size:24px}
+.focused-app #results p{margin-bottom:5px}
+.focused-app #results summary,.focused-app #search-panel>summary{font-size:14px}
+.focused-app #results article details{margin-top:8px}
+.focused-app #results article details[open]{border-left:2px solid var(--ow-accent);padding-left:12px}
+.focused-app .open-gaps{margin:12px 0 0;padding-top:0;border:0}
+.focused-app .open-gaps p{padding-left:12px;margin:10px 0 0}
+.focused-app .decision-desk{grid-template-columns:minmax(150px,230px) minmax(0,1fr);gap:22px}
+.focused-app .decision-index{position:sticky;top:14px}
+.focused-app .decision-detail{border-right:0;padding:0 0 0 22px;max-width:850px}
+.focused-app .decision-detail h2{font:400 clamp(26px,3vw,36px)/1.15 var(--ow-display);margin:0 0 9px}
+.focused-app .decision-context{font-size:15px;max-width:74ch;margin-bottom:9px}
+.focused-app .decision-gap{font-size:14px;color:var(--ink);background:var(--ow-soft);border-left:2px solid var(--ow-accent);padding:10px 12px;margin:11px 0}
+.focused-app .decision-evidence{border:0;margin:8px 0;padding:0}
+.focused-app .decision-evidence[open]{border-left:2px solid var(--ow-accent);padding-left:12px}
+.focused-app .decision-evidence p{margin:8px 0}
+.focused-app #options{margin-top:16px}
+.focused-app #options label{padding:10px 12px;margin:6px 0}
+.focused-app #options label:has(input:checked){background:var(--ow-soft);border-color:var(--ow-accent)}
+.focused-app #guided-why{min-height:80px}
+.focused-app .decision-relationships{margin:18px 0 0;padding-top:12px}
+.focused-app #relationship-map{max-width:560px;margin-top:12px}
+.focused-app .decision-relationships .muted{margin-bottom:0}
+.focused-app footer{margin-top:20px}
+@media(max-width:760px){.focused-app .focused-investigation{grid-template-columns:1fr;gap:20px}.focused-app .decision-desk{grid-template-columns:1fr;gap:16px}.focused-app .decision-index{position:static}.focused-app .decision-index #topic-list{display:flex;flex-wrap:wrap;gap:6px}.focused-app .topic-button{width:auto;border:1px solid var(--line);padding:7px 9px}.focused-app .topic-button small{display:none}.focused-app .decision-detail{padding:0;border:0}.focused-app .decision-relationships{grid-column:auto}.focused-app .app-heading{margin-bottom:18px}.focused-app .finding-overview{padding:16px}.focused-app .investigation-output{border-top:1px solid var(--line);padding-top:16px}}
