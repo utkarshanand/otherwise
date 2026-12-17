@@ -5,6 +5,8 @@ const M=FeltModel, $=selector=>document.querySelector(selector), {BAR,MIN,MAX,cl
 const names=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
 const scales={minor:[0,2,3,5,7,8,10,12],major:[0,2,4,5,7,9,11,12],dorian:[0,2,3,5,7,9,10,12]};
 const presets={haze:[37,28,34,48,24,42],after:[72,34,22,22,36,32],glass:[16,14,75,35,18,55],weight:[50,18,19,8,10,9]};
+const ghostPresets={midnight:[42,25,45,48,20,65],distant:[25,45,30,65,32,80],tines:[75,12,68,24,12,30]};
+let instrument='soft';
 const defs=['Shape','Detune','Filter','Envelope','Motion','Space'];
 const STORAGE='felt-studio-050', ROW=25, KEY=64;
 let uid=0;const id=()=>Date.now().toString(36)+'-'+(++uid);
@@ -25,18 +27,19 @@ function load() {
     bpm=clamp(Number(data.bpm)||84,45,200);root=clamp(Math.round(Number(data.root)||0),0,11);
     mode=Object.hasOwn(scales,data.mode)?data.mode:'minor';
     barCount=[1,2,4,8].includes(Number(data.barCount))?Number(data.barCount):8;
-    preset=Object.hasOwn(presets,data.preset)?data.preset:'custom';
+    instrument=data.instrument==='ghost'?'ghost':'soft';
+    preset=Object.hasOwn(instrument==='ghost'?ghostPresets:presets,data.preset)?data.preset:'custom';
     notes=raw?M.normalize(data.notes,id):M.migratePattern(data.pattern,old30?30:20,id,root,scales[mode]);
   } catch(error){setStatus('Could not read local project. Existing storage has not been deleted.');saveStatus.textContent='Storage unreadable';saveStatus.parentElement.dataset.state='error';storageReadFailed=true;}
 }
 let storageReadFailed=false,loadedProject=false;
 function save() {
   if(storageReadFailed){saveStatus.textContent='Storage unreadable';return;}
-  try{localStorage.setItem(STORAGE,JSON.stringify({schema:5,params,notes,bpm,root,mode,barCount,preset}));saveStatus.textContent='Saved locally';saveStatus.parentElement.dataset.state='saved';}
+  try{localStorage.setItem(STORAGE,JSON.stringify({schema:5,params,notes,bpm,root,mode,barCount,preset,instrument}));saveStatus.textContent='Saved locally';saveStatus.parentElement.dataset.state='saved';}
   catch(error){saveStatus.textContent='Not saved';saveStatus.parentElement.dataset.state='error';setStatus('Local storage is unavailable. Keep this tab open to preserve your work.');}
 }
 load();
-const synth=new FeltSynth(params,bpm);
+const synth=new FeltSynth(params,bpm,instrument);
 function updateHistory(){ $('#undo').disabled=!history.length;$('#redo').disabled=!future.length; }
 function commit(before,message) {
   history.push(before);if(history.length>50)history.shift();future=[];updateHistory();
@@ -92,7 +95,24 @@ defs.forEach((label,i)=>{
   $('#controls').append(d);setParam(i,params[i]);
   $('#p'+i).oninput=e=>{setParam(i,+e.target.value);preset='custom';$('#preset').value=preset;save();};
 });
-$('#preset').value=preset;$('#preset').onchange=e=>{preset=e.target.value;if(presets[preset])presets[preset].forEach((v,i)=>setParam(i,v));save();};
+function refreshInstrument(){
+  const bank=instrument==='ghost'?ghostPresets:presets;
+  const labels=instrument==='ghost'?['Midnight','Distant','Tines']:['Haze','After hours','Glass','Weight'];
+  $('#preset').replaceChildren(...Object.keys(bank).map((k,i)=>new Option(labels[i],k)),new Option('Custom','custom'));
+  $('#preset').value=preset;
+  $('#instrumentChoice').value=instrument;
+  $('.instrument-heading h2').textContent=instrument==='ghost'?'Ghost keys.':'Soft circuit.';
+  const names=instrument==='ghost'?['Tines','Drift','Tone','Decay','Motion','Space']:defs;
+  names.forEach((n,i)=>document.querySelector('label[for="p'+i+'"]').textContent=n);
+}
+refreshInstrument();
+$('#instrumentChoice').onchange=e=>{
+  stop();clearInterval(wanderTimer);wander=false;$('#wander').classList.remove('active');$('#wander').setAttribute('aria-pressed','false');$('#wander').textContent='Wander';
+  instrument=e.target.value;synth.instrument=instrument;
+  const bank=instrument==='ghost'?ghostPresets:presets;preset=Object.keys(bank)[0];
+  bank[preset].forEach((v,i)=>setParam(i,v));refreshInstrument();save();
+};
+$('#preset').onchange=e=>{preset=e.target.value;const bank=instrument==='ghost'?ghostPresets:presets;if(bank[preset])bank[preset].forEach((v,i)=>setParam(i,v));save();};
 $('#wander').onclick=()=>{
   wander=!wander;$('#wander').classList.toggle('active',wander);$('#wander').setAttribute('aria-pressed',wander);$('#wander').textContent=wander?'Keep sound':'Wander';clearInterval(wanderTimer);
   if(wander){preset='custom';$('#preset').value=preset;wanderTimer=setInterval(()=>{[1,2,3,4,5].forEach(i=>setParam(i,params[i]+(Math.random()-.5)*12));save();},650);}else save();
