@@ -2,6 +2,16 @@
 
 A personal music studio for discovery and intentional composition. Built through making music, not through replicating a DAW feature checklist.
 
+## 0.4.0 — Composition workspace and chord stamping
+
+The first composition workflow is translating harmonic guidance into editable notes without requiring music-theory fluency. The instrument now occupies a compact, collapsible sidebar; transport stays at the top, and the edge-to-edge piano roll receives the remaining viewport. Bar tabs provide direct navigation and show which bars contain notes.
+
+Choose Stamp, select a chord type (triads, suspended, sevenths, sixths, add9 and ninths), then hover over a root pitch to preview and click to place. All intervals are relative to the clicked pitch, independent of the scale guide. Stamps default to a one-bar duration (adjustable), audition the chord and produce separate MIDI events, with one undo checkpoint for the whole chord. Notes remain individually editable. Stamps that overlap existing notes or exceed C2–B5 are rejected as a whole; lengths are limited by the current bar boundary. Draw mode retains its own note length. Existing 0.3.0 storage is retained.
+
+Decision: a stamp is a starting point rather than a locked chord object. No AI, automatic harmony, track arrangement or progression generation added. One-bar editing, a single synthesizer and sixteenth-note snapping remain intentional prototype constraints.
+
+Evaluation: script syntax and isolated chord logic checks passed for minor ninth and major seventh, separate note IDs, bar-end duration, overlap/range rejection, one undo snapshot and audition invocation. Live browser interaction, audio quality and musical workflow still need firsthand validation.
+
 ## 0.3.0 — Chromatic piano roll
 
 Replaced the scale-only boolean sequencer with explicit MIDI note events (pitch, start, length, velocity). Four octaves C2–B5, sixteenth-note snapping, drag to move/resize, per-note velocity, optional scale highlighting, audition, deletion, undo of structural edits, playback follow and local migration from 0.2.0. Existing synth and Wander retained. Changing key/scale now changes guides and keyboard, not existing note pitches.
