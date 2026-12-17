@@ -2,8 +2,8 @@
 (function (root) {
 'use strict';
 class FeltSynth {
-  constructor(params,bpm) {
-    this.params=params.slice(); this.bpm=bpm; this.muted=false; this.context=null; this.voices=new Set();
+  constructor(params,bpm,instrument='soft') {
+    this.instrument=instrument; this.params=params.slice(); this.bpm=bpm; this.muted=false; this.context=null; this.voices=new Set();
   }
   async resume() {
     if(!this.context) {
@@ -37,6 +37,7 @@ class FeltSynth {
     if(this.context)this.master.gain.setTargetAtTime(muted?0:.55,this.context.currentTime,.06);
   }
   voice(m,t,duration,velocity=96) {
+    if(this.instrument==='ghost')return this.ghostVoice(m,t,duration,velocity);
     const ac=this.context;if(!ac)return null;
     const p=this.params.map(x=>x/100),f=440*Math.pow(2,(m-69)/12),
       env=ac.createGain(),filter=ac.createBiquadFilter(),a=ac.createOscillator(),b=ac.createOscillator(),
@@ -56,6 +57,26 @@ class FeltSynth {
     a.onended=()=>{v.ended=true;this.voices.delete(v);[...all,ag,bg,sg,filter,env,lg].forEach(n=>n.disconnect());};
     if(duration!=null)this.release(v,t+Math.max(attack,duration));
     return v;
+  }
+  ghostVoice(m,t,duration,velocity=96) {
+    const ac=this.context;if(!ac)return null;
+    const p=this.params.map(x=>x/100), f=440*2**((m-69)/12), vel=velocity/127;
+    const env=ac.createGain(), filter=ac.createBiquadFilter(), carrier=ac.createOscillator(), mod=ac.createOscillator(), depth=ac.createGain(), tine=ac.createOscillator(), tineGain=ac.createGain(), drift=ac.createOscillator(), driftGain=ac.createGain();
+    carrier.frequency.value=f;mod.frequency.value=f*2;tine.frequency.value=f*3.01;
+    carrier.type=mod.type=tine.type='sine';
+    depth.gain.setValueAtTime(f*(.08+p[0]*.7)*vel,t);
+    depth.gain.setTargetAtTime(f*.025,t,.18);
+    mod.connect(depth).connect(carrier.frequency);
+    tineGain.gain.setValueAtTime(.025+.13*vel*p[0],t);tineGain.gain.setTargetAtTime(0,t,.12);
+    drift.frequency.value=.22+p[4]*2;driftGain.gain.value=p[1]*13;drift.connect(driftGain).connect(carrier.detune);
+    filter.type='lowpass';filter.frequency.value=450*12**p[2];filter.Q.value=.45;
+    carrier.connect(filter);tine.connect(tineGain).connect(filter);filter.connect(env);env.connect(this.dry);env.connect(this.delay);
+    const attack=.006+p[3]*.035,release=.15+p[3]*1.3;
+    env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(.115*vel,t+attack);env.gain.setTargetAtTime(.035*vel,t+attack,.55+p[3]);
+    const all=[carrier,mod,tine,drift],v={env,all,release,ended:false,start:t,releaseAt:Infinity};
+    this.voices.add(v);all.forEach(o=>o.start(t));
+    carrier.onended=()=>{v.ended=true;this.voices.delete(v);[...all,env,filter,depth,tineGain,driftGain].forEach(n=>n.disconnect());};
+    if(duration!=null)this.release(v,t+Math.max(attack,duration));return v;
   }
   release(v,t=this.context?.currentTime,quick=false) {
     if(!v||v.ended||!this.context)return;
