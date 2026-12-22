@@ -717,6 +717,7 @@ function focusLayer(layerId,tick){
   wrap.scrollTop=ROW*(MAX-A.focusPitch(notes,tick,limit()));
   if(!notes.some(n=>n.start<limit())){setTool('draw');setStatus('Click an empty pitch to add a note · scroll for more octaves');}
   else setStatus('Select or Draw notes · scroll for more octaves');
+  const row=[...$('#arrangementRows').children].find(r=>r.dataset.layer===layerId);row?.scrollIntoView({block:'nearest',inline:'nearest'});
   wrap.focus({preventScroll:true});
 }
 $('#arrangementView').onclick=()=>setWorkspaceView('overview');

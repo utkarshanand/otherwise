@@ -90,3 +90,6 @@ button,select,input{font:inherit;color:var(--ink)}button,select{border:1px solid
 .editor[data-view="focused"] .gridwrap{min-height:96px}
 @media(max-width:740px){.layerbar{flex-wrap:wrap}.workspace-actions{gap:4px}.workspace-actions button{font-size:11px;padding:5px 6px}.view-switch button{padding:5px 6px}.arrangement{--track-label:105px;padding:8px;}.arrangement-ruler,.arrangement-row{gap:5px}.arrangement-ruler{top:-8px}.arrangement-label{padding:3px 5px}.arrangement-title strong{font-size:12px}.arrangement-title small{font-size:9px}.arrangement-row{height:74px}.arrangement-mix button{padding:3px 4px}.editor[data-view="focused"] .arrangement{max-height:22dvh;padding:4px 8px}.editor[data-view="focused"] .arrangement-ruler{top:-4px}.editor[data-view="focused"] .arrangement-row{height:60px}.detail-header{padding:5px 8px}.editor[data-view="focused"] .gridwrap{min-height:80px}}
 @media(max-height:620px){.editor[data-view="focused"] .arrangement{max-height:110px;min-height:64px}.editor[data-view="focused"] .arrangement-row{height:57px}}
+
+/* With layer cards hidden, the menus sit at the left of the workspace. */
+.editor:not([data-view="piano"]) .layer-menu .layer-popover{left:0;right:auto}
