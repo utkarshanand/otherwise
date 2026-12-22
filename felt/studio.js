@@ -8,6 +8,7 @@ const {presets,ghostPresets,STORAGE}=P;
 const defs=['Shape','Detune','Filter','Envelope','Motion','Space'];
 let ROW=25;const KEY=64;
 let viewMode='overview';
+let voicingOpen=false,voicing=null;
 let uid=0;const id=()=>Date.now().toString(36)+'-'+(++uid);
 let params,notes,barCount,bpm,root,mode,preset,instrument,layers=[],activeLayerId;
 const activeLayer=()=>layers.find(l=>l.id===activeLayerId);
@@ -329,7 +330,7 @@ function paintLayerGhosts(){
 function paintNotes(){
   grid.querySelectorAll('.noteBlock').forEach(el=>el.remove());paintLayerGhosts();
   for(const n of notes){if(n.start>=limit())continue;const lane=grid.querySelector('.lane[data-midi="'+n.m+'"]');if(lane)lane.append(makeBlock(n));}
-  selectionUI();updateBars();renderArrangement();
+  selectionUI();updateBars();renderArrangement();refreshVoicing();
 }
 function updateBars(){
   const tabs=$('#barTabs');if(tabs.children.length!==barCount){tabs.replaceChildren();for(let i=0;i<barCount;i++){const b=document.createElement('button');b.className='bar-tab';b.textContent=i+1;b.onclick=()=>changePage(i,true);tabs.append(b);}}
@@ -343,6 +344,7 @@ function updateBars(){
 function changePage(p,scroll=false){
   page=clamp(p,0,barCount-1);editTick=page*BAR;selectNote(null);updateBars();
   if(scroll){wrap.scrollLeft=page*BAR*stepPx;clearPreview();}
+  refreshVoicing(true);
 }
 function renderGrid(){
   const top=wrap.scrollTop,left=wrap.scrollLeft;clearPreview(false);grid.replaceChildren();
@@ -539,7 +541,7 @@ function endGroup(e,cancel=false){const g=groupGesture;if(!g||g.pointer!==e.poin
 grid.addEventListener('pointerup',e=>endGroup(e),true);
 grid.addEventListener('pointercancel',e=>endGroup(e,true),true);
 grid.addEventListener('lostpointercapture',e=>endGroup(e,true),true);
-addEventListener('keydown',e=>{if(viewMode!=='overview'&&!$('#sketchDialog').open&&e.key==='Escape'){groupClear();setTool('select');}},true);
+addEventListener('keydown',e=>{if(viewMode!=='overview'&&!$('#sketchDialog').open&&!e.target.closest?.('#voicingPanel')&&e.key==='Escape'){groupClear();setTool('select');}},true);
 
 /* Editing actions and keyboard shortcuts */
 function deleteSelected(){
@@ -572,7 +574,7 @@ $('#velocity').oninput=e=>{
 $('#velocity').onchange=()=>{if(velocityBefore){commit(velocityBefore,'Velocity changed');velocityBefore=null;}};
 $('#highlight').onchange=e=>{highlight=e.target.checked;renderGrid();};
 addEventListener('keydown',e=>{
-  if($('#sketchDialog').open||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if($('#sketchDialog').open||e.target.closest?.('#voicingPanel')||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
   const modifier=e.ctrlKey||e.metaKey,key=e.key.toLowerCase();
   if(viewMode==='overview'){if(e.code==='Space'&&!e.target.closest('button')&&!e.repeat){e.preventDefault();$('#play').click();}return;}
   if(modifier&&key==='z'){e.preventDefault();e.shiftKey?redo():undo();return;}
@@ -699,6 +701,7 @@ function renderArrangement(){
 function setWorkspaceView(next){
   const oldRow=ROW,oldTop=wrap.scrollTop,previous=viewMode;
   if(drag)finishDrag();if(groupGesture){const g=groupGesture;groupGesture=null;g.box?.remove();if(g.changed)commit(g.before,'Notes edited');}
+  if(next!=='focused'){voicingOpen=false;voicing=null;}
   viewMode=next;$('#editor').dataset.view=next;ROW=next==='focused'?20:25;grid.style.setProperty('--row-height',ROW+'px');
   $('#detailHeader').hidden=next!=='focused';$('#arrangementView').setAttribute('aria-pressed',next!=='piano');$('#pianoView').setAttribute('aria-pressed',next==='piano');
   if(next==='overview'){
@@ -710,10 +713,11 @@ function setWorkspaceView(next){
     if(previous==='overview')changePage(page,true);
     setStatus(defaultMessage());
   }
-  renderArrangement();
+  renderArrangement();refreshVoicing();
 }
 function focusLayer(layerId,tick){
   switchLayer(layerId);setWorkspaceView('focused');changePage(Math.floor(tick/BAR),true);editTick=tick;
+  const local=A.voicingAt(A.voicings(notes,limit()),tick);voicingOpen=!!local;voicing=null;refreshVoicing(true);
   wrap.scrollTop=ROW*(MAX-A.focusPitch(notes,tick,limit()));
   if(!notes.some(n=>n.start<limit())){setTool('draw');setStatus('Click an empty pitch to add a note · scroll for more octaves');}
   else setStatus('Select or Draw notes · scroll for more octaves');
@@ -723,6 +727,90 @@ function focusLayer(layerId,tick){
 $('#arrangementView').onclick=()=>setWorkspaceView('overview');
 $('#pianoView').onclick=()=>setWorkspaceView('piano');
 $('#collapseEditor').onclick=()=>{setWorkspaceView('overview');const row=[...$('#arrangementRows').children].find(r=>r.dataset.layer===activeLayerId);row?.querySelector('.arrangement-plot').focus();};
+
+
+/* Chord exploration is a temporary draft on top of the existing note model. */
+function startVoicing(g){
+  const original=M.snapshot(g.events);
+  voicing={layer:activeLayerId,tick:g.tick,original,draft:M.snapshot(original),selected:original[0].id};
+}
+function voicingDirty(){return voicing&&JSON.stringify(voicing.original)!==JSON.stringify(voicing.draft);}
+function refreshVoicing(preferContext=false){
+  const groups=A.voicings(notes,limit()),toggle=$('#voicingToggle'),panel=$('#voicingPanel');
+  toggle.hidden=viewMode!=='focused'||!groups.length;
+  if(viewMode!=='focused'||!groups.length||!voicingOpen){panel.hidden=true;toggle.setAttribute('aria-expanded','false');return;}
+  const byTick=groups.find(g=>g.tick===voicing?.tick);
+  const inContext=A.voicingAt(groups,editTick);
+  if(!voicing||voicing.layer!==activeLayerId||(preferContext&&inContext&&inContext.tick!==voicing.tick)||!byTick||
+      JSON.stringify(byTick.events)!==JSON.stringify(voicing.original)){
+    startVoicing((preferContext&&inContext)||byTick||inContext||groups[0]);
+  }
+  panel.hidden=false;toggle.setAttribute('aria-expanded','true');
+  const select=$('#voicingTime'),signature=groups.map(g=>g.tick+':'+g.events.length).join(',');
+  if(select.dataset.signature!==signature){
+    select.dataset.signature=signature;
+    select.replaceChildren(...groups.map(g=>new Option('Bar '+(Math.floor(g.tick/BAR)+1)+' · step '+(g.tick%BAR+1)+' · '+g.events.length+' notes',g.tick)));
+  }
+  select.value=voicing.tick;renderVoicing();
+}
+function renderVoicing(){
+  if(!voicing)return;
+  const {original,draft}=voicing,selectedTone=draft.find(n=>n.id===voicing.selected);
+  const chips=$('#voicingNotes');chips.replaceChildren(...draft.slice().sort((a,b)=>a.m-b.m).map(n=>{
+    const b=document.createElement('button');b.type='button';b.textContent=noteName(n.m);b.setAttribute('aria-pressed',n.id===voicing.selected);b.title='Select '+noteName(n.m);
+    b.onclick=()=>{voicing.selected=n.id;audition(n.m,n.vel);renderVoicing();[...chips.children].find(c=>c.textContent===noteName(n.m))?.focus();};return b;
+  }));
+  for(const [key,delta] of [['pitchDown',-1],['pitchUp',1],['octaveDown',-12],['octaveUp',12]]){
+    const test=selectedTone&&draft.map(n=>n.id===selectedTone.id?{...n,m:n.m+delta}:n);
+    $('#'+key).disabled=!test||!A.voicingEdit(notes,original,test,limit());
+  }
+  $('#removeTone').disabled=!selectedTone||draft.length<=1;
+  const candidate=$('#candidatePitch'),previous=+candidate.value;
+  const available=[];
+  for(let m=MIN;m<=MAX;m++){
+    const n={m,start:voicing.tick,len:Math.min(...original.map(n=>n.len)),vel:defaultVelocity,id:'__candidate'};
+    if(A.voicingEdit(notes,original,[...draft,n],limit()))available.push(m);
+  }
+  const key=available.join(',');
+  if(candidate.dataset.signature!==key){
+    candidate.dataset.signature=key;candidate.replaceChildren(...available.map(m=>new Option(noteName(m),m)));
+    if(available.includes(previous))candidate.value=previous;
+    else if(available.length){const target=Math.max(...draft.map(n=>n.m))+2;candidate.value=available.reduce((a,b)=>Math.abs(b-target)<Math.abs(a-target)?b:a);}
+  }
+  candidate.disabled=!available.length;$('#hearCandidate').disabled=!available.length;$('#addTone').disabled=!available.length;
+  $('#applyVoicing').disabled=!voicingDirty()||!A.voicingEdit(notes,original,draft,limit());$('#resetVoicing').disabled=!voicingDirty();
+  $('#voicingStatus').textContent=voicingDirty()?'Draft · compare with the original or Apply to the timeline.':'Select a tone to reshape it, or try adding one. Changes are a draft until Apply.';
+}
+function previewVoicing(events){
+  if(playing)stop();
+  auditionChord(events);
+}
+function candidateTone(){return {id:id(),m:+$('#candidatePitch').value,start:voicing.tick,len:Math.min(...voicing.original.map(n=>n.len)),vel:defaultVelocity};}
+function stageVoicing(next,selection){
+  if(!A.voicingEdit(notes,voicing.original,next,limit()))return;
+  voicing.draft=next;voicing.selected=selection;renderVoicing();previewVoicing(next);
+}
+$('#voicingToggle').onclick=()=>{
+  voicingOpen=!voicingOpen;if(!voicingOpen)voicing=null;refreshVoicing(true);
+};
+$('#voicingTime').onchange=e=>{
+  const g=A.voicings(notes,limit()).find(x=>x.tick===+e.target.value);if(!g)return;
+  startVoicing(g);renderVoicing();wrap.scrollLeft=g.tick*stepPx;wrap.scrollTop=ROW*(MAX-A.focusPitch(notes,g.tick,limit()));
+};
+for(const [key,delta] of [['pitchDown',-1],['pitchUp',1],['octaveDown',-12],['octaveUp',12]]){
+  $('#'+key).onclick=()=>stageVoicing(voicing.draft.map(n=>n.id===voicing.selected?{...n,m:n.m+delta}:n),voicing.selected);
+}
+$('#removeTone').onclick=()=>{const next=voicing.draft.filter(n=>n.id!==voicing.selected);stageVoicing(next,next[0]?.id);};
+$('#hearOriginal').onclick=()=>previewVoicing(voicing.original);
+$('#hearDraft').onclick=()=>previewVoicing(voicing.draft);
+$('#hearCandidate').onclick=()=>previewVoicing([...voicing.draft,candidateTone()]);
+$('#addTone').onclick=()=>{const n=candidateTone();stageVoicing([...voicing.draft,n],n.id);};
+$('#resetVoicing').onclick=()=>{voicing.draft=M.snapshot(voicing.original);voicing.selected=voicing.draft[0].id;renderVoicing();previewVoicing(voicing.draft);};
+$('#applyVoicing').onclick=()=>{
+  const next=A.voicingEdit(notes,voicing.original,voicing.draft,limit());
+  if(!next){refreshVoicing();setStatus('Chord changed in the timeline. Select it again.');return;}
+  groupClear();selected=null;replaceNotes(next,'Chord updated · Undo restores the original');refreshVoicing();
+};
 
 /* Visual feedback */
 renderLayers();refreshLayerControls();keys();renderGrid();setTool('select');wrap.scrollTop=ROW*(MAX-72);updateHistory();if(!storageReadFailed)setStatus('Choose a layer to edit its notes');saveStatus.textContent=storageReadFailed?'Storage unreadable':loadedProject?'Loaded locally':'Local project';if(loadedProject&&!storageReadFailed)saveStatus.parentElement.dataset.state='saved';

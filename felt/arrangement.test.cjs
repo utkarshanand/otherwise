@@ -27,3 +27,29 @@ test('click position maps to a bounded exact time; edit focus favors notes near 
   const notes=[n('a',41,0,16),n('b',67,32,16),n('c',83,96,16)];
   assert.equal(A.focusPitch(notes,1,64),44);assert.equal(A.focusPitch(notes,33,64),70);assert.equal(A.focusPitch(notes,50,64),70);assert.equal(A.focusPitch([],0,64),64);
 });
+
+test('voicings identify simultaneous onsets, not overlapping melodic notes',()=>{
+  const n=(id,m,start,len=8)=>({id,m,start,len,vel:96});
+  const groups=A.voicings([n('a',60,0),n('b',64,0),n('c',67,4),n('d',65,16),n('e',69,16)],32);
+  assert.deepEqual(groups.map(g=>g.tick),[0,16]);
+  assert.equal(A.voicingAt(groups,4).tick,0);
+  assert.equal(A.voicingAt(groups,17).tick,16);
+  assert.equal(A.voicingAt(groups,32),null);
+});
+
+test('voicing draft can change pitch and add notes without changing input or timing',()=>{
+  const a={id:'a',m:60,start:0,len:8,vel:90},b={id:'b',m:64,start:0,len:16,vel:100},c={id:'c',m:67,start:16,len:8,vel:80};
+  const notes=[a,b,c],draft=[{...a,m:72},b,{id:'d',m:71,start:0,len:8,vel:96}];
+  const next=A.voicingEdit(notes,[a,b],draft,32);
+  assert.deepEqual(next,[c,...draft]);assert.equal(notes[0].m,60);assert.equal(next[2].len,16);
+});
+
+test('voicing edits reject stale, colliding, duplicate and out-of-range events',()=>{
+  const a={id:'a',m:60,start:0,len:8,vel:90},b={id:'b',m:64,start:0,len:16,vel:100},c={id:'c',m:72,start:4,len:8,vel:80},notes=[a,b,c];
+  assert.equal(A.voicingEdit(notes,[a,b],[{...a,m:72},b],32),null);
+  assert.equal(A.voicingEdit(notes,[a,b],[a,{...b,m:60}],32),null);
+  assert.equal(A.voicingEdit(notes,[a,b],[{...a,m:84},b],32),null);
+  assert.equal(A.voicingEdit(notes,[{...a,m:61},b],[a,b],32),null);
+  assert.equal(A.voicingEdit(notes,[a,b],[a,{...b,id:'a'}],32),null);
+  assert.equal(A.voicingEdit(notes,[a,b],[],32),null);
+});

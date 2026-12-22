@@ -93,3 +93,16 @@ button,select,input{font:inherit;color:var(--ink)}button,select{border:1px solid
 
 /* With layer cards hidden, the menus sit at the left of the workspace. */
 .editor:not([data-view="piano"]) .layer-menu .layer-popover{left:0;right:auto}
+
+/* The chord surface is inline, reversible and leaves the full grid available. */
+.detail-actions,.voicing-top,.voicing-controls,.voicing-move,.voicing-add,.voicing-apply{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.voicing-panel{padding:8px 12px;background:#2b2721;border-bottom:1px solid var(--line);flex:0 0 auto;max-height:34dvh;overflow:auto}
+.voicing-top{gap:9px}.voicing-top label{white-space:nowrap}.voicing-top select{max-width:160px}
+#voicingNotes{display:flex;gap:4px;flex:1;flex-wrap:wrap;min-width:100px}
+#voicingNotes button{font:12px ui-monospace,monospace;color:var(--ink);border-color:#665647;background:#353027}
+#voicingNotes button[aria-pressed="true"]{background:var(--accent);color:#211b15;border-color:var(--accent)}
+.voicing-panel button,.voicing-panel select{font-size:11px;padding:5px 7px}
+.voicing-controls{margin-top:7px;gap:9px}.voicing-add{border-left:1px solid var(--line);padding-left:8px}
+.voicing-apply{margin-left:auto}.voicing-status{font-size:11px;color:var(--muted);padding-top:6px}
+#voicingToggle[aria-expanded="true"]{color:var(--accent);border-color:var(--accent)}
+@media(max-width:740px){.voicing-panel{padding:7px 8px;max-height:30dvh}.voicing-add{padding-left:0;border:0}.voicing-apply{margin-left:0}}
