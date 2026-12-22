@@ -24,3 +24,6 @@ RAG orchestration uses an injected model adapter so model choice can change inde
 
 ## Portfolio discoverability
 Keep the research library as the primary entry point, while offering a direct jump to supporting prototypes and links to source, architecture and decision rationale. Acceptance: visitors can find these from the landing hero without changing the research scope or implying live AI. Deployment and browser verification remain pending.
+
+## Stability baseline
+Keep the knowledge fixture extensible while maintaining regression coverage: assert its actual length instead of hard-coding a past record count and locate the known decision by stable ID. Run existing suites and a synthetic browser round trip as part of the repository quality workflow. No change to the prepared scenario or knowledge architecture.

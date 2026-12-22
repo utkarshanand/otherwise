@@ -14,14 +14,14 @@
   ],
   "state": {
     "schema": "implemented",
-    "store": "implemented; 8 in-memory checks passed before relocation",
+    "store": "implemented; 8 in-memory checks passed in stability pass against current fixture",
     "capture": "manual lab implemented; browser unverified",
     "retrieval": "semantic adapter and link traversal implemented; 4 mocked-vector checks passed before relocation",
     "live_embeddings": "unverified",
     "rag": "Experimental orchestration retained, disconnected from public UI. Live trial returned Invalid investigation plan.",
     "handoff": "Implemented same-origin unresolved report transfer with source reference validation; browser roundtrip unverified",
     "ai_capture": "Experimental adapter retained; public UI uses human selections and editable rationale in the prepared decision workspace only.",
-    "component_tests": "24 checks rerun successfully against committed source in JS harness",
+    "component_tests": "24 component checks passed against current source on 2026-12-21",
     "integration": "Code-level loop passed using real keyword retrieval, mocked LLM, in-memory storage; browser and live models not verified",
     "guided": "Curated fixed investigation and five prepared decision questions; real shared store, human-selected decisions, handoff and keyword search.",
     "ui": "Minimal shared visual system with progressive disclosure",
@@ -131,5 +131,15 @@
       "possibilities": "Product, engineering, design and sales could consume and contribute knowledge within their existing workflows, with provenance, permissions and validation.",
       "architecture": "Tool-assisted investigation and MCP are possible mechanisms; no agent, database or integration architecture selected."
     }
+  },
+  "stability": {
+    "date": "2026-12-21",
+    "scope": "Correct outdated test assumptions; no runtime changes; repository quality checks and synthetic browser coverage.",
+    "verified": "24 component checks passed locally, plus site reference and credential-pattern checks.",
+    "next_action": "Review CI browser smoke result before merge; continue representation research afterward.",
+    "blockers": [
+      "Local Chromium wrapper points to an unavailable executable; run browser suite on CI.",
+      "Live model trial remains unverified."
+    ]
   }
 }

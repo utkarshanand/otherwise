@@ -23,3 +23,7 @@ Run `node intent-signal/knowledge/capture-tests.mjs`. Current experiment priorit
 | Browser UI and real model inference | Not verified; test environment cannot resolve GitHub/download weights |
 
 The integration used an in-memory storage adapter and mocked model output. No evidence yet of real semantic ranking quality, factual grounding or browser performance. Public release remains blocked pending live browser verification.
+
+## Stability verification — 2026-12-21
+
+The committed fixture now has eight records. The storage suite's original five-record assertion was stale; the test now uses fixture length and a stable decision ID. All eight storage, four retrieval, six investigation and six capture checks passed against the current source. No runtime behavior changed. Repository-level browser smoke covers the prepared Signal → Intent → Signal workflow using synthetic input and reload verification; execution is pending CI because the local Chromium binary was unavailable. Real model inference remains unverified.
