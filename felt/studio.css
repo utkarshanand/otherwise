@@ -106,3 +106,36 @@ button,select,input{font:inherit;color:var(--ink)}button,select{border:1px solid
 .voicing-apply{margin-left:auto}.voicing-status{font-size:11px;color:var(--muted);padding-top:6px}
 #voicingToggle[aria-expanded="true"]{color:var(--accent);border-color:var(--accent)}
 @media(max-width:740px){.voicing-panel{padding:7px 8px;max-height:30dvh}.voicing-add{padding-left:0;border:0}.voicing-apply{margin-left:0}}
+
+/* Direct chord hit regions sit above the read-only pitch contours. */
+.arrangement-target{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;background:transparent;border-radius:5px;z-index:0}
+.arrangement-target:hover{background:#ffffff06}.arrangement-target:focus-visible{outline:2px solid var(--track-color);outline-offset:-2px}
+.arrangement-notes{z-index:1}.arrangement-chords{position:absolute;inset:0;pointer-events:none;z-index:2}
+.arrangement-chord{position:absolute;top:3px;bottom:3px;min-width:0;padding:0;border:1px solid color-mix(in srgb,var(--track-color) 36%,transparent);border-radius:4px;background:color-mix(in srgb,var(--track-color) 7%,transparent);pointer-events:auto}
+.arrangement-chord:hover,.arrangement-chord:focus-visible,.arrangement-chord.selected-chord{border-color:var(--track-color);background:color-mix(in srgb,var(--track-color) 22%,transparent)}
+.editor[data-view="overview"].chord-open .arrangement{flex:0 1 auto;max-height:52dvh;min-height:80px;border-bottom:1px solid var(--line)}
+.editor[data-view="overview"].chord-open .arrangement-hint{display:none}
+.editor[data-view="overview"] .voicing-panel{margin:10px 14px;max-height:none;flex:0 1 auto;min-height:0;border:1px solid var(--line);border-radius:8px;padding:15px;background:#27241f}
+.chord-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.chord-heading h2{font:normal 23px Georgia,serif;margin:0 0 4px;color:var(--ink)}.chord-heading span{font:11px system-ui,sans-serif;color:var(--muted)}
+.chord-heading-actions,.chord-footer{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.chord-heading-actions button,.chord-footer button{font-size:12px;padding:8px 11px}
+.chord-heading-actions .chord-listen{background:var(--accent);color:#241e17;border-color:var(--accent);font-weight:650}
+.chord-shape-body{display:grid;grid-template-columns:minmax(140px,1fr) minmax(260px,1.6fr);gap:14px;padding:15px 0}
+.chord-visual{min-width:0;display:flex;flex-direction:column;gap:6px}
+#chordDiagram{height:102px;position:relative;overflow:hidden;border-radius:6px;border:1px solid #4b4338;background:repeating-linear-gradient(to bottom,#29251f 0,#29251f calc(25% - 1px),#4a413533 calc(25% - 1px),#4a413533 25%)}
+.chord-tone{position:absolute;left:7%;height:7px;border-radius:3px;background:var(--active-layer,var(--accent));transform:translateY(-50%);transition:top .12s}
+.chord-tone.tone-selected{outline:1px solid #fff4dc}
+.chord-shape-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.chord-shape-options button{text-align:left;padding:10px;border-color:#534a3e;background:#302b25;white-space:normal}
+.chord-shape-options button:not(:disabled):hover{background:#41362b;border-color:var(--accent)}
+.chord-shape-options button strong,.chord-shape-options button small{display:block}
+.chord-shape-options button strong{font-size:13px;color:var(--ink);font-weight:600}
+.chord-shape-options button small{color:var(--muted);font-size:11px;margin-top:4px}
+.chord-shape-options button:disabled{opacity:.45}
+#voicingStatus{font-size:11px;color:var(--muted);line-height:1.45}
+#voicingExact{border-top:1px solid var(--line);padding:9px 0;font-size:12px}
+#voicingExact summary{cursor:pointer;color:var(--muted)}
+#voicingExact[open] summary{margin-bottom:8px;color:var(--ink)}
+.chord-footer{border-top:1px solid var(--line);padding-top:10px}.chord-footer-spacer{flex:1}.chord-footer button.primary{font-weight:650}
+.editor[data-view="focused"] .voicing-panel{max-height:42dvh}.editor[data-view="focused"] .chord-shape-body{padding:7px 0}
+@media(max-width:740px){.editor[data-view="overview"] .voicing-panel{margin:6px;padding:10px}.chord-shape-body{grid-template-columns:1fr;gap:7px;padding:10px 0}#chordDiagram{height:65px}.chord-shape-options button{padding:8px}.chord-heading h2{font-size:20px}.chord-heading-actions button,.chord-footer button{font-size:11px;padding:6px 7px}.editor[data-view="overview"].chord-open .arrangement{max-height:34dvh}}

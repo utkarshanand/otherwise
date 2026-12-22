@@ -53,3 +53,26 @@ test('voicing edits reject stale, colliding, duplicate and out-of-range events',
   assert.equal(A.voicingEdit(notes,[a,b],[a,{...b,id:'a'}],32),null);
   assert.equal(A.voicingEdit(notes,[a,b],[],32),null);
 });
+
+test('chord regions do not cover adjacent onsets or the loop boundary',()=>{
+  const notes=[n('a',60,0,12),n('b',64,0,16),n('c',65,4,4),n('d',67,16,16),n('e',71,16,24)];
+  assert.deepEqual(A.chordRegions(notes,24),[{tick:0,x:0,width:4/24*100,count:2},{tick:16,x:16/24*100,width:8/24*100,count:2}]);
+});
+
+test('shape variations retain timing, preserve source, and actually change spacing',()=>{
+  const notes=[n('a',53,0,16),n('b',56,0,12),n('c',60,0,16),n('d',63,0,16)],before=JSON.stringify(notes);
+  const spread=A.shapeVoicing(notes,notes,notes,32,'spread');
+  assert.equal(spread[0].m,41);assert.equal(spread[0].len,16);
+  const close=A.shapeVoicing(notes,notes,spread,32,'close');
+  assert.equal(Math.max(...close.map(n=>n.m))-Math.min(...close.map(n=>n.m)),10);
+  const depth=A.shapeVoicing(notes,notes,notes,32,'depth',()=> 'new',82);
+  assert.deepEqual(depth.at(-1),{id:'new',m:41,start:0,len:12,vel:82});
+  assert.equal(JSON.stringify(notes),before);
+});
+
+test('shaping will not collide with independent notes or exceed pitch range',()=>{
+  const chord=[n('a',36,0,8),n('b',83,0,8)],notes=[...chord,n('c',48,0,8),n('d',71,0,8)];
+  assert.equal(A.shapeVoicing(notes,chord,chord,32,'spread'),null);
+  assert.equal(A.shapeVoicing(notes,chord,chord,32,'close'),null);
+  assert.equal(A.shapeVoicing(notes,chord,chord,32,'depth'),null);
+});

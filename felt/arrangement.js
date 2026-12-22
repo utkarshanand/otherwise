@@ -55,5 +55,30 @@
     }
     return result;
   }
-  return Object.freeze({pitchRange,project,focusPitch,tickAt,voicings,voicingAt,voicingEdit});
+  // Give every onset its own non-overlapping hit region, without changing note lengths.
+  function chordRegions(notes,limit){
+    const groups=voicings(notes,limit);
+    const onsets=[...new Set(notes.filter(n=>n.start<limit).map(n=>n.start))].sort((a,b)=>a-b);
+    return groups.map(g=>{
+      const next=onsets.find(t=>t>g.tick)??limit;
+      const end=Math.min(next,limit,Math.max(...g.events.map(M.end)));
+      return {tick:g.tick,x:g.tick/limit*100,width:(end-g.tick)/limit*100,count:g.events.length};
+    });
+  }
+  // Deterministic, auditionable variants; no claim about mood or perceived quality.
+  function shapeVoicing(notes,original,draft,limit,kind,makeId=()=> '__shape',velocity=96){
+    const sorted=draft.slice().sort((a,b)=>a.m-b.m),low=sorted[0],high=sorted.at(-1);
+    if(!low||sorted.length<2)return null;
+    const valid=next=>voicingEdit(notes,original,next,limit)?next:null;
+    const move=(n,m)=>draft.map(o=>o.id===n.id?{...o,m}:o);
+    if(kind==='spread')return valid(move(low,low.m-12))||valid(move(high,high.m+12));
+    if(kind==='close'){
+      const span=high.m-low.m;
+      const candidates=[move(low,low.m+12),move(high,high.m-12)];
+      return candidates.find(next=>Math.max(...next.map(n=>n.m))-Math.min(...next.map(n=>n.m))<span&&valid(next))||null;
+    }
+    if(kind==='depth')return valid([...draft,{id:makeId(),m:low.m-12,start:low.start,len:Math.min(...original.map(n=>n.len)),vel:velocity}]);
+    return null;
+  }
+  return Object.freeze({pitchRange,project,focusPitch,tickAt,voicings,voicingAt,voicingEdit,chordRegions,shapeVoicing});
 });
