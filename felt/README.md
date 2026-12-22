@@ -8,10 +8,11 @@ A personal music studio for discovery and intentional composition. Felt is built
 
 ## Run and test
 
-No account, package installation, external audio service or build step is needed. From the repository root, run `python -m http.server 8000` and open `http://localhost:8000/felt/` for the story or `http://localhost:8000/felt/studio.html` for the instrument. Audio starts after a user gesture in a browser with Web Audio support. Run the dependency-free model regression tests with `node --test felt/*.test.cjs` (Node 20+). Run `node --check felt/studio.js`, `node --check felt/model.js`, `node --check felt/project.js`, `node --check felt/sketch.js`, and `node --check felt/synth.js` for syntax checks.
+No account, package installation, external audio service or build step is needed. From the repository root, run `python -m http.server 8000` and open `http://localhost:8000/felt/` for the story or `http://localhost:8000/felt/studio.html` for the instrument. Audio starts after a user gesture in a browser with Web Audio support. Run the dependency-free model regression tests with `node --test felt/*.test.cjs` (Node 20+). Run `node --check felt/studio.js`, `node --check felt/model.js`, `node --check felt/project.js`, `node --check felt/sketch.js`, `node --check felt/arrangement.js`, and `node --check felt/synth.js` for syntax checks.
 
-## Current scope — 0.8.0
+## Current scope — 0.9.0
 
+- An arrangement-first workspace: compact pitch contours and exact note lengths for every layer on a shared timeline. Click a layer or time to open the focused editor; collapse to return to the arrangement. Use Piano roll to restore the full-height editor. Pitch is scaled independently per layer in the overview; scroll the focused editor to reach the entire C2–B5 range.
 - Import a Felt sketch from GPT as a new editable layer, using the currently selected sound. Open **Import sketch** for copyable GPT instructions; paste the JSON response and confirm. No external API or account is needed.
 - Up to eight independent instrument layers, each with its own notes, preset, synth settings, volume, mute/solo and color. Ghost Keys (three presets) and Soft Circuit (four presets). One shared piano roll and transport; inactive notes are read-only ghosts.
 - Continuous 1/2/4/8-bar chromatic piano roll covering C2–B5. Sixteenth-note snap in 4/4.
@@ -29,10 +30,11 @@ No account, package installation, external audio service or build step is needed
 | `studio.css` | Visual system and responsive layout |
 | `model.js` | Pure timeline transformations and validation; also usable from Node |
 | `project.js` | Layer model, preset banks, legacy migration and shared loop/mute rules |
+| `arrangement.js` | Pure read-only lane projection, time mapping and pitch focus |
 | `sketch.js` | Strict external sketch parser and non-destructive layer planning |
 | `synth.js` | Encapsulated Web Audio graph, sound settings, voices and analyser |
 | `studio.js` | DOM rendering, editor transactions, pointer/keyboard interaction, transport scheduler, local persistence |
-| `model.test.cjs`, `project.test.cjs`, `sketch.test.cjs` | Dependency-free regression suites |
+| `model.test.cjs`, `project.test.cjs`, `sketch.test.cjs`, `arrangement.test.cjs` | Dependency-free regression suites |
 | `release-notes/index.html` | Public product history |
 | `docs/PRODUCT.md` | Product intent, architectural decisions, validation and commercial-readiness gaps |
 

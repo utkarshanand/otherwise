@@ -85,3 +85,14 @@ The project now opens on an editorial page at `/felt/`. It introduces firsthand 
 **Implementation:** Versioned JSON accepted as raw text or a fenced code block, strict field and range validation, bounded input/note count and simultaneous pitches, same-pitch collision checks, unique layer name and copied sound parameters. Preview indicates bar expansion and mute/solo constraints; no tempo/key/scale changes. Invalid input and cancellation do not change project data. Storage remains schema 7 with the same key. All parsing is local and treats pasted content as inert data. The sketch format is not a full project backup.
 
 **Validation:** 23 dependency-free tests passed (6 new sketch tests), including a four-bar progression, invalid input, boundaries, overlap, sound inheritance, hidden-note preservation, persistence round trip and full-layer rejection. JavaScript syntax checks passed. Real browser interaction, audio listening, mobile layout, and the first end-to-end creative session remain to be validated.
+
+
+## 0.9.0 — Listening and editing at different levels
+
+**Observed friction:** The first things the musician looks for are sound, emotional direction, chords and melodic details, not note labels or an empty chromatic grid. The GPT sketch bridge removes transcription, making the always-visible piano roll increasingly unnecessary for listening. However, adding and removing individual notes by ear remains central to the creative workflow.
+
+**Decision:** Default to a compact arrangement of all layers with exact time, duration, relative pitch and velocity. Each lane uses an independent pitch range, so its vertical position is not comparable to another lane. Click a layer or a time within it to expose a focused, scrollable editor below the arrangement. Focus the pitches sounding in the selected bar; all pitches remain accessible, and notes are never generated or modified by viewing them. Existing selection, drawing, stamping, trimming, splitting, group editing, zoom, history and sound design are retained. Select is now explicitly labeled. A full piano-roll view remains one click away. The arrangement shares the transport's playhead and mute/solo state. Imported sketches appear directly as new lanes.
+
+**Preservation:** Overview projection is derived from the existing note model; it has no independent editing or persistence state. Storage stays schema 7 and the same key. The focused view uses smaller rows with labels on individual event blocks revealed on selection/hover. Switching views does not change musical data. Hidden bars remain stored; crossing notes are clipped only for display.
+
+**Validation:** All 27 dependency-free tests passed, including four arrangement tests covering timing, pitch order, bounds, clipping, click mapping and context focus. Syntax checks passed. Browser interaction, mobile layout, actual audio listening, and whether the arrangement reduces cognitive load in real composition remain to be validated.
