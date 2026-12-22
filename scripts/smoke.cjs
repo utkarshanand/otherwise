@@ -74,7 +74,11 @@ async function run() {
     await visit('the-value-of-holding-on/', 'The value of');
     // Felt is deliberately load-only in this stability pass; its existing
     // model suites are run separately. Do not edit or reset any composition.
-    await visit('felt/', 'felt.');
+    await visit('felt/', 'I hear the feeling');
+    await page.getByRole('link', { name: 'Open the studio' }).first().click();
+    await page.getByRole('heading', { name: 'felt.', exact: true }).waitFor();
+    assert.equal(new URL(page.url()).pathname, base + 'felt/studio.html');
+    console.log('Felt story → studio navigation passed.');
     await visit('intent-signal/', 'Make what your company knows easier to use');
     await visit('intent-signal/apps/signal/retrieval-lab.html', 'How can outside counsel');
     await page.getByRole('button', { name: 'Capture a decision in Intent' }).click();
