@@ -1,0 +1,44 @@
+/* DreamsCatcher — the olive charcoal / pale sage identity from Otherwise. */
+:root{color-scheme:dark;--paper:#20241f;--surface:#292e27;--ink:#eef0e5;--muted:#bfc5b4;--line:#444e40;--accent:#dbe4c9;--accent-ink:#20261e;--serif:Georgia,"Times New Roman",serif;--body:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-underline-offset:4px}
+a:hover{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.masthead,main,footer{width:min(1100px,calc(100% - 64px));margin:auto}
+.masthead{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:22px 0 16px;border-bottom:1px solid var(--line)}
+.brand{color:var(--ink);font:italic 800 34px/.95 var(--serif);letter-spacing:-.075em;text-decoration:none;white-space:nowrap}
+nav{display:flex;gap:20px;flex-wrap:wrap;font-size:13px}
+.eyebrow{font:11px/1.5 var(--mono);letter-spacing:.10em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:42px;align-items:center;padding:46px 0 44px}
+h1,h2,h3{margin:0;letter-spacing:-.045em;font-weight:400;line-height:1.1}
+h1{font:750 clamp(44px,6.1vw,76px)/.98 var(--body);letter-spacing:-.075em;margin:8px 0 16px;max-width:none}
+h1 em{font-family:var(--serif);font-weight:400;letter-spacing:-.07em;color:var(--accent)}
+.intro{color:var(--muted);max-width:49ch;font-size:18px;line-height:1.55;margin:0 0 20px}
+.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+.enter{display:inline-flex;gap:12px;align-items:center;justify-content:center;background:var(--accent);color:var(--accent-ink);padding:12px 18px;min-height:44px;text-decoration:none;font-size:14px;font-weight:650;border-radius:2px}
+.enter:hover{background:var(--ink);color:var(--accent-ink)}
+.text-link{font-size:14px;font-weight:550}
+.note{font:12px/1.5 var(--mono);color:var(--muted);margin:10px 0 0}
+.cover{margin:0;overflow:hidden;background:#242823}
+.cover img{width:100%;height:auto;display:block}
+.story,.closing{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);gap:40px;padding:30px 0;border-top:1px solid var(--line)}
+h2{font:400 clamp(30px,4vw,44px)/1.08 var(--serif);letter-spacing:-.045em}
+.prose p,.closing p{color:var(--muted);margin:0 0 13px;max-width:66ch}
+.prose p:last-child,.closing p:last-child{margin-bottom:0}
+.workflow{border-top:1px solid var(--line);padding:28px 0}
+.workflow h2{margin:0 0 18px}
+.sequence{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.sequence article{min-width:0;border-top:1px solid var(--line);padding-top:14px}
+.sequence article h3{font:400 25px/1.13 var(--serif);letter-spacing:-.04em;color:var(--ink);margin-bottom:7px}
+.sequence article p{color:var(--muted);font-size:14px;line-height:1.55;margin:0;max-width:38ch}
+.sequence .eyebrow{display:block;margin-bottom:7px;color:var(--accent)}
+.closing{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.closing h2{margin-bottom:12px}
+.closing-actions{display:flex;flex-direction:column;gap:13px;align-items:flex-start}
+footer{border-top:1px solid var(--line);padding:18px 0 24px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.skip{position:absolute;top:-100px;left:12px;padding:9px;background:var(--accent);color:var(--accent-ink)}
+.skip:focus{top:12px}
+@media(max-width:760px){.masthead,main,footer{width:calc(100% - 36px)}.hero{grid-template-columns:minmax(0,1fr) minmax(0,170px);gap:22px;padding:30px 0}.hero h1{font-size:clamp(41px,7vw,61px)}.intro{font-size:16px}.brand{font-size:28px}nav{gap:14px}.story,.closing{gap:22px;grid-template-columns:1fr;padding:23px 0}.sequence{gap:13px}.workflow{padding:23px 0}.sequence article h3{font-size:22px}}
+@media(max-width:520px){.masthead{align-items:flex-start;flex-direction:column;gap:11px;padding:14px 0 12px}.hero{grid-template-columns:1fr;gap:18px;padding:24px 0}.hero h1{font-size:clamp(40px,10vw,56px);max-width:none}.cover{width:100%;max-width:300px;justify-self:start}.hero-actions{gap:12px}.sequence{grid-template-columns:1fr;gap:14px}.sequence article{padding-top:12px}.closing-actions{flex-direction:row;align-items:center;flex-wrap:wrap}.intro{margin-bottom:15px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}

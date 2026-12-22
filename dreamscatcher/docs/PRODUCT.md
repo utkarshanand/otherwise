@@ -3,3 +3,7 @@ Goal: explore a low-friction music visual editing workflow with timed lyrics, cl
 Architecture: static HTML/JS canvas and browser audio, transient media object URLs and in-memory state. Export is demo settings only, not the original Remotion schema; imported media not included. No live transcription or final server render. The separate dreamsCatcher repository contains the local Vite/Remotion application.
 Decision rationale inferred from implementation: zero-install demo makes portfolio experience accessible without distributing local renderer; keep limitations explicit. Historical alternatives not recovered.
 Evaluation: play/seek, edit captions and clips, reset, import media, export JSON, check mobile/browser compatibility. Not run in this pass. Future: validate creator workflow with real users, assess schema interoperability and export fidelity before promising production compatibility.
+
+
+## Editorial landing page — December 22, 2026
+`/dreamscatcher/` now introduces the original creative motivation: personal music and video editing, and an easier visual workflow for musicians without surrendering taste. The olive charcoal and pale sage palette, and cover artwork, are derived from the existing Otherwise project tile. The interactive demo moves to `/dreamscatcher/demo.html`; its rendering, editing and export logic are unchanged, with a link back to the story. The original local app is linked separately and retains its fuller workflow. The landing page describes demo limits and local renderer/transcription capability without conflating them.
