@@ -47,3 +47,6 @@
 
 /* Release 02: a growing collection, not a locked course. */
 .collection+.collection{margin-top:20px}.journey{max-width:900px;margin:24px 0 28px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.journey p{margin:8px 0 12px}.journey ol{display:flex;flex-wrap:wrap;gap:10px 24px;list-style:none;padding:0;margin:0;font-size:13px}.journey li{margin:0}.journey li:last-child{color:var(--muted)}
+
+/* Release 03 — ongoing investigations */
+.guide-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 32px;max-width:900px;margin:24px 0}.guide-list article{border-top:1px solid var(--line);padding-top:16px}.guide-list h3{font-family:var(--ow-body);font-weight:650;font-size:19px;letter-spacing:-.03em;margin-bottom:8px}.guide-list p{margin:0;font-size:15px}.journey li:last-child{color:inherit}@media(max-width:520px){.guide-list{grid-template-columns:1fr;gap:12px}}

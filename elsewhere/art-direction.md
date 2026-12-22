@@ -19,3 +19,7 @@ References informed the visual vocabulary, not a claim that any particular sourc
 
 ## Release 02 — The rhythms of a life
 life.webp is an AI-generated archival-inspired collage of a sunlit workspace, photographic motion studies, a landscape, a family walk, botanical material and fragments of time charts and architectural drawings. It extends the established visual vocabulary of motion studies and collected ephemera into the everyday experience of living. It is not presented as a historical photograph or a direct reproduction of an archival source. The creator approved the composition; it is encoded as WebP at 760 × 950, with natural proportions preserved.
+
+
+## Release 03 — Unfamiliar territory
+opportunities.webp is original AI-generated archival-inspired artwork: survey maps, route markings and fragments of collected ephemera suggest looking outward and tracing unexpected paths. It is not an authentic archival photograph or direct reproduction of a historical source. It continues the subdued cream, navy and sepia visual language.

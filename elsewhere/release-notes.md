@@ -1,5 +1,11 @@
 # Elsewhere — Release Journal
 
+## Release 03 · Elsewhere v0.3.0 — Where you might belong.
+December 22, 2026
+
+Search as an investigation, not a query. The third investigation (v0.1.0) combines available capabilities and desires with active research: role-first and company-first discovery, relevant ecosystems, discovery chains, search vocabulary, feasibility, verified openings and speculative organizations kept separate. All three are ongoing investigations; the first two are now v0.1.1 with explicit guidance for revisiting Field Notes. Previous versions are intact. The site includes a How to explore guide and original archival-inspired AI-generated artwork. Cross-model and real-world validation remain outstanding.
+
+
 ## Release 02 · Elsewhere v0.2.0 — A life worth building.
 December 12, 2026
 

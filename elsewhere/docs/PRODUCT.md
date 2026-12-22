@@ -1,5 +1,13 @@
 # Elsewhere — product context
-Hypothesis: career discovery should start with evidence of capabilities rather than job titles. Audience: professionals exploring adjacent roles. Fictional Alex has eight toggleable evidence categories; five role paths expose coverage, missing evidence, positioning narrative and next actions. Priority selects creative, technical or customer-oriented paths. Market feedback adjusts scripted advice.
-Architecture: static HTML/JS, rule-based coverage count divided by required categories; priority tags sort first. Session-only state; no live AI, job listings, probability model or personal data collection.
-Decisions reconstructed from code: transparent matching instead of opaque hiring prediction; actionable next steps rather than role labels alone; one rejection treated as weak evidence. Alternatives and dates not recovered.
-Evaluation: toggle each category; confirm coverage, ranking, role details and reset; verify feedback advice and action state. Not run in this pass. Research hypothesis: evidence-led discovery improves perceived options and quality of search strategy. Next: real candidate evidence with consent, verified job signals, calibrated matching and bias checks. Never interpret coverage as hiring probability.
+A free independent field guide for experienced professionals. The website is static and its investigations are portable Markdown briefs. No proprietary AI backend, account or fixed course sequence.
+
+## Collection (v0.3.0)
+- The patterns beneath (v0.1.1): capabilities, recurring behaviours and performance conditions.
+- A life worth building (v0.1.1): interests, motivations, desired working life and trade-offs.
+- Where you might belong (v0.1.0): opportunity investigation through role-first and company-first paths. Discover relevant ecosystems; follow connections, learn vocabulary, verify feasibility, distinguish verified openings from speculative leads and learn from reactions.
+
+## Product decisions
+Two audiences: the person receives guidance on sustaining an investigation; their AI receives methodology, evidence standards and instructions for updating Field Notes. Each module can start independently or share portable notes. No fixed finish line. Capabilities, desirability and opportunity are distinct but reciprocally informative. Maintain dates, evidence, uncertainty and changed interpretations. Prior brief versions remain immutable. Live research is necessary to verify current openings; otherwise produce research plans, not fabricated findings. Focus on discovery and qualification rather than automatically generating applications.
+
+## Validation
+Experimental. Test fresh and context-rich conversations, differing career territories, live research vs no browsing, stale postings, hard constraints, discovery chains, preference changes, cross-chat notes and user feedback. No hiring predictions or arbitrary fit scores.
