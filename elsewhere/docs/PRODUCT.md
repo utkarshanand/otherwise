@@ -17,3 +17,5 @@ A compact editorial catalogue shows the three investigations together on wider s
 
 ## Project identity (v0.3.3)
 Elsewhere has a distinct light/dark ink-and-paper palette scoped to its own pages. Full-bleed artwork, borderless collection cards and softer guidance surfaces. Shared typography and theme preference remain compatible with Otherwise; no investigation changes.
+
+The v0.3.4 color refinement derives the project palette from its existing Otherwise identity tile (maroon and blush), rather than olive charcoal. Shared theme preferences, briefs and layout remain unchanged.

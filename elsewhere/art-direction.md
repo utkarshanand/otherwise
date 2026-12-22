@@ -27,3 +27,7 @@ opportunities.webp is original AI-generated archival-inspired artwork: survey ma
 
 ## v0.3.3 — Ink and paper
 Elsewhere uses a distinct field-notebook palette: parchment and moss ink by day, charcoal-green and muted brass by night. The artwork remains unaltered and full-bleed in the collection. Quiet dividers replace the hard card frames. The Elsewhere palette is scoped to its pages, with the same typography, theme toggle and shared theme preference as Otherwise.
+
+
+## v0.3.4 — One identity, different shades
+The Elsewhere tile on Otherwise uses #542e40 in dark mode with #ffbdb6 detail, and #65232d detail in light mode. Elsewhere now carries those colors across the project, pairing the actual tile maroon with a deeper burgundy canvas and warm ivory text. Light mode is blush-tinted parchment. Artwork remains intact beneath subtle burgundy shading.

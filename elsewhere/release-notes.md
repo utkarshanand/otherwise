@@ -1,5 +1,11 @@
 # Elsewhere — Release Journal
 
+## Elsewhere v0.3.4 — One identity, different shades.
+December 22, 2026
+
+The theme is derived from the actual Elsewhere tile on Otherwise: maroon #542e40 and blush #ffbdb6 in dark mode, wine #65232d in light mode. The page background is a deeper burgundy, with coordinating parchment in light mode. Briefs, layout and artwork are unchanged.
+
+
 ## Elsewhere v0.3.3 — Ink and paper.
 December 22, 2026
 

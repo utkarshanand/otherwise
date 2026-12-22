@@ -51,19 +51,19 @@
 /* Release 03 — ongoing investigations */
 .guide-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 32px;max-width:900px;margin:24px 0}.guide-list article{border-top:1px solid var(--line);padding-top:16px}.guide-list h3{font-family:var(--ow-body);font-weight:650;font-size:19px;letter-spacing:-.03em;margin-bottom:8px}.guide-list p{margin:0;font-size:15px}.journey li:last-child{color:inherit}@media(max-width:520px){.guide-list{grid-template-columns:1fr;gap:12px}}
 
-/* v0.3.3 — Elsewhere's own field-notebook palette, scoped to this project. */
+/* v0.3.4 — Elsewhere's maroon derives from the Otherwise identity tile. */
 html[data-page=elsewhere]{
-  --ow-paper:#f2ece0;--ow-surface:#e8dfcf;--ow-ink:#2b2c24;
-  --ow-muted:#615d50;--ow-line:#cfc6b6;--ow-accent:#5b6249;
-  --ow-soft:#e4dfd1;--ow-green:#535e43;--ow-blue-tint:#dce1d2;
-  --ow-pink:#ceba9a;--ow-yellow:#d8be87;--ow-dark:#22251e;
+  --ow-paper:#f3eae4;--ow-surface:#e9d9d5;--ow-ink:#35262a;
+  --ow-muted:#69545b;--ow-line:#d0b8bd;--ow-accent:#65232d;
+  --ow-soft:#e8d4d5;--ow-green:#65232d;--ow-blue-tint:#e8d4d5;
+  --ow-pink:#e9a9a3;--ow-yellow:#d8be87;--ow-dark:#39242f;
   background:var(--ow-paper);color:var(--ow-ink);
 }
 html[data-page=elsewhere][data-theme=dark]{
-  --ow-paper:#20231e;--ow-surface:#2a2d26;--ow-ink:#f0ebdd;
-  --ow-muted:#c1bdaf;--ow-line:#494b40;--ow-accent:#d4bf92;
-  --ow-soft:#35382e;--ow-green:#d0c7ab;--ow-blue-tint:#394136;
-  --ow-pink:#665842;--ow-yellow:#544a31;--ow-dark:#161913;
+  --ow-paper:#39242f;--ow-surface:#542e40;--ow-ink:#f6ebdf;
+  --ow-muted:#e1c8c7;--ow-line:#765063;--ow-accent:#ffbdb6;
+  --ow-soft:#60394b;--ow-green:#ffbdb6;--ow-blue-tint:#633e50;
+  --ow-pink:#542e40;--ow-yellow:#9c7064;--ow-dark:#281923;
   background:var(--ow-paper);color:var(--ow-ink);
 }
 html[data-page=elsewhere] :is(.btn,button):focus-visible{outline-color:var(--ow-accent)}

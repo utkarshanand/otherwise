@@ -32,11 +32,11 @@
 
 /* v0.3.2 — investigation artwork forms the entire card surface. */
 .catalogue{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
-.catalogue-item{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;min-width:0;min-height:246px;padding:18px;color:#fff7e8;background:#332a20;border:0;border-radius:2px;scroll-margin-top:15px}
+.catalogue-item{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;min-width:0;min-height:246px;padding:18px;color:#fff7e8;background:#39242f;border:0;border-radius:2px;scroll-margin-top:15px}
 .catalogue-top{display:block;min-height:0}
 .catalogue-cover{position:absolute;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
 .catalogue-cover img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 44%}
-.catalogue-item::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(22,18,14,.80) 0%,rgba(22,18,14,.64) 58%,rgba(22,18,14,.25) 100%),linear-gradient(0deg,rgba(22,18,14,.84) 0%,rgba(22,18,14,.57) 38%,rgba(22,18,14,.06) 100%);pointer-events:none}
+.catalogue-item::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(37,20,29,.80) 0%,rgba(37,20,29,.64) 58%,rgba(37,20,29,.25) 100%),linear-gradient(0deg,rgba(37,20,29,.84) 0%,rgba(37,20,29,.57) 38%,rgba(37,20,29,.06) 100%);pointer-events:none}
 .catalogue-top .eyebrow{font-size:11px;letter-spacing:.09em;color:#f4e8d7;margin:0 0 9px}
 .catalogue-title{color:inherit;text-decoration:none;display:inline-block;max-width:87%}
 .catalogue-title h3{font-size:clamp(28px,3vw,37px);line-height:1.03;letter-spacing:-.045em;margin:0 0 9px;text-wrap:balance;color:inherit;text-shadow:0 1px 12px rgba(16,12,8,.45)}
@@ -47,13 +47,13 @@
 .catalogue-copy .question{font-weight:650;color:#fff7e8;margin:0 0 4px}
 .catalogue-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .catalogue-actions .btn,.catalogue-actions button{font-size:13px;padding:8px 13px;min-height:44px;border:1px solid #f7edda;background:#f7edda;color:#272018}
-.catalogue-actions button.secondary{background:rgba(24,22,17,.72);color:#fff7e8;border-color:rgba(247,237,218,.22)}
+.catalogue-actions button.secondary{background:rgba(37,20,29,.72);color:#fff7e8;border-color:rgba(247,237,218,.22)}
 .catalogue-actions :is(.btn,button):hover{background:#fff;color:#272018}
 .landing .catalogue-item :is(a,button):focus-visible{outline:2px solid #fff;outline-offset:3px}
 .catalogue-item .status{color:#fff7e8;font-size:12px;max-width:none;margin:8px 0 0}
 .catalogue-item .status:empty{display:none}
 @media(max-width:900px){.catalogue-item{padding:15px;min-height:246px}.catalogue-title h3{font-size:29px}.catalogue-copy p{font-size:13px}.catalogue-actions .btn,.catalogue-actions button{padding:7px 10px}}
-@media(max-width:720px){.catalogue{grid-template-columns:1fr;gap:9px}.catalogue-item{padding:15px 17px;min-height:0}.catalogue-title h3{font-size:30px;max-width:18ch}.catalogue-copy p{font-size:14px;max-width:37ch}.catalogue-cover img{object-position:center 44%}.catalogue-item::before{background:linear-gradient(90deg,rgba(22,18,14,.83) 0%,rgba(22,18,14,.68) 58%,rgba(22,18,14,.30) 100%),linear-gradient(0deg,rgba(22,18,14,.78) 0%,rgba(22,18,14,.32) 65%,rgba(22,18,14,.12) 100%)}}
+@media(max-width:720px){.catalogue{grid-template-columns:1fr;gap:9px}.catalogue-item{padding:15px 17px;min-height:0}.catalogue-title h3{font-size:30px;max-width:18ch}.catalogue-copy p{font-size:14px;max-width:37ch}.catalogue-cover img{object-position:center 44%}.catalogue-item::before{background:linear-gradient(90deg,rgba(37,20,29,.83) 0%,rgba(37,20,29,.68) 58%,rgba(37,20,29,.30) 100%),linear-gradient(0deg,rgba(37,20,29,.78) 0%,rgba(37,20,29,.32) 65%,rgba(37,20,29,.12) 100%)}}
 @media(max-width:365px){.catalogue-title h3{font-size:27px}.catalogue-item{padding:14px}.catalogue-actions .btn,.catalogue-actions button{padding:7px 10px}}
 /* Keep warm ivory controls legible in the site's dark mode too. */
 html[data-theme=dark] .landing .catalogue-item :is(.btn,button):hover{background:#fff;color:#272018}
