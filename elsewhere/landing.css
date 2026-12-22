@@ -13,25 +13,6 @@
 .collection-heading{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:14px}
 .collection-heading h2{font-size:clamp(26px,3.6vw,38px);margin:0;letter-spacing:-.045em}
 .collection-heading p{font-size:13px;margin:0}
-.catalogue{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.catalogue-item{display:flex;flex-direction:column;min-width:0;padding:16px 18px 14px;scroll-margin-top:15px}
-.catalogue-item:first-child{padding-left:0}
-.catalogue-item:last-child{padding-right:0}
-.catalogue-item+.catalogue-item{border-left:1px solid var(--line)}
-.catalogue-top{display:grid;grid-template-columns:minmax(0,1fr) 80px;gap:12px;align-items:start;min-height:108px}
-.catalogue-top .eyebrow{font-size:10px;letter-spacing:.09em;margin:2px 0 7px}
-.catalogue-title{text-decoration:none;display:block}
-.catalogue-title:hover h3{text-decoration:underline;text-underline-offset:4px}
-.catalogue-title h3{font-size:clamp(25px,2.65vw,33px);line-height:1.04;margin:0}
-.catalogue-cover{display:block;width:80px;justify-self:end}
-.catalogue-cover img{display:block;width:100%;height:100px;object-fit:contain;object-position:top}
-.catalogue-copy{flex:1;margin-top:4px}
-.catalogue-copy p{font-size:14px;line-height:1.46;margin:0 0 12px}
-.catalogue-copy .question{font-size:14px;font-weight:650;color:var(--ink);margin:0 0 5px}
-.catalogue-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:5px}
-.catalogue-actions .btn,.catalogue-actions button{font-size:13px;padding:8px 12px;min-height:44px}
-.catalogue-item .status{max-width:none;font-size:12px;margin:7px 0 0}
-.catalogue-item .status:empty{display:none}
 .collection-note{font-size:12px;margin:9px 0 0}
 .landing-help{scroll-margin-top:12px;padding:12px 0 0}
 .help-summary{display:flex;align-items:center;justify-content:space-between;gap:20px;background:var(--ow-surface);border:1px solid var(--line);padding:13px 16px}
@@ -46,6 +27,33 @@
 .creator-body{max-width:72ch}
 .creator-body .letter{font-family:var(--ow-display);font-size:20px;color:var(--ink)}
 .landing footer{padding-top:14px;margin-top:12px;border:0;font-size:12px}
-@media(max-width:900px){.catalogue-top{grid-template-columns:minmax(0,1fr) 64px;gap:9px;min-height:88px}.catalogue-cover{width:64px}.catalogue-cover img{height:82px}.catalogue-item{padding:14px 12px}.catalogue-title h3{font-size:26px}.catalogue-copy p{font-size:13px}}
-@media(max-width:720px){.landing main{padding:18px}.landing-hero{grid-template-columns:minmax(0,1fr) 98px;gap:16px;padding:22px 0}.landing-hero h1{font-size:clamp(36px,6.8vw,52px)}.landing-hero p{font-size:15px}.landing-hero figure{max-width:98px}.desktop-break{display:none}.collection-heading{display:block;margin-bottom:11px}.collection-heading p{margin-top:4px}.catalogue{display:block}.catalogue-item,.catalogue-item:first-child,.catalogue-item:last-child{display:grid;grid-template-columns:82px minmax(0,1fr);grid-template-rows:auto auto auto;gap:0 13px;padding:13px 0}.catalogue-item+.catalogue-item{border-left:0;border-top:1px solid var(--line)}.catalogue-top{display:contents}.catalogue-top>div{grid-column:2;grid-row:1}.catalogue-cover{grid-column:1;grid-row:1 / span 3;justify-self:start;width:82px}.catalogue-cover img{height:auto}.catalogue-title h3{font-size:27px}.catalogue-top .eyebrow{margin:0 0 4px}.catalogue-copy{grid-column:2;grid-row:2;margin:7px 0 0}.catalogue-copy p{margin-bottom:4px;font-size:14px}.catalogue-copy .question{margin-bottom:3px}.catalogue-actions{grid-column:2;grid-row:3;margin-top:6px}.catalogue-item .status{grid-column:2;grid-row:4}.help-summary{gap:8px;align-items:flex-start;flex-direction:column;padding:12px}.help-summary a{min-height:30px}.landing header nav{gap:12px;font-size:12px}.landing footer nav{gap:12px}}
-@media(max-width:365px){.landing main{padding:14px}.landing-hero{grid-template-columns:minmax(0,1fr) 68px;gap:10px}.landing-hero h1{font-size:35px}.landing-hero figure{max-width:68px}.landing-hero figcaption{display:none}.catalogue-item,.catalogue-item:first-child,.catalogue-item:last-child{grid-template-columns:62px minmax(0,1fr);column-gap:10px}.catalogue-cover{width:62px}.catalogue-title h3{font-size:24px}.catalogue-actions .btn,.catalogue-actions button{padding:7px 9px}}
+@media(max-width:720px){.landing main{padding:18px}.landing-hero{grid-template-columns:minmax(0,1fr) 98px;gap:16px;padding:22px 0}.landing-hero h1{font-size:clamp(36px,6.8vw,52px)}.landing-hero p{font-size:15px}.landing-hero figure{max-width:98px}.desktop-break{display:none}.collection-heading{display:block;margin-bottom:11px}.collection-heading p{margin-top:4px}.help-summary{gap:8px;align-items:flex-start;flex-direction:column;padding:12px}.help-summary a{min-height:30px}.landing header nav{gap:12px;font-size:12px}.landing footer nav{gap:12px}}
+@media(max-width:365px){.landing main{padding:14px}.landing-hero{grid-template-columns:minmax(0,1fr) 68px;gap:10px}.landing-hero h1{font-size:35px}.landing-hero figure{max-width:68px}.landing-hero figcaption{display:none}}
+
+/* v0.3.2 — investigation artwork forms the entire card surface. */
+.catalogue{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:stretch}
+.catalogue-item{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;min-width:0;min-height:246px;padding:18px;color:#fff7e8;background:#332a20;border:1px solid var(--line);scroll-margin-top:15px}
+.catalogue-top{display:block;min-height:0}
+.catalogue-cover{position:absolute;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+.catalogue-cover img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 44%}
+.catalogue-item::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(22,18,14,.80) 0%,rgba(22,18,14,.64) 58%,rgba(22,18,14,.25) 100%),linear-gradient(0deg,rgba(22,18,14,.84) 0%,rgba(22,18,14,.57) 38%,rgba(22,18,14,.06) 100%);pointer-events:none}
+.catalogue-top .eyebrow{font-size:11px;letter-spacing:.09em;color:#f4e8d7;margin:0 0 9px}
+.catalogue-title{color:inherit;text-decoration:none;display:inline-block;max-width:87%}
+.catalogue-title h3{font-size:clamp(28px,3vw,37px);line-height:1.03;letter-spacing:-.045em;margin:0 0 9px;text-wrap:balance;color:inherit;text-shadow:0 1px 12px rgba(16,12,8,.45)}
+.catalogue-title:hover{color:#fff}
+.catalogue-title:hover h3{text-decoration:underline;text-underline-offset:4px}
+.catalogue-copy{flex:1}
+.catalogue-copy p{font-size:14px;line-height:1.45;color:#f4e8d7;margin:0 0 9px;max-width:35ch}
+.catalogue-copy .question{font-weight:650;color:#fff7e8;margin:0 0 4px}
+.catalogue-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.catalogue-actions .btn,.catalogue-actions button{font-size:13px;padding:8px 13px;min-height:44px;border:1px solid #f7edda;background:#f7edda;color:#272018}
+.catalogue-actions button.secondary{background:rgba(22,18,14,.55);color:#fff7e8;border-color:#eee0cb}
+.catalogue-actions :is(.btn,button):hover{background:#fff;color:#272018}
+.landing .catalogue-item :is(a,button):focus-visible{outline:2px solid #fff;outline-offset:3px}
+.catalogue-item .status{color:#fff7e8;font-size:12px;max-width:none;margin:8px 0 0}
+.catalogue-item .status:empty{display:none}
+@media(max-width:900px){.catalogue-item{padding:15px;min-height:246px}.catalogue-title h3{font-size:29px}.catalogue-copy p{font-size:13px}.catalogue-actions .btn,.catalogue-actions button{padding:7px 10px}}
+@media(max-width:720px){.catalogue{grid-template-columns:1fr;gap:9px}.catalogue-item{padding:15px 17px;min-height:0}.catalogue-title h3{font-size:30px;max-width:18ch}.catalogue-copy p{font-size:14px;max-width:37ch}.catalogue-cover img{object-position:center 44%}.catalogue-item::before{background:linear-gradient(90deg,rgba(22,18,14,.83) 0%,rgba(22,18,14,.68) 58%,rgba(22,18,14,.30) 100%),linear-gradient(0deg,rgba(22,18,14,.78) 0%,rgba(22,18,14,.32) 65%,rgba(22,18,14,.12) 100%)}}
+@media(max-width:365px){.catalogue-title h3{font-size:27px}.catalogue-item{padding:14px}.catalogue-actions .btn,.catalogue-actions button{padding:7px 10px}}
+/* Keep warm ivory controls legible in the site's dark mode too. */
+html[data-theme=dark] .landing .catalogue-item :is(.btn,button):hover{background:#fff;color:#272018}

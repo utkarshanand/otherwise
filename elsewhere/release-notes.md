@@ -1,5 +1,11 @@
 # Elsewhere — Release Journal
 
+## Elsewhere v0.3.2 — Artwork as part of the investigation.
+December 22, 2026
+
+The three catalogue entries now place their original archival-inspired artwork across the full card, with warm dark gradients and ivory text to preserve contrast and legibility. The compact layouts and existing brief actions remain unchanged.
+
+
 ## Elsewhere v0.3.1 — Less page, more possibility.
 December 22, 2026
 
