@@ -28,11 +28,11 @@ test('click position maps to a bounded exact time; edit focus favors notes near 
   assert.equal(A.focusPitch(notes,1,64),44);assert.equal(A.focusPitch(notes,33,64),70);assert.equal(A.focusPitch(notes,50,64),70);assert.equal(A.focusPitch([],0,64),64);
 });
 
-test('voicings identify simultaneous onsets, not overlapping melodic notes',()=>{
+test('voicings expose both shared onsets and later overlapping notes',()=>{
   const n=(id,m,start,len=8)=>({id,m,start,len,vel:96});
   const groups=A.voicings([n('a',60,0),n('b',64,0),n('c',67,4),n('d',65,16),n('e',69,16)],32);
-  assert.deepEqual(groups.map(g=>g.tick),[0,16]);
-  assert.equal(A.voicingAt(groups,4).tick,0);
+  assert.deepEqual(groups.map(g=>g.tick),[0,4,16]);
+  assert.equal(A.voicingAt(groups,4).tick,4);
   assert.equal(A.voicingAt(groups,17).tick,16);
   assert.equal(A.voicingAt(groups,32),null);
 });
@@ -56,7 +56,7 @@ test('voicing edits reject stale, colliding, duplicate and out-of-range events',
 
 test('chord regions do not cover adjacent onsets or the loop boundary',()=>{
   const notes=[n('a',60,0,12),n('b',64,0,16),n('c',65,4,4),n('d',67,16,16),n('e',71,16,24)];
-  assert.deepEqual(A.chordRegions(notes,24),[{tick:0,x:0,width:4/24*100,count:2},{tick:16,x:16/24*100,width:8/24*100,count:2}]);
+  assert.deepEqual(A.chordRegions(notes,24),[{tick:0,x:0,width:4/24*100,count:2},{tick:4,x:4/24*100,width:12/24*100,count:3},{tick:16,x:16/24*100,width:8/24*100,count:2}]);
 });
 
 test('shape variations retain timing, preserve source, and actually change spacing',()=>{
@@ -75,4 +75,23 @@ test('shaping will not collide with independent notes or exceed pitch range',()=
   assert.equal(A.shapeVoicing(notes,chord,chord,32,'spread'),null);
   assert.equal(A.shapeVoicing(notes,chord,chord,32,'close'),null);
   assert.equal(A.shapeVoicing(notes,chord,chord,32,'depth'),null);
+});
+
+test('staggered attacks form an editable group without changing their original timing',()=>{
+  const source=[n('a',53,0,16),n('b',56,1,15),n('c',60,2,14),n('d',63,3,13),n('e',49,16,16),n('f',53,17,15),n('g',56,18,14)];
+  const groups=A.voicings(source,32);
+  assert.deepEqual(groups.map(g=>[g.tick,g.events.length]),[[0,4],[16,3]]);
+  const original=groups[0].events;
+  assert.deepEqual(A.voicingTiming(original),{start:3,len:13});
+  const depth=A.shapeVoicing(source,original,original,32,'depth',()=> 'new',90);
+  assert.deepEqual(depth.at(-1),{id:'new',m:41,start:3,len:13,vel:90});
+  const next=A.voicingEdit(source,original,depth,32);
+  for(const old of source)assert.deepEqual(next.find(n=>n.id===old.id),old);
+  assert.equal(A.voicingEdit(source,original,[{...original[0],start:3},...original.slice(1)],32),null);
+});
+
+test('nonoverlapping notes are not falsely grouped; long overlaps are selectable',()=>{
+  assert.deepEqual(A.voicings([n('a',53,0,2),n('b',56,2,2)],16),[]);
+  const grouped=A.voicings([n('a',53,0,16),n('b',56,8,8)],16);
+  assert.deepEqual(grouped.map(g=>g.tick),[8]);assert.equal(grouped[0].events.length,2);
 });

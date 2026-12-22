@@ -27,15 +27,33 @@
     return Math.min(M.MAX,Math.max(...relevant.map(n=>n.m))+3);
   }
   function tickAt(fraction,limit){return M.clamp(Math.floor(fraction*limit),0,limit-1);}
-  // Treat simultaneous onsets as an editable voicing, not an inferred chord name.
+  // Shared onsets are unambiguous; also expose staggered pitches that actually
+  // sound together. Very close, accumulating attacks are one editable gesture.
   function voicings(notes,limit){
-    const groups=new Map();
-    for(const n of notes)if(n.start<limit){
-      if(!groups.has(n.start))groups.set(n.start,[]);
-      groups.get(n.start).push(n);
+    const visible=notes.filter(n=>n.start<limit);
+    const onsets=[...new Set(visible.map(n=>n.start))].sort((a,b)=>a-b),groups=[];
+    for(const t of onsets){
+      const exact=visible.filter(n=>n.start===t);
+      const sounding=visible.filter(n=>n.start<=t&&M.end(n)>t);
+      const events=(exact.length>=2?exact:sounding).slice().sort((a,b)=>a.m-b.m||a.start-b.start||String(a.id).localeCompare(String(b.id)));
+      if(events.length<2)continue;
+      const previous=groups.at(-1);
+      // A strum may enter 1–2 grid steps apart. Do not absorb a later change
+      // or a distinct simultaneous attack into the preceding chord.
+      if(exact.length===1&&previous&&t-previous.tick<=3&&previous.events.every(n=>events.some(o=>o.id===n.id))){
+        previous.events=events;continue;
+      }
+      const earliest=Math.min(...events.map(n=>n.start));
+      const tick=exact.length===1&&t-earliest<=3&&(!previous||earliest>previous.tick)?earliest:t;
+      groups.push({tick,events});
     }
-    return [...groups].filter(([,events])=>events.length>=2)
-      .sort(([a],[b])=>a-b).map(([tick,events])=>({tick,events:events.slice().sort((a,b)=>a.m-b.m)}));
+    return groups;
+  }
+  // Added pitches begin at the latest original attack, for the duration of
+  // their shared sounding interval. Existing pitches retain their own timing.
+  function voicingTiming(original){
+    const start=Math.max(...original.map(n=>n.start)),end=Math.min(...original.map(M.end));
+    return {start,len:Math.max(1,end-start)};
   }
   function voicingAt(groups,tick){
     return groups.find(g=>g.tick===tick)
@@ -45,12 +63,13 @@
   }
   function voicingEdit(notes,original,draft,limit){
     if(!original.length||!draft.length)return null;
-    const ids=new Set(original.map(n=>n.id)),tick=original[0].start;
+    const ids=new Set(original.map(n=>n.id)),timing=voicingTiming(original),tick=timing.start;
     if(tick>=limit||original.some(n=>!notes.some(o=>o.id===n.id&&o.m===n.m&&o.start===n.start&&o.len===n.len&&o.vel===n.vel)))return null;
     const rest=notes.filter(n=>!ids.has(n.id)),seen=new Set(rest.map(n=>n.id));
     const result=rest.slice();
     for(const n of draft){
-      if(n.start!==tick||seen.has(n.id)||!M.fits(result,n,M.MAX_TICKS))return null;
+      const old=original.find(o=>o.id===n.id);
+      if((old?(n.start!==old.start||n.len!==old.len):(n.start!==timing.start||n.len!==timing.len))||seen.has(n.id)||!M.fits(result,n,M.MAX_TICKS))return null;
       seen.add(n.id);result.push({...n});
     }
     return result;
@@ -58,9 +77,8 @@
   // Give every onset its own non-overlapping hit region, without changing note lengths.
   function chordRegions(notes,limit){
     const groups=voicings(notes,limit);
-    const onsets=[...new Set(notes.filter(n=>n.start<limit).map(n=>n.start))].sort((a,b)=>a-b);
-    return groups.map(g=>{
-      const next=onsets.find(t=>t>g.tick)??limit;
+    return groups.map((g,i)=>{
+      const next=groups[i+1]?.tick??limit;
       const end=Math.min(next,limit,Math.max(...g.events.map(M.end)));
       return {tick:g.tick,x:g.tick/limit*100,width:(end-g.tick)/limit*100,count:g.events.length};
     });
@@ -77,8 +95,8 @@
       const candidates=[move(low,low.m+12),move(high,high.m-12)];
       return candidates.find(next=>Math.max(...next.map(n=>n.m))-Math.min(...next.map(n=>n.m))<span&&valid(next))||null;
     }
-    if(kind==='depth')return valid([...draft,{id:makeId(),m:low.m-12,start:low.start,len:Math.min(...original.map(n=>n.len)),vel:velocity}]);
+    if(kind==='depth')return valid([...draft,{id:makeId(),m:low.m-12,...voicingTiming(original),vel:velocity}]);
     return null;
   }
-  return Object.freeze({pitchRange,project,focusPitch,tickAt,voicings,voicingAt,voicingEdit,chordRegions,shapeVoicing});
+  return Object.freeze({pitchRange,project,focusPitch,tickAt,voicings,voicingAt,voicingEdit,chordRegions,shapeVoicing,voicingTiming});
 });
