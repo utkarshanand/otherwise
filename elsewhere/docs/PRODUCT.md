@@ -11,3 +11,6 @@ Two audiences: the person receives guidance on sustaining an investigation; thei
 
 ## Validation
 Experimental. Test fresh and context-rich conversations, differing career territories, live research vs no browsing, stale postings, hard constraints, discovery chains, preference changes, cross-chat notes and user feedback. No hiring predictions or arbitrary fit scores.
+
+## Landing page (v0.3.1)
+A compact editorial catalogue shows the three investigations together on wider screens and as thumbnail-led entries on narrow screens. Copy-to-AI guidance is explicit; deeper guidance and creator note use native disclosures. No changes to the methodology or artwork. All three independent entry points and current brief versions are retained.

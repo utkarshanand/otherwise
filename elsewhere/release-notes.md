@@ -1,5 +1,11 @@
 # Elsewhere — Release Journal
 
+## Elsewhere v0.3.1 — Less page, more possibility.
+December 22, 2026
+
+Restructured the landing page as a compact responsive catalogue, preserving artworks and independent entry points. Clear copy-to-AI instructions and optional deeper guidance reduce scrolling. The investigation briefs are unchanged.
+
+
 ## Release 03 · Elsewhere v0.3.0 — Where you might belong.
 December 22, 2026
 
