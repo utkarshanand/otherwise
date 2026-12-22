@@ -74,3 +74,14 @@ Separate instrument identity from preset selection. Ghost Keys uses a velocity-s
 ## Public entry — the story behind the instrument
 
 The project now opens on an editorial page at `/felt/`. It introduces firsthand composition friction and the practice of building Felt by making instrumentals, then offers a direct studio link. The new `/felt/studio.html` path serves the same workspace, audio implementation and storage key on the same origin. The artwork reuses Felt’s existing Otherwise cover. No new version of the instrument, audio behavior, storage schema or data migration is introduced. Existing bookmarks to `/felt/` now open the introduction; the release journal links directly to the studio.
+
+
+## 0.8.0 — A bridge from an idea to sound
+
+**Observed friction:** Our actual workflow starts with a feeling and an instrument search, then a conversation about chord progressions, note lengths and melodic details. Manually transcribing each suggestion into a piano roll consumes the creative energy we want to preserve. A fixed mood-to-progression library would narrow the possibilities rather than remove the transcription work.
+
+**Decision:** Accept a portable musical sketch from any GPT conversation. Keep the creative dialogue external; no AI account, API key, generation service or mood presets in Felt. A sketch is a set of editable events, not a finished instrumental. The user chooses the sound, pastes the sketch, previews its scope and imports into a distinct new layer; no existing notes are replaced. Existing editing remains available. One sketch is one layer. Use firsthand sessions to learn whether this is enough before redesigning visualization.
+
+**Implementation:** Versioned JSON accepted as raw text or a fenced code block, strict field and range validation, bounded input/note count and simultaneous pitches, same-pitch collision checks, unique layer name and copied sound parameters. Preview indicates bar expansion and mute/solo constraints; no tempo/key/scale changes. Invalid input and cancellation do not change project data. Storage remains schema 7 with the same key. All parsing is local and treats pasted content as inert data. The sketch format is not a full project backup.
+
+**Validation:** 23 dependency-free tests passed (6 new sketch tests), including a four-bar progression, invalid input, boundaries, overlap, sound inheritance, hidden-note preservation, persistence round trip and full-layer rejection. JavaScript syntax checks passed. Real browser interaction, audio listening, mobile layout, and the first end-to-end creative session remain to be validated.

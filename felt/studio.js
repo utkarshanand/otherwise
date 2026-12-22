@@ -164,7 +164,7 @@ function unpress(key){
   if(![...held.values()].some(v=>v.i===e.i))document.querySelector('[data-key="'+e.i+'"]')?.classList.remove('active');
 }
 const letters='asdfghjk';
-addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|BUTTON|TEXTAREA/.test(e.target.tagName))return;const i=letters.indexOf(e.key.toLowerCase());if(i>=0){e.preventDefault();press(i,'k'+i);}});
+addEventListener('keydown',e=>{if($('#sketchDialog').open||e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|BUTTON|TEXTAREA/.test(e.target.tagName))return;const i=letters.indexOf(e.key.toLowerCase());if(i>=0){e.preventDefault();press(i,'k'+i);}});
 addEventListener('keyup',e=>{const i=letters.indexOf(e.key.toLowerCase());if(i>=0)unpress('k'+i);});
 addEventListener('blur',()=>{for(const key of held.keys())unpress(key);});
 
@@ -534,7 +534,7 @@ function endGroup(e,cancel=false){const g=groupGesture;if(!g||g.pointer!==e.poin
 grid.addEventListener('pointerup',e=>endGroup(e),true);
 grid.addEventListener('pointercancel',e=>endGroup(e,true),true);
 grid.addEventListener('lostpointercapture',e=>endGroup(e,true),true);
-addEventListener('keydown',e=>{if(e.key==='Escape'){groupClear();setTool('select');}},true);
+addEventListener('keydown',e=>{if(!$('#sketchDialog').open&&e.key==='Escape'){groupClear();setTool('select');}},true);
 
 /* Editing actions and keyboard shortcuts */
 function deleteSelected(){
@@ -567,14 +567,14 @@ $('#velocity').oninput=e=>{
 $('#velocity').onchange=()=>{if(velocityBefore){commit(velocityBefore,'Velocity changed');velocityBefore=null;}};
 $('#highlight').onchange=e=>{highlight=e.target.checked;renderGrid();};
 addEventListener('keydown',e=>{
-  if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if($('#sketchDialog').open||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
   const modifier=e.ctrlKey||e.metaKey,key=e.key.toLowerCase();
   if(modifier&&key==='z'){e.preventDefault();e.shiftKey?redo():undo();return;}
   if(modifier&&key==='y'){e.preventDefault();redo();return;}
   if(modifier&&(key==='x'||key==='c')&&chosen()){e.preventDefault();copySelected(key==='x');return;}
   if(modifier&&key==='v'&&clipboard){e.preventDefault();pasteAt();return;}
   if((e.key==='Delete'||e.key==='Backspace')&&(chosen()||group.size)){e.preventDefault();deleteSelected();return;}
-  if(e.code==='Space'&&!e.target.closest('.key')&&!e.repeat){e.preventDefault();$('#play').click();return;}
+  if(e.code==='Space'&&!e.target.closest('button')&&!e.repeat){e.preventDefault();$('#play').click();return;}
   if(e.key==='Escape'){cancelDrag();pasteArmed=false;$('#paste').setAttribute('aria-pressed','false');$('#paste').classList.remove('active');selectNote(null);clearPreview();return;}
   if(chosen()&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)&&!modifier){
     e.preventDefault();const n=chosen(),dx=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0,dy=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0;
@@ -605,6 +605,43 @@ $('#example').onclick=()=>{
     add(r+s[base],0,8,88);add(r+s[(base+2)%7]+(base+2>=7?12:0),0,8,72);add(r+s[(base+4)%7]+(base+4>=7?12:0),0,8,76);add(r+12+s[2],10,3,86);add(r+12+s[i%2?1:4],14,2,73);
   }
   selected=null;replaceNotes(next,'Idea loaded');
+};
+
+/* External musical sketches are inert data; never executed or uploaded. */
+const sketchDialog=$('#sketchDialog'),sketchInput=$('#sketchInput'),sketchFeedback=$('#sketchFeedback'),confirmSketch=$('#confirmSketch');
+$('#sketchPrompt').textContent=FeltSketch.prompt;
+function previewSketch(){
+  confirmSketch.disabled=true;
+  try{
+    const p=FeltSketch.plan(sketchInput.value,layers,activeLayer(),barCount,()=> 'preview');
+    sketchFeedback.dataset.state='valid';
+    sketchFeedback.textContent=p.layer.name+' · '+p.layer.notes.length+' notes · '+p.sketchBars+'-bar sketch\nSound: '+P.soundName(p.layer)+(p.bars>barCount?'\nProject expands to '+p.bars+' bars, revealing any existing notes there.':'')+(muted||layers.some(l=>l.solo)?'\nSound is muted or another layer is soloed. Adjust to hear this layer.':'');
+    confirmSketch.disabled=false;
+  }catch(error){
+    sketchFeedback.dataset.state=sketchInput.value.trim()?'error':'';
+    sketchFeedback.textContent=error.message;
+  }
+}
+$('#importSketch').onclick=()=>{sketchInput.value='';$('#promptFeedback').textContent='';previewSketch();sketchDialog.showModal();sketchInput.focus();};
+sketchInput.oninput=previewSketch;
+$('#closeSketch').onclick=$('#cancelSketch').onclick=()=>sketchDialog.close();
+$('#copySketchPrompt').onclick=async()=>{
+  try{await navigator.clipboard.writeText(FeltSketch.prompt);$('#promptFeedback').textContent='Copied.';}
+  catch{const range=document.createRange();range.selectNodeContents($('#sketchPrompt'));const selection=getSelection();selection.removeAllRanges();selection.addRange(range);$('#promptFeedback').textContent='Use Ctrl/Cmd+C to copy.';}
+};
+confirmSketch.onclick=()=>{
+  let p;
+  try{p=FeltSketch.plan(sketchInput.value,layers,activeLayer(),barCount,id);}
+  catch(error){previewSketch();return;}
+  stop();finishLayerEdit();const expanded=p.bars!==barCount;
+  barCount=p.bars;$('#bars').value=barCount;page=0;editTick=0;
+  layers.push(p.layer);refreshAudio();renderLayers();switchLayer(p.layer.id);
+  if(expanded){stepPx=zoomManual?clamp(stepPx,fitStep(),Math.max(96,fitStep())):defaultStep();renderGrid();}
+  const first=Math.min(...notes.map(n=>n.start));changePage(Math.floor(first/BAR),true);
+  wrap.scrollTop=ROW*(MAX-Math.min(MAX,Math.max(...notes.map(n=>n.m))+2));
+  sketchDialog.close();
+  const unsaved=saveStatus.parentElement.dataset.state!=='saved';
+  setStatus('Imported '+p.layer.name+' · '+(unsaved?'Not saved — keep this tab open':muted||layers.some(l=>l.solo)?'Adjust mute/solo to hear it':'Play to hear it'));
 };
 
 /* Visual feedback */

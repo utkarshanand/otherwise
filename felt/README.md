@@ -8,10 +8,11 @@ A personal music studio for discovery and intentional composition. Felt is built
 
 ## Run and test
 
-No account, package installation, external audio service or build step is needed. From the repository root, run `python -m http.server 8000` and open `http://localhost:8000/felt/` for the story or `http://localhost:8000/felt/studio.html` for the instrument. Audio starts after a user gesture in a browser with Web Audio support. Run the dependency-free model regression tests with `node --test felt/*.test.cjs` (Node 20+). Run `node --check felt/studio.js`, `node --check felt/model.js`, `node --check felt/project.js`, and `node --check felt/synth.js` for syntax checks.
+No account, package installation, external audio service or build step is needed. From the repository root, run `python -m http.server 8000` and open `http://localhost:8000/felt/` for the story or `http://localhost:8000/felt/studio.html` for the instrument. Audio starts after a user gesture in a browser with Web Audio support. Run the dependency-free model regression tests with `node --test felt/*.test.cjs` (Node 20+). Run `node --check felt/studio.js`, `node --check felt/model.js`, `node --check felt/project.js`, `node --check felt/sketch.js`, and `node --check felt/synth.js` for syntax checks.
 
-## Current scope — 0.7.0
+## Current scope — 0.8.0
 
+- Import a Felt sketch from GPT as a new editable layer, using the currently selected sound. Open **Import sketch** for copyable GPT instructions; paste the JSON response and confirm. No external API or account is needed.
 - Up to eight independent instrument layers, each with its own notes, preset, synth settings, volume, mute/solo and color. Ghost Keys (three presets) and Soft Circuit (four presets). One shared piano roll and transport; inactive notes are read-only ghosts.
 - Continuous 1/2/4/8-bar chromatic piano roll covering C2–B5. Sixteenth-note snap in 4/4.
 - Horizontal time zoom: trackpad pinch (Ctrl-wheel in Chromium, native gesture events in Safari), two-finger touch pinch, plus/minus and Fit. One-finger touch swipes pan empty space, and taps place notes. Four bars are visible by default (or the whole pattern if shorter).
@@ -28,9 +29,10 @@ No account, package installation, external audio service or build step is needed
 | `studio.css` | Visual system and responsive layout |
 | `model.js` | Pure timeline transformations and validation; also usable from Node |
 | `project.js` | Layer model, preset banks, legacy migration and shared loop/mute rules |
+| `sketch.js` | Strict external sketch parser and non-destructive layer planning |
 | `synth.js` | Encapsulated Web Audio graph, sound settings, voices and analyser |
 | `studio.js` | DOM rendering, editor transactions, pointer/keyboard interaction, transport scheduler, local persistence |
-| `model.test.cjs`, `project.test.cjs` | Dependency-free regression suites |
+| `model.test.cjs`, `project.test.cjs`, `sketch.test.cjs` | Dependency-free regression suites |
 | `release-notes/index.html` | Public product history |
 | `docs/PRODUCT.md` | Product intent, architectural decisions, validation and commercial-readiness gaps |
 
@@ -58,3 +60,14 @@ Current limitations: one loop with up to eight instrument layers, fixed 4/4 and 
 
 Next releases should respond to firsthand musical use, with data safety and a reproducible release checklist maintained in the product document.
 
+
+
+## Musical sketch format
+
+Paste raw JSON or a JSON code block into **Import sketch**:
+
+```json
+{"format":"felt-sketch-v1","name":"A first idea","notes":[{"m":53,"start":0,"len":16,"vel":88},{"m":56,"start":0,"len":16,"vel":80},{"m":60,"start":0,"len":16,"vel":76}]}
+```
+
+Each note has an integer MIDI pitch `m` (36–83), absolute sixteenth-note `start` (0–127), positive duration `len` (end at or before tick 128), and integer `vel` (1–127). There are 16 ticks per 4/4 bar. Required name is 1–40 characters; 1–256 notes, at most 16 simultaneous pitches, no same-pitch overlap, no additional fields. The studio validates the entire block before import. The new layer inherits the active sound (including custom parameters), with the usual 75% starting volume; project tempo, key, other layers and notes are retained. If necessary, the preview announces expansion to the next supported bar count. Previously hidden notes may become audible when the project expands. Existing mute/solo settings remain unchanged. This is not project backup/import or a built-in AI generator.
