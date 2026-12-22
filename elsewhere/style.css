@@ -50,3 +50,20 @@
 
 /* Release 03 — ongoing investigations */
 .guide-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 32px;max-width:900px;margin:24px 0}.guide-list article{border-top:1px solid var(--line);padding-top:16px}.guide-list h3{font-family:var(--ow-body);font-weight:650;font-size:19px;letter-spacing:-.03em;margin-bottom:8px}.guide-list p{margin:0;font-size:15px}.journey li:last-child{color:inherit}@media(max-width:520px){.guide-list{grid-template-columns:1fr;gap:12px}}
+
+/* v0.3.3 — Elsewhere's own field-notebook palette, scoped to this project. */
+html[data-page=elsewhere]{
+  --ow-paper:#f2ece0;--ow-surface:#e8dfcf;--ow-ink:#2b2c24;
+  --ow-muted:#615d50;--ow-line:#cfc6b6;--ow-accent:#5b6249;
+  --ow-soft:#e4dfd1;--ow-green:#535e43;--ow-blue-tint:#dce1d2;
+  --ow-pink:#ceba9a;--ow-yellow:#d8be87;--ow-dark:#22251e;
+  background:var(--ow-paper);color:var(--ow-ink);
+}
+html[data-page=elsewhere][data-theme=dark]{
+  --ow-paper:#20231e;--ow-surface:#2a2d26;--ow-ink:#f0ebdd;
+  --ow-muted:#c1bdaf;--ow-line:#494b40;--ow-accent:#d4bf92;
+  --ow-soft:#35382e;--ow-green:#d0c7ab;--ow-blue-tint:#394136;
+  --ow-pink:#665842;--ow-yellow:#544a31;--ow-dark:#161913;
+  background:var(--ow-paper);color:var(--ow-ink);
+}
+html[data-page=elsewhere] :is(.btn,button):focus-visible{outline-color:var(--ow-accent)}

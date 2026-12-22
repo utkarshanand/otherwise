@@ -15,7 +15,7 @@
 .collection-heading p{font-size:13px;margin:0}
 .collection-note{font-size:12px;margin:9px 0 0}
 .landing-help{scroll-margin-top:12px;padding:12px 0 0}
-.help-summary{display:flex;align-items:center;justify-content:space-between;gap:20px;background:var(--ow-surface);border:1px solid var(--line);padding:13px 16px}
+.help-summary{display:flex;align-items:center;justify-content:space-between;gap:20px;background:var(--ow-surface);border:0;border-radius:2px;padding:13px 16px}
 .help-summary h2{font-size:21px;margin:0 0 4px}
 .help-summary p{font-size:14px;line-height:1.5;margin:0;max-width:76ch}
 .help-summary a{flex-shrink:0;display:inline-flex;align-items:center;min-height:44px}
@@ -31,8 +31,8 @@
 @media(max-width:365px){.landing main{padding:14px}.landing-hero{grid-template-columns:minmax(0,1fr) 68px;gap:10px}.landing-hero h1{font-size:35px}.landing-hero figure{max-width:68px}.landing-hero figcaption{display:none}}
 
 /* v0.3.2 — investigation artwork forms the entire card surface. */
-.catalogue{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:stretch}
-.catalogue-item{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;min-width:0;min-height:246px;padding:18px;color:#fff7e8;background:#332a20;border:1px solid var(--line);scroll-margin-top:15px}
+.catalogue{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+.catalogue-item{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;min-width:0;min-height:246px;padding:18px;color:#fff7e8;background:#332a20;border:0;border-radius:2px;scroll-margin-top:15px}
 .catalogue-top{display:block;min-height:0}
 .catalogue-cover{position:absolute;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
 .catalogue-cover img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 44%}
@@ -47,7 +47,7 @@
 .catalogue-copy .question{font-weight:650;color:#fff7e8;margin:0 0 4px}
 .catalogue-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .catalogue-actions .btn,.catalogue-actions button{font-size:13px;padding:8px 13px;min-height:44px;border:1px solid #f7edda;background:#f7edda;color:#272018}
-.catalogue-actions button.secondary{background:rgba(22,18,14,.55);color:#fff7e8;border-color:#eee0cb}
+.catalogue-actions button.secondary{background:rgba(24,22,17,.72);color:#fff7e8;border-color:rgba(247,237,218,.22)}
 .catalogue-actions :is(.btn,button):hover{background:#fff;color:#272018}
 .landing .catalogue-item :is(a,button):focus-visible{outline:2px solid #fff;outline-offset:3px}
 .catalogue-item .status{color:#fff7e8;font-size:12px;max-width:none;margin:8px 0 0}

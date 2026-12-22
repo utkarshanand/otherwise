@@ -1,5 +1,11 @@
 # Elsewhere — Release Journal
 
+## Elsewhere v0.3.3 — Ink and paper.
+December 22, 2026
+
+A project-specific palette of parchment and moss ink, with charcoal-green and muted brass in dark mode. Borderless investigation artwork, quieter dividers and a softer guidance panel. Shared Otherwise theme preferences remain, but the Elsewhere colors are scoped to its own pages. Briefs and typography unchanged.
+
+
 ## Elsewhere v0.3.2 — Artwork as part of the investigation.
 December 22, 2026
 

@@ -23,3 +23,7 @@ life.webp is an AI-generated archival-inspired collage of a sunlit workspace, ph
 
 ## Release 03 — Unfamiliar territory
 opportunities.webp is original AI-generated archival-inspired artwork: survey maps, route markings and fragments of collected ephemera suggest looking outward and tracing unexpected paths. It is not an authentic archival photograph or direct reproduction of a historical source. It continues the subdued cream, navy and sepia visual language.
+
+
+## v0.3.3 — Ink and paper
+Elsewhere uses a distinct field-notebook palette: parchment and moss ink by day, charcoal-green and muted brass by night. The artwork remains unaltered and full-bleed in the collection. Quiet dividers replace the hard card frames. The Elsewhere palette is scoped to its pages, with the same typography, theme toggle and shared theme preference as Otherwise.
