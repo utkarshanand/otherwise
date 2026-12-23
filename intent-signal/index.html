@@ -79,61 +79,50 @@ header{flex-wrap:wrap}header nav{display:flex;flex-wrap:wrap;gap:12px 16px}heade
 @media(max-width:540px){.prototype-section .project{padding:16px 0}.landing-hero h1{font-size:clamp(36px,10vw,46px)}.case-head h2{font-size:29px}}
 </style><link rel="stylesheet" href="knowledge-map.css"><link rel="stylesheet" href="../assets/theme.css"></head><body><header><strong><a href="./" aria-label="Intent and Signal home" style="color:inherit;font:inherit;text-decoration:none">intent + signal<span>.</span></a></strong><nav><a href="../explorations/">← Explorations</a><a href="research/">Research library ↗</a><a href="#prototypes">Prototypes</a></nav></header><main><section class="landing-hero overview-hero">
   <h1>Stop rediscovering what your company already knows.</h1>
-  <p>Intent preserves the reasoning behind decisions. Signal helps people and AI investigate that knowledge when they need it.</p>
+  <p>Every new investigation should benefit from the investigations that came before it.</p>
 </section>
-<section class="knowledge-map" aria-labelledby="knowledge-map-title">
-  <h2 id="knowledge-map-title" class="map-sr-only">From scattered information to reusable knowledge</h2>
-  <div class="map-row map-before">
-    <div class="map-label"><span class="map-kicker">Today</span><strong>Information exists.<br>Context gets lost.</strong></div>
-    <div class="map-stream">
-      <div class="map-node map-fragments">
-        <span class="map-kicker">Everyday work</span>
-        <div class="map-fragment"><span>Customer call</span>External reviewers need easier access.</div>
-        <div class="map-fragment"><span>Decision record</span>Only authorized recipients.</div>
-        <div class="map-fragment"><span>Engineering ticket</span>Internal login required.</div>
-      </div>
-      <div class="map-node map-reconstruct">
-        <span class="map-kicker">Repeated effort</span>
-        <strong>Search. Ask around. Piece it together.</strong>
-        <span class="map-detail">The next person has to reconstruct the reasoning.</span>
-      </div>
-      <div class="map-node map-unanswered">
-        <span class="map-kicker">Next decision</span>
-        <strong>Why can't external reviewers access documents?</strong>
-        <span class="map-detail">Incomplete context. Unclear next step.</span>
-      </div>
-    </div>
-  </div>
-  <div class="map-row map-after">
-    <div class="map-label"><span class="map-kicker">What we're exploring</span><strong>Knowledge builds.<br>Context travels.</strong></div>
-    <div class="map-stream">
-      <div class="map-node map-product">
-        <span class="map-kicker">Capture</span>
-        <strong class="map-product-name">Intent.</strong>
-        <span class="map-detail">Preserve the why as work happens.</span>
-        <span class="map-example">Reasoning, decisions, constraints.</span>
-      </div>
-      <div class="map-node map-memory">
-        <span class="map-kicker">Retain</span>
-        <strong>Shared knowledge</strong>
-        <div class="map-records"><span>Customer need</span><span>Access constraint</span><span>Technical finding</span></div>
-        <span class="map-detail">Linked to evidence.</span>
-      </div>
-      <div class="map-node map-product">
-        <span class="map-kicker">Investigate</span>
-        <strong class="map-product-name">Signal.</strong>
-        <span class="map-detail">Find what we know, what conflicts and what's missing.</span>
-        <span class="map-example">External identity still unvalidated.</span>
-      </div>
-      <div class="map-node map-judgment">
-        <span class="map-kicker">Human judgment</span>
-        <strong>Test external verification.</strong>
-        <span class="map-detail">A clearer next step, grounded in evidence and explicit uncertainty.</span>
-      </div>
-      <div class="map-feedback"><span aria-hidden="true">↶</span> New findings and decisions feed back into shared knowledge.</div>
-    </div>
-  </div>
-  <p class="map-caption">The proposed knowledge loop, illustrated with the document-sharing scenario below. The prototypes explore parts of this workflow, not a deployed company-wide system.</p>
+<section class="knowledge-map" aria-label="The problem and the proposed knowledge loop">
+  <figure class="diagram-panel">
+    <h2>Investigation shouldn't start from zero.</h2>
+    <svg viewBox="0 0 360 250" role="img" aria-labelledby="repeat-title repeat-desc">
+      <title id="repeat-title">Repeated investigation versus accumulating knowledge</title>
+      <desc id="repeat-desc">Today, each person reconstructs the same context. In the proposed approach, the first investigator's discoveries are available to the next person, who adds new discoveries. The third person builds on both.</desc>
+      <text x="12" y="19" class="diagram-heading">Today</text>
+      <g><text class="diagram-small" x="60" y="43" text-anchor="middle">Person 1</text><rect x="12" y="53" width="96" height="36" rx="3" class="repeat-frame"/><rect x="23" y="63" width="16" height="16" rx="2" class="repeat-block"/><rect x="42" y="63" width="16" height="16" rx="2" class="repeat-block"/><rect x="61" y="63" width="16" height="16" rx="2" class="repeat-block"/><rect x="80" y="63" width="16" height="16" rx="2" class="repeat-block"/><text class="diagram-small" x="60" y="105" text-anchor="middle">Rebuilds context</text></g><g><text class="diagram-small" x="180" y="43" text-anchor="middle">Person 2</text><rect x="132" y="53" width="96" height="36" rx="3" class="repeat-frame"/><rect x="143" y="63" width="16" height="16" rx="2" class="repeat-block"/><rect x="162" y="63" width="16" height="16" rx="2" class="repeat-block"/><rect x="181" y="63" width="16" height="16" rx="2" class="repeat-block"/><rect x="200" y="63" width="16" height="16" rx="2" class="repeat-block"/><text class="diagram-small" x="180" y="105" text-anchor="middle">Rebuilds context</text></g><g><text class="diagram-small" x="300" y="43" text-anchor="middle">Person 3</text><rect x="252" y="53" width="96" height="36" rx="3" class="repeat-frame"/><rect x="263" y="63" width="16" height="16" rx="2" class="repeat-block"/><rect x="282" y="63" width="16" height="16" rx="2" class="repeat-block"/><rect x="301" y="63" width="16" height="16" rx="2" class="repeat-block"/><rect x="320" y="63" width="16" height="16" rx="2" class="repeat-block"/><text class="diagram-small" x="300" y="105" text-anchor="middle">Rebuilds context</text></g>
+      <path d="M111 71 h17 M231 71 h17" class="repeat-link"/>
+      <path d="M12 125 H348" class="diagram-rule"/>
+      <text x="12" y="147" class="diagram-heading">What if knowledge carried forward?</text>
+      <g><text class="diagram-small" x="60" y="171" text-anchor="middle">Person 1</text><rect x="12" y="181" width="96" height="36" rx="3" class="knowledge-frame"/><rect x="23" y="191" width="16" height="16" rx="2" class="new-block"/><rect x="42" y="191" width="16" height="16" rx="2" class="new-block"/></g><g><text class="diagram-small" x="180" y="171" text-anchor="middle">Person 2</text><rect x="132" y="181" width="96" height="36" rx="3" class="knowledge-frame"/><rect x="143" y="191" width="16" height="16" rx="2" class="retained-block"/><rect x="162" y="191" width="16" height="16" rx="2" class="retained-block"/><rect x="181" y="191" width="16" height="16" rx="2" class="new-block"/></g><g><text class="diagram-small" x="300" y="171" text-anchor="middle">Person 3</text><rect x="252" y="181" width="96" height="36" rx="3" class="knowledge-frame"/><rect x="263" y="191" width="16" height="16" rx="2" class="retained-block"/><rect x="282" y="191" width="16" height="16" rx="2" class="retained-block"/><rect x="301" y="191" width="16" height="16" rx="2" class="retained-block"/><rect x="320" y="191" width="16" height="16" rx="2" class="new-block"/></g>
+      <path d="M111 199 h17 M231 199 h17" class="knowledge-arrow" marker-end="url(#knowledge-head)"/>
+      <defs><marker id="knowledge-head" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0 L5 2.5 L0 5 Z" class="retained-block"/></marker></defs>
+      <rect x="12" y="235" width="10" height="10" rx="1" class="retained-block"/><text x="28" y="244" class="diagram-small">Existing knowledge</text>
+      <rect x="189" y="235" width="10" height="10" rx="1" class="new-block"/><text x="205" y="244" class="diagram-small">New discoveries</text>
+    </svg>
+  </figure>
+  <figure class="diagram-panel loop-panel">
+    <h2>One system. Two tools.</h2>
+    <svg viewBox="0 0 340 214" role="img" aria-labelledby="loop-title loop-desc">
+      <title id="loop-title">The Intent and Signal knowledge loop</title>
+      <desc id="loop-desc">Everyday work passes through Intent, which preserves reasoning in shared knowledge. Signal helps people investigate that knowledge. Human judgment creates new findings and decisions that feed back into Intent.</desc>
+      <defs><marker id="loop-head" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" class="arrow-head"/></marker></defs>
+      <rect x="12" y="20" width="28" height="19" rx="2" class="work-record"/><path d="M18 27 h15 M18 33 h10 M40 29 Q52 29 64 51" class="loop-line"/><rect x="12" y="43" width="28" height="19" rx="2" class="work-record"/><path d="M18 50 h15 M18 56 h10 M40 52 Q52 52 64 51" class="loop-line"/><rect x="12" y="66" width="28" height="19" rx="2" class="work-record"/><path d="M18 73 h15 M18 79 h10 M40 75 Q52 75 64 51" class="loop-line"/>
+      <rect x="64" y="31" width="67" height="40" rx="4" class="product-node"/>
+      <text x="97.5" y="55" class="product-label" text-anchor="middle">Intent.</text>
+      <path d="M131 51 H146" class="loop-line" marker-end="url(#loop-head)"/>
+      <path d="M157 37 L182 23" class="network-link"/><path d="M157 37 L201 47" class="network-link"/><path d="M157 37 L170 55" class="network-link"/><path d="M157 37 L188 77" class="network-link"/><path d="M182 23 L201 47" class="network-link"/><path d="M182 23 L170 55" class="network-link"/><path d="M182 23 L188 77" class="network-link"/><path d="M201 47 L170 55" class="network-link"/><path d="M201 47 L188 77" class="network-link"/><path d="M170 55 L188 77" class="network-link"/><circle cx="157" cy="37" r="5.5" class="network-node"/><circle cx="182" cy="23" r="5.5" class="network-node"/><circle cx="201" cy="47" r="5.5" class="network-node"/><circle cx="170" cy="55" r="5.5" class="network-node"/><circle cx="188" cy="77" r="5.5" class="network-node"/>
+      <path d="M208 51 H223" class="loop-line" marker-end="url(#loop-head)"/>
+      <rect x="226" y="31" width="67" height="40" rx="4" class="product-node"/>
+      <text x="259.5" y="55" class="product-label" text-anchor="middle">Signal.</text>
+      <g class="diagram-small" text-anchor="middle"><text x="26" y="102">Work</text><text x="97" y="91">Capture</text><text x="179" y="91">Knowledge</text><text x="259" y="91">Investigate</text></g>
+      <path d="M260 105 V148 Q260 157 250 157 H202" class="loop-line" marker-end="url(#loop-head)"/>
+      <path d="M143 157 H107 Q97 157 97 147 V105" class="loop-line" marker-end="url(#loop-head)"/>
+      <circle cx="172" cy="139" r="10" class="human-node"/>
+      <path d="M154 174 Q154 153 172 153 Q190 153 190 174" class="human-node"/>
+      <text x="172" y="197" text-anchor="middle" class="diagram-heading">Human judgment</text>
+    </svg>
+    <figcaption><strong>Intent</strong> preserves what we learn.<br><strong>Signal</strong> helps us build on what we already know.</figcaption>
+  </figure>
+  <p class="diagram-note">Conceptual illustrations of the proposed workflow, not measured results.</p>
 </section><section class="case-study" id="knowledge-journey" aria-labelledby="case-title">
 <div class="case-head"><p class="eyebrow">Interactive case study</p><h2 id="case-title">What's blocking external document sharing?</h2><p>An example of how a colleague could explore knowledge accumulated across teams.</p></div>
 <div class="case-workspace">

@@ -1,38 +1,35 @@
-/* Intent + Signal — the proposed knowledge loop. */
+/* Visual overview: the cost of repeated investigation and a proposed knowledge loop. */
 .overview-hero{padding-bottom:22px}
 .overview-hero h1{font-size:clamp(38px,5vw,60px);max-width:27ch}
 .overview-hero p{max-width:78ch}
-.knowledge-map{margin:0 0 26px;border:1px solid var(--ow-line);background:var(--ow-surface)}
-.map-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.map-row{display:grid;grid-template-columns:minmax(112px,15%) minmax(0,1fr);gap:20px;padding:16px 18px;align-items:start}
-.map-before{border-bottom:1px solid var(--ow-line);background:var(--ow-paper)}
-.map-label{display:grid;gap:7px;padding-top:3px}
-.map-kicker{display:block;font:11px/1.4 var(--ow-mono);letter-spacing:.045em;text-transform:uppercase;color:var(--ow-muted)}
-.map-label strong{font:400 21px/1.15 var(--ow-display);letter-spacing:-.02em}
-.map-after .map-label .map-kicker{color:var(--ow-accent)}
-.map-stream{display:grid;gap:26px;align-items:stretch;min-width:0}
-.map-before .map-stream{grid-template-columns:1.25fr 1fr 1fr}
-.map-after .map-stream{grid-template-columns:repeat(4,minmax(0,1fr))}
-.map-node{position:relative;min-width:0;display:flex;flex-direction:column;gap:7px;padding:12px 13px;border:1px solid var(--ow-line);background:var(--ow-surface)}
-.map-node:not(:last-child)::after{content:"→";position:absolute;left:calc(100% + 4px);top:45%;width:18px;text-align:center;font-size:19px;color:var(--ow-muted)}
-.map-before .map-node:last-child::after,.map-after .map-judgment::after{content:none}
-.map-node strong{font:600 16px/1.22 var(--ow-body);letter-spacing:-.02em}
-.map-node .map-product-name{font:400 29px/1 var(--ow-display);letter-spacing:-.04em;color:var(--ow-accent)}
-.map-detail{font-size:13px;line-height:1.38;color:var(--ow-muted)}
-.map-fragments{gap:5px}
-.map-fragment{font-size:12px;line-height:1.3;padding:5px 7px;border-left:2px solid var(--ow-line);background:var(--ow-paper)}
-.map-fragment span{font:10px/1.3 var(--ow-mono);display:block;color:var(--ow-muted)}
-.map-reconstruct{border-style:dashed;justify-content:center}
-.map-unanswered{justify-content:center}
-.map-product{border-top:3px solid var(--ow-accent)}
-.map-example{border-top:1px solid var(--ow-line);padding-top:7px;margin-top:auto;font-size:12px;line-height:1.35;color:var(--ow-muted)}
-.map-memory{background:var(--ow-soft);border-color:var(--ow-accent)}
-.map-records{display:grid;gap:4px}
-.map-records span{background:var(--ow-surface);border:1px solid var(--ow-line);padding:4px 6px;font-size:12px;line-height:1.2}
-.map-judgment{background:var(--ow-ink);color:var(--ow-paper);border-color:var(--ow-ink)}
-.map-judgment .map-kicker,.map-judgment .map-detail{color:var(--ow-paper)}
-.map-feedback{grid-column:1/-1;border:1px dashed var(--ow-accent);border-top:0;position:relative;margin:-15px 0 0;padding:4px 10px 7px;text-align:center;font-size:12px;line-height:1.4;color:var(--ow-accent)}
-.map-feedback span{font-size:18px;line-height:1;vertical-align:middle;margin-right:5px}
-.map-caption{font-size:12px;line-height:1.4;border-top:1px solid var(--ow-line);margin:0;padding:9px 18px}
-@media(max-width:870px){.map-row{grid-template-columns:1fr;gap:12px}.map-label{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px}.map-label strong br{display:none}.map-label strong{font-size:19px}.map-stream{gap:22px}.map-node{padding:11px}.map-node:not(:last-child)::after{left:calc(100% + 2px);width:16px}}
-@media(max-width:620px){.map-row{padding:14px}.map-before .map-stream,.map-after .map-stream{grid-template-columns:1fr;gap:24px}.map-node:not(:last-child)::after{content:"↓";top:calc(100% + 1px);left:calc(50% - 9px);width:18px}.map-before .map-node:last-child::after,.map-after .map-judgment::after{content:none}.map-feedback{margin:-12px 0 0;border-top:1px dashed var(--ow-accent)}.map-caption{padding:10px 14px}.map-detail,.map-example,.map-fragment,.map-records span{font-size:14px}.map-label strong{font-size:20px}}
+.knowledge-map{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ow-line);background:var(--ow-surface);margin:0 0 26px;
+ --repeat:#ad735a;--repeat-soft:#ead9d0;--retained:#5a65ba;--retained-soft:#e5e8fa;--discovered:#60906b}
+[data-theme=dark] .knowledge-map{--repeat:#dfa088;--repeat-soft:#49362f;--retained:#a4afff;--retained-soft:#29335d;--discovered:#9fcca0}
+.diagram-panel{margin:0;min-width:0;padding:clamp(16px,2.2vw,26px);display:flex;flex-direction:column;align-items:center}
+.diagram-panel+.diagram-panel{border-left:1px solid var(--ow-line)}
+.diagram-panel h2{font:400 clamp(23px,2.5vw,32px)/1.12 var(--ow-display);letter-spacing:-.035em;margin:0 0 16px;align-self:stretch}
+.diagram-panel svg{display:block;width:100%;max-width:420px;height:auto;overflow:visible;margin:auto 0}
+.diagram-panel svg text{fill:var(--ow-ink);font-family:var(--ow-body)}
+.diagram-heading{font-size:13px;font-weight:650}
+.diagram-small{font-size:11.5px;fill:var(--ow-muted)!important}
+.repeat-frame{fill:var(--repeat-soft);stroke:var(--repeat);stroke-width:1}
+.repeat-block{fill:var(--repeat)}
+.repeat-link{stroke:var(--repeat);stroke-dasharray:2 4;stroke-width:1.6;fill:none}
+.diagram-rule{stroke:var(--ow-line);stroke-width:1}
+.knowledge-frame{fill:var(--retained-soft);stroke:var(--retained)}
+.retained-block{fill:var(--retained)}
+.new-block{fill:var(--discovered)}
+.knowledge-arrow{stroke:var(--retained);stroke-width:1.5;fill:none}
+.work-record{stroke:var(--ow-line);fill:none;stroke-width:1}
+.loop-line{stroke:var(--ow-muted);fill:none;stroke-width:1.1}
+.arrow-head{fill:var(--ow-muted)}
+.network-link{stroke:var(--retained);fill:none;opacity:.48}
+.network-node{fill:var(--retained)}
+.product-node{fill:var(--ow-accent)}
+.diagram-panel svg .product-label{fill:var(--ow-paper);font-size:13px;font-weight:600}
+.human-node{fill:var(--ow-ink)}
+.loop-panel figcaption{border-top:1px solid var(--ow-line);padding:12px 0 0;margin-top:12px;width:100%;font-size:15px;color:var(--ow-muted);line-height:1.55}
+.loop-panel figcaption strong{color:var(--ow-ink)}
+.diagram-note{grid-column:1/-1;margin:0;border-top:1px solid var(--ow-line);padding:9px 16px;font-size:12px;color:var(--ow-muted)}
+@media(max-width:760px){.knowledge-map{grid-template-columns:1fr}.diagram-panel+.diagram-panel{border-left:0;border-top:1px solid var(--ow-line)}.diagram-panel{padding:18px}.diagram-panel svg{max-width:440px}}
+@media(max-width:420px){.diagram-panel{padding:12px}.diagram-panel h2{margin-bottom:12px}.diagram-panel .diagram-small{font-size:12px}}
