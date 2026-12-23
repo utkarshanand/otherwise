@@ -77,7 +77,64 @@ header{flex-wrap:wrap}header nav{display:flex;flex-wrap:wrap;gap:12px 16px}heade
 .technical-links p{margin-bottom:12px}
 @media(max-width:760px){.landing-hero{padding:26px 0 22px}.landing-hero p{font-size:16px}.case-workspace{grid-template-columns:1fr}.case-answer{border-right:0;border-bottom:1px solid var(--ow-line)}.case-head,.case-answer,.case-evidence{padding-left:18px;padding-right:18px}.case-note,.timeline-disclosure>summary{padding-left:18px;padding-right:18px}.timeline-disclosure .journey{margin-left:12px;margin-right:12px}.research-entry{align-items:start;flex-wrap:wrap}.case-evidence{padding-top:16px;padding-bottom:8px}}
 @media(max-width:540px){.prototype-section .project{padding:16px 0}.landing-hero h1{font-size:clamp(36px,10vw,46px)}.case-head h2{font-size:29px}}
-</style><link rel="stylesheet" href="../assets/theme.css"></head><body><header><strong><a href="./" aria-label="Intent and Signal home" style="color:inherit;font:inherit;text-decoration:none">intent + signal<span>.</span></a></strong><nav><a href="../explorations/">← Explorations</a><a href="research/">Research library ↗</a><a href="#prototypes">Prototypes</a></nav></header><main><section class="landing-hero"><h1>Make what your company knows easier to use.</h1><p>An exploration of how knowledge can accumulate through everyday work and become useful to people and AI.</p></section><section class="case-study" id="knowledge-journey" aria-labelledby="case-title">
+</style><link rel="stylesheet" href="knowledge-map.css"><link rel="stylesheet" href="../assets/theme.css"></head><body><header><strong><a href="./" aria-label="Intent and Signal home" style="color:inherit;font:inherit;text-decoration:none">intent + signal<span>.</span></a></strong><nav><a href="../explorations/">← Explorations</a><a href="research/">Research library ↗</a><a href="#prototypes">Prototypes</a></nav></header><main><section class="landing-hero overview-hero">
+  <h1>Stop rediscovering what your company already knows.</h1>
+  <p>Intent preserves the reasoning behind decisions. Signal helps people and AI investigate that knowledge when they need it.</p>
+</section>
+<section class="knowledge-map" aria-labelledby="knowledge-map-title">
+  <h2 id="knowledge-map-title" class="map-sr-only">From scattered information to reusable knowledge</h2>
+  <div class="map-row map-before">
+    <div class="map-label"><span class="map-kicker">Today</span><strong>Information exists.<br>Context gets lost.</strong></div>
+    <div class="map-stream">
+      <div class="map-node map-fragments">
+        <span class="map-kicker">Everyday work</span>
+        <div class="map-fragment"><span>Customer call</span>External reviewers need easier access.</div>
+        <div class="map-fragment"><span>Decision record</span>Only authorized recipients.</div>
+        <div class="map-fragment"><span>Engineering ticket</span>Internal login required.</div>
+      </div>
+      <div class="map-node map-reconstruct">
+        <span class="map-kicker">Repeated effort</span>
+        <strong>Search. Ask around. Piece it together.</strong>
+        <span class="map-detail">The next person has to reconstruct the reasoning.</span>
+      </div>
+      <div class="map-node map-unanswered">
+        <span class="map-kicker">Next decision</span>
+        <strong>Why can't external reviewers access documents?</strong>
+        <span class="map-detail">Incomplete context. Unclear next step.</span>
+      </div>
+    </div>
+  </div>
+  <div class="map-row map-after">
+    <div class="map-label"><span class="map-kicker">What we're exploring</span><strong>Knowledge builds.<br>Context travels.</strong></div>
+    <div class="map-stream">
+      <div class="map-node map-product">
+        <span class="map-kicker">Capture</span>
+        <strong class="map-product-name">Intent.</strong>
+        <span class="map-detail">Preserve the why as work happens.</span>
+        <span class="map-example">Reasoning, decisions, constraints.</span>
+      </div>
+      <div class="map-node map-memory">
+        <span class="map-kicker">Retain</span>
+        <strong>Shared knowledge</strong>
+        <div class="map-records"><span>Customer need</span><span>Access constraint</span><span>Technical finding</span></div>
+        <span class="map-detail">Linked to evidence.</span>
+      </div>
+      <div class="map-node map-product">
+        <span class="map-kicker">Investigate</span>
+        <strong class="map-product-name">Signal.</strong>
+        <span class="map-detail">Find what we know, what conflicts and what's missing.</span>
+        <span class="map-example">External identity still unvalidated.</span>
+      </div>
+      <div class="map-node map-judgment">
+        <span class="map-kicker">Human judgment</span>
+        <strong>Test external verification.</strong>
+        <span class="map-detail">A clearer next step, grounded in evidence and explicit uncertainty.</span>
+      </div>
+      <div class="map-feedback"><span aria-hidden="true">↶</span> New findings and decisions feed back into shared knowledge.</div>
+    </div>
+  </div>
+  <p class="map-caption">The proposed knowledge loop, illustrated with the document-sharing scenario below. The prototypes explore parts of this workflow, not a deployed company-wide system.</p>
+</section><section class="case-study" id="knowledge-journey" aria-labelledby="case-title">
 <div class="case-head"><p class="eyebrow">Interactive case study</p><h2 id="case-title">What's blocking external document sharing?</h2><p>An example of how a colleague could explore knowledge accumulated across teams.</p></div>
 <div class="case-workspace">
   <div class="case-answer"><p class="eyebrow">Current understanding</p><h3>Customers need simpler access. External identity verification still needs validation.</h3><p>Only authorized recipients can access sensitive documents. Email verification is a proposed direction, not an approved solution.</p><div class="open-question"><p class="eyebrow">Next question</p><strong>Can external identity verification satisfy the access requirement?</strong></div></div>
