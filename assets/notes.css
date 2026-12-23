@@ -1,0 +1,18 @@
+/* A quiet editorial archive within the Otherwise visual system. */
+body{min-height:100vh;display:flex;flex-direction:column}
+header,footer{width:100%}
+main{width:100%;max-width:1056px;flex:1}
+.notes-intro{border-block:1px solid var(--ow-ink);padding:clamp(24px,4vw,56px) 0}
+.notes-intro .back{font-size:12px;color:var(--ow-muted)}
+.notes-intro h1{font:750 clamp(48px,8vw,100px)/.95 var(--ow-body);letter-spacing:-.085em;margin:24px 0 18px}
+.notes-intro h1 em{font:italic 400 1em/.95 var(--ow-display);letter-spacing:-.07em;color:var(--ow-accent)}
+.notes-intro p{font:italic 18px/1.5 var(--ow-display);color:var(--ow-muted)}
+.note-entry{display:grid;grid-template-columns:minmax(110px,1fr) minmax(0,4fr);gap:clamp(20px,5vw,68px);padding:clamp(30px,5vw,66px) 0;border-bottom:1px solid var(--ow-line)}
+.entry-meta{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--ow-muted)}
+.entry-meta h2{font:600 14px/1.4 var(--ow-mono);color:var(--ow-ink)}
+.current-label{color:var(--ow-accent);margin-top:5px}
+.note-entry blockquote{margin:0}
+.note-entry p{font:italic clamp(25px,4vw,48px)/1.18 var(--ow-display);letter-spacing:-.035em;max-width:28ch}
+.current p{color:var(--ow-accent)}
+.notes-signoff{font:italic 17px/1.5 var(--ow-display);color:var(--ow-muted);padding:26px 0 70px}
+@media(max-width:560px){.note-entry{grid-template-columns:1fr;gap:16px}.entry-meta{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:8px 16px}.current-label{margin:0}.notes-signoff{padding-bottom:42px}}
