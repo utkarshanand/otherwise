@@ -70,3 +70,12 @@ header{flex-wrap:wrap;gap:10px}
 header nav{gap:12px}
 .story{margin-top:18px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Case studies entry, scoped to the homepage. */
+[data-page=home] .home-case{margin-top:22px}
+[data-page=home] .home-case-entry{display:grid;grid-template-columns:1fr .55fr;gap:20px;align-items:center;border-block:1px solid var(--ow-line);padding:20px 0;text-decoration:none}
+[data-page=home] .home-case-entry h3{font:650 clamp(25px,4vw,46px)/1.05 var(--ow-body);letter-spacing:-.05em;margin:8px 0}
+[data-page=home] .home-case-entry h3 em{font:italic 400 1.05em/1 var(--ow-display);color:var(--ow-accent)}
+[data-page=home] .home-case-entry p{max-width:42ch;color:var(--ow-muted);margin-bottom:8px}
+[data-page=home] .home-case-entry:hover h3{text-decoration:underline}
+@media(max-width:760px){[data-page=home] .home-case-entry{grid-template-columns:1fr;gap:8px}}
