@@ -1,22 +1,23 @@
-/* The threshold remains part of the homepage's existing editorial design. */
-.gallery-portal{text-decoration:none;cursor:pointer;isolation:isolate;transition:background-color .55s,color .55s;outline-offset:5px}
-.gallery-portal:hover,.gallery-portal:focus-visible{background:#27111e;color:#e8bfc6;text-decoration:none}
-.gallery-portal .portal-label{position:absolute;bottom:10px;right:12px;font:10px var(--ow-mono);letter-spacing:.04em;z-index:2;border-bottom:1px solid currentColor;padding:4px 0}
-.gallery-portal .orbit{transition:transform .8s cubic-bezier(.2,.8,.2,1),filter .6s,opacity .6s}
-.gallery-portal:hover .orbit,.gallery-portal:focus-visible .orbit{transform:rotate(-17deg) scale(1.1,.88);filter:blur(.15px)}
+/* The threshold remains part of the homepage's editorial design. */
+.gallery-portal{text-decoration:none;cursor:pointer;isolation:isolate;transition:background-color .9s,color .8s;outline-offset:5px}
+.gallery-portal:hover,.gallery-portal:focus-visible{background:#1a0d18;color:#e8bfc6;text-decoration:none}
+.gallery-portal svg{opacity:1;transition:opacity .55s ease-out,filter .75s ease}
+.gallery-portal .stamp{opacity:1;transition:opacity .4s ease}
+.gallery-portal .orbit{transition:transform 1.1s cubic-bezier(.19,.76,.2,1),filter .9s,opacity .7s}
+.gallery-portal:hover .orbit,.gallery-portal:focus-visible .orbit{transform:rotate(-28deg) scale(1.16,.74);filter:blur(.4px)}
+.gallery-portal:hover svg,.gallery-portal:focus-visible svg{opacity:0;filter:blur(2px);transition:opacity .9s ease .24s,filter 1s ease .15s}
+.gallery-portal:hover .stamp,.gallery-portal:focus-visible .stamp{opacity:0;transition:opacity .85s ease .12s}
+
+/* The words appear only once the diagram has mostly dissolved. */
+.gallery-portal .portal-label{position:absolute;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-43%) skewX(-7deg);white-space:nowrap;opacity:0;visibility:hidden;border:0;padding:0;font:11px/1.4 var(--ow-mono);letter-spacing:.19em;color:#edd1df;text-shadow:0 0 10px #a76083,0 0 28px #000;z-index:2;transition:opacity .25s ease,transform .45s ease,visibility .25s}
+.gallery-portal:hover .portal-label,.gallery-portal:focus-visible .portal-label{opacity:1;visibility:visible;transform:translate(-50%,-50%) skewX(0deg);transition:opacity .75s ease 1.04s,transform .8s cubic-bezier(.22,.71,.18,1) 1.04s,visibility 0s 1.04s}
+
 .gallery-portal-veil{position:fixed;inset:0;z-index:10000;background:#0b080c;opacity:0;pointer-events:none;transition:opacity 1.65s cubic-bezier(.45,.0,.2,1)}
 .portal-entering .gallery-portal{background:#26101a;color:#d7a1af}
 .portal-entering .gallery-portal .orbit{transform:rotate(55deg) scale(.08);opacity:0;filter:blur(13px);transition:transform 1.65s cubic-bezier(.55,0,.2,1),opacity 1.25s,filter 1.35s}
+.portal-entering .gallery-portal svg{opacity:0;transition:opacity 1.1s ease}
 .portal-entering .gallery-portal :is(.stamp,.portal-label){opacity:0;transition:opacity .35s}
+.portal-entering .gallery-portal .portal-label{visibility:hidden}
 .portal-entering .gallery-portal-veil{opacity:1;pointer-events:auto}
-@media(prefers-reduced-motion:reduce){.gallery-portal .orbit,.gallery-portal-veil{transition:none!important}}
-
-/* The invitation is revealed only by approaching the specimen. */
-.gallery-portal .portal-label{left:50%;right:auto;bottom:15%;transform:translate(-50%,5px) skewX(-9deg);white-space:nowrap;opacity:0;visibility:hidden;border:0;padding:0;font:11px/1.4 var(--ow-mono);letter-spacing:.19em;color:#edd1df;text-shadow:0 0 10px #a76083,0 0 28px #000;transition:opacity .65s .12s,transform .75s cubic-bezier(.22,.71,.18,1),visibility .65s}
-.gallery-portal:hover .portal-label,.gallery-portal:focus-visible .portal-label,.gallery-portal:active .portal-label{opacity:1;visibility:visible;transform:translate(-50%,0) skewX(0deg)}
-.gallery-portal:hover .stamp,.gallery-portal:focus-visible .stamp{opacity:.28;transition:opacity .7s}
-.gallery-portal:hover .orbit,.gallery-portal:focus-visible .orbit{transform:rotate(-28deg) scale(1.16,.74);filter:blur(.2px)}
-.portal-entering .gallery-portal .portal-label{opacity:0;visibility:hidden}
-@media(hover:none){.gallery-portal:not(:active):not(:focus-visible) .portal-label{opacity:0;visibility:hidden}}
-
-@media(prefers-reduced-motion:reduce){.gallery-portal .portal-label,.gallery-portal .stamp{transition:none!important}}
+@media(hover:none){.gallery-portal:not(:focus-visible) .portal-label{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.gallery-portal,.gallery-portal svg,.gallery-portal .orbit,.gallery-portal .stamp,.gallery-portal .portal-label,.gallery-portal-veil{transition:none!important}}
