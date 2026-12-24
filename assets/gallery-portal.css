@@ -8,9 +8,9 @@
 .gallery-portal:hover svg,.gallery-portal:focus-visible svg{opacity:0;visibility:hidden;filter:blur(2px);transition:opacity .85s ease .24s,filter 1s ease .15s,visibility 0s 1.09s}
 .gallery-portal:hover .stamp,.gallery-portal:focus-visible .stamp{opacity:0;transition:opacity .85s ease .12s}
 
-/* The words appear only only after the diagram has completely dissolved. */
-.gallery-portal .portal-label{position:absolute;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-43%) skewX(-7deg);white-space:nowrap;opacity:0;visibility:hidden;border:0;padding:0;font:11px/1.4 var(--ow-mono);letter-spacing:.19em;color:#edd1df;text-shadow:0 0 10px #a76083,0 0 28px #000;z-index:2;transition:opacity .25s ease,transform .45s ease,visibility .25s}
-.gallery-portal:hover .portal-label,.gallery-portal:focus-visible .portal-label{opacity:1;visibility:visible;transform:translate(-50%,-50%) skewX(0deg);transition:opacity .75s ease 1.14s,transform .8s cubic-bezier(.22,.71,.18,1) 1.14s,visibility 0s 1.14s}
+/* The words appear only after the diagram has completely dissolved. */
+.gallery-portal .portal-label{position:absolute;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-47%);white-space:nowrap;opacity:0;visibility:hidden;border:0;padding:0;font:italic 400 clamp(25px,3.4vw,46px)/1.05 var(--ow-display);letter-spacing:-.055em;color:#f0dfe6;text-shadow:0 0 18px #6b344d;z-index:2;transition:opacity .25s ease,transform .45s ease,visibility .25s}
+.gallery-portal:hover .portal-label,.gallery-portal:focus-visible .portal-label{opacity:1;visibility:visible;transform:translate(-50%,-50%);transition:opacity .24s ease-out 1.10s,transform .28s ease-out 1.10s,visibility 0s 1.10s}
 
 .gallery-portal-veil{position:fixed;inset:0;z-index:10000;background:#0b080c;opacity:0;pointer-events:none;transition:opacity 1.65s cubic-bezier(.45,.0,.2,1)}
 .portal-entering .gallery-portal{background:#26101a;color:#d7a1af}
