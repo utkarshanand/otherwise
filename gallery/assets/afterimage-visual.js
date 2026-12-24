@@ -1,7 +1,7 @@
 (()=>{
-const root=document.getElementById('afterimage-art'),canvas=root.querySelector('canvas'),pause=root.querySelector('.afterimage-pause'); if(!root||!canvas||!pause)return;;
-const gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:false,preserveDrawingBuffer:true});
-if(!gl){const c=canvas.getContext('2d');if(!c)return;
+const root=document.getElementById('afterimage-art');if(!root)return;const canvas=root.querySelector('canvas'),pause=root.querySelector('.afterimage-pause');if(!canvas||!pause)return;
+const gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true});
+function start2D(canvas){const c=canvas.getContext('2d');if(!c)return;
 let fx=.5,fy=.5,tx=.5,ty=.5,power=0,target=0,t=0,held=false,frame=0,stop=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function resize2(){const b=canvas.getBoundingClientRect();canvas.width=Math.max(1,Math.min(800,Math.round(b.width*1.3)));canvas.height=Math.max(1,Math.round(canvas.width*b.height/b.width));paint();}
 const mask=document.createElement('canvas');mask.width=144;mask.height=104;const mc=mask.getContext('2d');let maskFrame=0;
@@ -14,7 +14,8 @@ function paint(){const w=canvas.width,h=canvas.height;if(maskFrame++%5===0||stop
 for(let n=0;n<125;n++){c.beginPath();const u=n/124,a=u*6.283,rad=.12+u*.42;for(let j=0;j<=145;j++){const q=j/145*6.283;let x=.49+rad*Math.cos(q+a*.55)*(.7+.16*Math.sin(q*3+t*.19+a));let y=.5+rad*Math.sin(q+a*.55)*(.8+.22*Math.cos(q*2-t*.24+a));x+=.065*Math.sin(q*3+a+t*.29);y+=.06*Math.cos(q*2-a+t*.21);const dx=x-fx,dy=y-fy,d=Math.exp(-(dx*dx+dy*dy)*13)*power;x+=d*dy*.8;y-=d*dx*.8;if(j)c.lineTo(x*w,y*h);else c.moveTo(x*w,y*h);}c.strokeStyle=n%5===0?'rgba(237,116,136,.19)':n%3===0?'rgba(144,59,151,.15)':'rgba(159,36,76,.11)';c.lineWidth=n%5===0?1.2:.65;c.stroke();}c.globalCompositeOperation='destination-in';c.drawImage(mask,0,0,w,h);c.globalCompositeOperation='source-over';}
 function tick2(){if(stop)return;t+=.018;fx+=(tx-fx)*.1;fy+=(ty-fy)*.1;power+=(target-power)*.06;paint();frame=requestAnimationFrame(tick2);}
 function at(e){const b=canvas.getBoundingClientRect();tx=(e.clientX-b.left)/b.width;ty=(e.clientY-b.top)/b.height;target=held?1.5:.65;if(stop){fx=tx;fy=ty;power=target;paint();}}
-canvas.addEventListener('pointerdown',e=>{held=true;canvas.setPointerCapture(e.pointerId);at(e)});canvas.addEventListener('pointermove',at);['pointerup','pointercancel','pointerleave'].forEach(n=>canvas.addEventListener(n,()=>{held=false;target=0;}));pause.textContent=stop?'Play':'Pause';pause.addEventListener('click',()=>{stop=!stop;pause.textContent=stop?'Play':'Pause';if(stop)cancelAnimationFrame(frame);else frame=requestAnimationFrame(tick2);});new ResizeObserver(resize2).observe(root);resize2();if(!stop)frame=requestAnimationFrame(tick2);return;}
+canvas.addEventListener('pointerdown',e=>{held=true;canvas.setPointerCapture(e.pointerId);at(e)});canvas.addEventListener('pointermove',at);['pointerup','pointercancel','pointerleave'].forEach(n=>canvas.addEventListener(n,()=>{held=false;target=0;}));pause.textContent=stop?'Play':'Pause';pause.addEventListener('click',()=>{stop=!stop;pause.textContent=stop?'Play':'Pause';if(stop)cancelAnimationFrame(frame);else frame=requestAnimationFrame(tick2);});new ResizeObserver(resize2).observe(root);resize2();if(!stop)frame=requestAnimationFrame(tick2);}
+if(!gl){start2D(canvas);return;}
 const vert='attribute vec2 pos;void main(){gl_Position=vec4(pos,0.,1.);}';
 const frag=`
 precision highp float;
@@ -74,14 +75,24 @@ float grain=hash(gl_FragCoord.xy+floor(time*5.))-.5;
 col+=grain*.026;
 float rim=1.-smoothstep(.015,.08,spill);
 col=mix(col,col*.64+vec3(.11,.024,.044)*rim,rim*.58);
-gl_FragColor=vec4(clamp(col,0.,1.),opacity);
+gl_FragColor=vec4(clamp(col,0.,1.)*opacity,opacity);
 }`;
 function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
-const pr=gl.createProgram();gl.attachShader(pr,shader(gl.VERTEX_SHADER,vert));gl.attachShader(pr,shader(gl.FRAGMENT_SHADER,frag));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);
+let pr;try{pr=gl.createProgram();gl.attachShader(pr,shader(gl.VERTEX_SHADER,vert));gl.attachShader(pr,shader(gl.FRAGMENT_SHADER,frag));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);}catch(e){const replacement=canvas.cloneNode(false);canvas.replaceWith(replacement);start2D(replacement);return;}
 const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const a=gl.getAttribLocation(pr,'pos');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
 const u={};['res','point','time','disturb'].forEach(n=>u[n]=gl.getUniformLocation(pr,n));
 let px=.53,py=.52,tx=px,ty=py,amp=0,target=0,down=false,stopped=matchMedia('(prefers-reduced-motion: reduce)').matches,clock=7,previous=0,frame=0;
-function draw(){gl.uniform2f(u.res,canvas.width,canvas.height);gl.uniform2f(u.point,px,py);gl.uniform1f(u.time,clock);gl.uniform1f(u.disturb,amp);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
+// A low-resolution, noise-field opacity safeguard for touch browsers whose WebGL compositing
+// may expose the rectangular backing surface. It follows the same moving, pressure-distorted field.
+const coarse=matchMedia('(pointer:coarse)').matches;
+const mobileMask=document.createElement('canvas');mobileMask.width=72;mobileMask.height=54;
+const maskCtx=coarse?mobileMask.getContext('2d'):null;let lastMask=-Infinity;
+function mh(x,y){const z=Math.sin(x*127.1+y*311.7)*43758.5453;return z-Math.floor(z)}
+function mn(x,y){const i=Math.floor(x),j=Math.floor(y);let a=x-i,b=y-j;a=a*a*(3-2*a);b=b*b*(3-2*b);return (mh(i,j)*(1-a)+mh(i+1,j)*a)*(1-b)+(mh(i,j+1)*(1-a)+mh(i+1,j+1)*a)*b}
+function mf(x,y){let a=.55,s=0;for(let j=0;j<5;j++){s+=a*mn(x,y);const nx=1.7304*x-1.1124*y+13.7;y=1.1124*x+1.7304*y+4.8;x=nx;a*=.49}return s}
+function sm(a,b,x){const z=Math.max(0,Math.min(1,(x-a)/(b-a)));return z*z*(3-2*z)}
+function maskMobile(){if(!maskCtx)return;const now=performance.now();if(now-lastMask<200)return;lastMask=now;const w=mobileMask.width,h=mobileMask.height,img=maskCtx.createImageData(w,h),d=img.data,drift=clock*.014;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const u=i/(w-1),v=1-j/(h-1),dx=u-px,dy=v-py,k=.21*amp*Math.exp(-(dx*dx+dy*dy)*13);let x=u+dx*k,y=v+dy*k;const a=mf(x*4+6.2+drift,y*4+1.9),b=mf(x*4+2.1,y*4+8.8-drift);x+=(a-.5)*.27;y+=(b-.5)*.27;const base=Math.exp(-Math.pow(Math.abs((u-.49)/.39),4)-Math.pow(Math.abs((v-.5+.16*(u-.49))/.32),2));const pool=.56*mf(x*4.3+1.6,y*4.3+4.7)+.28*mf(x*10.7+4.9,y*10.7+1.1)+.40*base+.05*(mf(x*25,y*25)-.48)-.515;const alpha=sm(-.022,.04,pool)*sm(.003,.1,Math.min(u,1-u,v,1-v));const z=(j*w+i)*4;d[z]=d[z+1]=d[z+2]=255;d[z+3]=Math.round(255*alpha)}maskCtx.putImageData(img,0,0);const url='url("'+mobileMask.toDataURL('image/png')+'")';canvas.style.webkitMaskImage=url;canvas.style.maskImage=url;canvas.style.webkitMaskSize='100% 100%';canvas.style.maskSize='100% 100%';canvas.style.webkitMaskRepeat='no-repeat';canvas.style.maskRepeat='no-repeat';}
+function draw(){maskMobile();gl.uniform2f(u.res,canvas.width,canvas.height);gl.uniform2f(u.point,px,py);gl.uniform1f(u.time,clock);gl.uniform1f(u.disturb,amp);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
 function resize(){const b=canvas.getBoundingClientRect(),ratio=Math.min(devicePixelRatio||1,1.5,850/Math.max(b.width,b.height));canvas.width=Math.max(1,Math.round(b.width*ratio));canvas.height=Math.max(1,Math.round(b.height*ratio));gl.viewport(0,0,canvas.width,canvas.height);draw();}
 function tick(now){if(stopped)return;const dt=previous?Math.min(.05,(now-previous)/1000):0;previous=now;clock+=dt;px+=(tx-px)*.085;py+=(ty-py)*.085;amp+=(target-amp)*.042;draw();frame=requestAnimationFrame(tick);}
 function locate(e){const r=canvas.getBoundingClientRect();tx=(e.clientX-r.left)/r.width;ty=1-(e.clientY-r.top)/r.height;target=down?2.1:.75;if(stopped){px=tx;py=ty;amp=target;draw();}}
