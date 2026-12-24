@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Noto+Serif+Devanagari:wght@400;500&display=swap");
 :root{color-scheme:dark;--void:#09070c;--ink:#e9dfe4;--dim:#ad9ba6;--line:#392c37;--glow:#bc7288;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--display:"Instrument Serif",Baskerville,Georgia,serif}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--void);color:var(--ink)}
@@ -38,13 +38,18 @@ html:has(.piece-shell),body:has(.piece-shell){height:100%;overflow:hidden}
 .piece-title span{font:10px var(--mono);color:var(--dim)}
 .note-open{color:var(--dim);background:none;border:0;border-bottom:1px solid #5d4354;padding:5px 0;cursor:pointer;text-align:right;font:13px/1.4 system-ui,sans-serif;max-width:52%;white-space:normal}
 .note-open:hover{color:var(--ink)}
-.artist-note{border:1px solid var(--line);background:#150d16;color:var(--ink);width:min(480px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:22px;overflow:auto;box-shadow:0 16px 65px #0009}
-.artist-note::backdrop{background:#09060ada;backdrop-filter:blur(8px)}
-.note-heading{display:flex;align-items:start;justify-content:space-between;gap:14px}
-.note-heading h2{font:400 19px/1.4 system-ui,sans-serif;margin:0}
-.note-heading form{margin:0}
-.note-close{border:0;background:none;color:var(--ink);cursor:pointer;font:28px/1 system-ui,sans-serif}
-.artist-note p{color:#c7b7be;font:15px/1.65 system-ui,sans-serif;margin:18px 0 0}
+/* The note is a second, full-stage composition rather than a window. */
+[hidden]{display:none!important}
+.note-stage{width:min(89%,760px);max-height:100%;min-height:0;justify-self:center;align-self:center;outline:none;overflow:hidden}
+.note-stage h2{font:400 clamp(16px,2.3vw,25px)/1.4 "Noto Serif Devanagari",serif;color:#bd91a6;margin:0 0 clamp(12px,3cqh,25px);letter-spacing:.005em}
+.note-verse{font:400 clamp(22px, min(4.1vw,8cqh),49px)/1.12 var(--display);letter-spacing:-.017em;color:#e9dde2;max-width:31ch}
+.note-verse p{margin:0 0 clamp(7px,2cqh,16px)}
+.note-verse p:last-child{margin-bottom:0;color:#c7a1b2}
+.note-verse em{font-weight:400}
+.note-stage:not([hidden]){animation:note-reveal .65s ease-out both}
+@keyframes note-reveal{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:550px){.note-stage{width:94%}.note-verse{font-size:clamp(19px,min(6.3vw,7.2cqh),34px);line-height:1.15}}
+@media(max-height:440px){.note-stage h2{margin-bottom:8px;font-size:16px}.note-verse{font-size:clamp(18px,6.9cqh,32px);line-height:1.1}.note-verse p{margin-bottom:7px}}
 @media(max-width:650px){.gallery-wall{grid-template-columns:repeat(6,minmax(0,1fr));margin-top:clamp(32px,9vh,90px)}.room-object,.room-object:nth-child(2n),.room-object:nth-child(3n){grid-column:2 / span 4}.room-caption{bottom:3%;left:-9%}.room-caption h1,.room-caption h2{font-size:clamp(42px,10vw,65px)}}
 @media(max-width:390px){.room-object,.room-object:nth-child(2n),.room-object:nth-child(3n){grid-column:1 / span 6;max-width:85%}.room-caption{left:-3%}.piece-shell{padding:12px}.piece-title h1{font-size:36px}.note-open{font-size:12px}}
 @media(max-height:440px){.piece-shell{padding:8px 18px;gap:5px}.piece-title h1{font-size:29px}.piece-title span{font-size:9px}.gallery-top .exit{padding:3px 0}}
