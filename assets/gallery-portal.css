@@ -10,3 +10,13 @@
 .portal-entering .gallery-portal :is(.stamp,.portal-label){opacity:0;transition:opacity .35s}
 .portal-entering .gallery-portal-veil{opacity:1;pointer-events:auto}
 @media(prefers-reduced-motion:reduce){.gallery-portal .orbit,.gallery-portal-veil{transition:none!important}}
+
+/* The invitation is revealed only by approaching the specimen. */
+.gallery-portal .portal-label{left:50%;right:auto;bottom:15%;transform:translate(-50%,5px) skewX(-9deg);white-space:nowrap;opacity:0;visibility:hidden;border:0;padding:0;font:11px/1.4 var(--ow-mono);letter-spacing:.19em;color:#edd1df;text-shadow:0 0 10px #a76083,0 0 28px #000;transition:opacity .65s .12s,transform .75s cubic-bezier(.22,.71,.18,1),visibility .65s}
+.gallery-portal:hover .portal-label,.gallery-portal:focus-visible .portal-label,.gallery-portal:active .portal-label{opacity:1;visibility:visible;transform:translate(-50%,0) skewX(0deg)}
+.gallery-portal:hover .stamp,.gallery-portal:focus-visible .stamp{opacity:.28;transition:opacity .7s}
+.gallery-portal:hover .orbit,.gallery-portal:focus-visible .orbit{transform:rotate(-28deg) scale(1.16,.74);filter:blur(.2px)}
+.portal-entering .gallery-portal .portal-label{opacity:0;visibility:hidden}
+@media(hover:none){.gallery-portal:not(:active):not(:focus-visible) .portal-label{opacity:0;visibility:hidden}}
+
+@media(prefers-reduced-motion:reduce){.gallery-portal .portal-label,.gallery-portal .stamp{transition:none!important}}
