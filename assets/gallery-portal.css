@@ -1,0 +1,12 @@
+/* The threshold remains part of the homepage's existing editorial design. */
+.gallery-portal{text-decoration:none;cursor:pointer;isolation:isolate;transition:background-color .55s,color .55s;outline-offset:5px}
+.gallery-portal:hover,.gallery-portal:focus-visible{background:#27111e;color:#e8bfc6;text-decoration:none}
+.gallery-portal .portal-label{position:absolute;bottom:10px;right:12px;font:10px var(--ow-mono);letter-spacing:.04em;z-index:2;border-bottom:1px solid currentColor;padding:4px 0}
+.gallery-portal .orbit{transition:transform .8s cubic-bezier(.2,.8,.2,1),filter .6s,opacity .6s}
+.gallery-portal:hover .orbit,.gallery-portal:focus-visible .orbit{transform:rotate(-17deg) scale(1.1,.88);filter:blur(.15px)}
+.gallery-portal-veil{position:fixed;inset:0;z-index:10000;background:#0b080c;opacity:0;pointer-events:none;transition:opacity 1.65s cubic-bezier(.45,.0,.2,1)}
+.portal-entering .gallery-portal{background:#26101a;color:#d7a1af}
+.portal-entering .gallery-portal .orbit{transform:rotate(55deg) scale(.08);opacity:0;filter:blur(13px);transition:transform 1.65s cubic-bezier(.55,0,.2,1),opacity 1.25s,filter 1.35s}
+.portal-entering .gallery-portal :is(.stamp,.portal-label){opacity:0;transition:opacity .35s}
+.portal-entering .gallery-portal-veil{opacity:1;pointer-events:auto}
+@media(prefers-reduced-motion:reduce){.gallery-portal .orbit,.gallery-portal-veil{transition:none!important}}
