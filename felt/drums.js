@@ -16,7 +16,8 @@
         const v=Number(raw.hits?.[voice]?.[i]);return Number.isFinite(v)?clamp(Math.round(v),0,127):0;
       });
     }
-    return {hits,volume:raw.volume==null?70:clamp(Math.round(Number(raw.volume)||0),0,100),muted:raw.muted===true,solo:raw.solo===true,swing:clamp(Math.round(Number(raw.swing)||0),0,60)};
+    const levels=Object.fromEntries(voices.map(v=>[v,raw.levels?.[v]==null?100:clamp(Math.round(Number(raw.levels[v])||0),0,150)]));
+    return {hits,levels,volume:raw.volume==null?70:clamp(Math.round(Number(raw.volume)||0),0,150),muted:raw.muted===true,solo:raw.solo===true,swing:clamp(Math.round(Number(raw.swing)||0),0,60)};
   }
   function lastTick(d,limit){let last=0;for(const voice of voices)for(let i=0;i<limit;i++)if(d.hits[voice][i])last=Math.max(last,i+1);return last;}
   function repeat(d,source,bars){

@@ -187,3 +187,31 @@ button,select,input{font:inherit;color:var(--ink)}button,select{border:1px solid
 .bundle-contents div+div{border-top:1px solid var(--line)}.bundle-contents strong{font:11px ui-monospace,monospace;color:var(--accent)}.bundle-contents span{font-size:11px;color:var(--muted)}
 #projectDialog{width:min(470px,calc(100% - 28px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:24px;box-shadow:0 12px 60px #0008}
 #projectDialog::backdrop{background:#11110fbb}#projectDialog h2{font:28px Georgia,serif;font-weight:normal;margin:0}#projectDialog p{line-height:1.5;color:var(--muted)}#projectFile{max-width:100%;padding:10px;border:1px solid var(--line);border-radius:5px;width:100%}#projectFile::file-selector-button{background:#302c24;color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:6px;margin-right:8px;cursor:pointer}.project-backups{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 16px}.project-backups button{font-size:12px}#projectInfo{min-height:1.5em}
+
+/* Balance all layers without leaving the arrangement. */
+.mix-panel[hidden],#exportFinishField[hidden]{display:none}
+.mix-panel{flex-shrink:0;padding:11px 14px 14px;border-bottom:1px solid var(--line);background:#201f1b;max-height:53dvh;overflow:auto}
+.mix-heading,.mix-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mix-heading{margin-bottom:11px}.mix-heading h2{font:23px Georgia,serif;font-weight:normal;margin:0;letter-spacing:-.4px}.mix-heading>button{padding:4px 10px}
+.mix-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(246px,1fr);gap:18px}
+.mix-balance,.mix-finish{min-width:0}
+.mix-finish{border-left:1px solid var(--line);padding-left:17px}
+.mix-layout h3{font-size:13px;font-weight:650;margin:0 0 5px}
+.mix-hint{font-size:11px;line-height:1.4;color:var(--muted);margin:4px 0 10px;max-width:55ch}
+.mix-section-heading button{font-size:11px;padding:4px 7px}
+.mix-rows{display:flex;flex-direction:column;gap:4px}
+.mix-row{display:grid;grid-template-columns:minmax(66px,1.15fr) minmax(65px,1.4fr) 36px 44px auto auto;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid #312f28;min-width:0}
+.mix-row strong{font-size:12px;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mix-color,var(--ink))}
+.mix-row input{accent-color:var(--mix-color,var(--accent))}
+.mix-row output{font:10px ui-monospace,monospace;text-align:right;color:var(--muted)}
+.mix-meter{height:5px;background:#353229;overflow:hidden;border-radius:2px}.mix-meter i{height:100%;display:block;background:var(--mix-color,var(--accent));width:0}
+.mix-meter.hot i{background:#e7a273}.mix-silent .mix-meter{opacity:.35}
+.mix-row button{padding:4px 6px;font-size:10px;color:var(--muted)}.mix-row button[aria-pressed=true]{border-color:var(--accent);color:var(--ink);background:#514337}
+#drumBalance{margin-top:7px}#drumBalance summary,.finish-details summary{font-size:11px;color:var(--muted);cursor:pointer}
+#mixDrumRows{padding:5px 0 0 8px}#mixDrumRows .mix-row{grid-template-columns:minmax(75px,1fr) minmax(70px,2fr) 36px}
+.finish-modes{display:grid;gap:4px}.finish-modes button{text-align:left;display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;white-space:normal;padding:6px 9px}.finish-modes strong{font-size:12px;font-weight:650}.finish-modes small{font-size:10px;color:var(--muted)}.finish-modes button[aria-pressed=true]{border-color:var(--accent);background:#40362b}.finish-modes button[aria-pressed=true] small{color:#d2c3af}
+.finish-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}.finish-actions button{font-size:11px;padding:6px 8px}.finish-status{font-size:11px;line-height:1.4;color:var(--muted);margin:7px 0}.finish-details p{font-size:11px;color:var(--muted);line-height:1.4;margin:5px 0}
+#mixToggle[aria-expanded=true]{color:var(--ink);border-color:var(--accent);background:#40362b}
+@media(max-width:1050px){.mix-layout{grid-template-columns:minmax(0,1fr);gap:12px}.mix-finish{border-left:0;border-top:1px solid var(--line);padding:10px 0 0}}
+@media(max-width:600px){.mix-panel{padding:9px;max-height:54dvh}.mix-row{grid-template-columns:minmax(62px,1fr) minmax(56px,1fr) 32px auto auto;gap:4px}.mix-meter{display:none}.mix-row button{padding:5px}.mix-heading h2{font-size:19px}}
+.control{grid-template-columns:75px minmax(0,1fr) 25px;gap:6px}.control label{white-space:normal;line-height:1.2}.envelope-control{grid-template-columns:65px minmax(0,1fr) 43px}

@@ -18,7 +18,7 @@
     const params=Array.isArray(raw.params)&&raw.params.length===6?raw.params.map(x=>M.clamp(Number(x)||0,0,100)):(choices[preset]||Object.values(choices)[0]).slice();
     return {id:typeof raw.id==='string'&&raw.id?raw.id:makeId(),name:typeof raw.name==='string'&&raw.name.trim()?raw.name.trim().slice(0,40):'Layer '+(index+1),
       instrument,preset,params,envelope:E.normalize(raw.envelope),notes:M.normalize(raw.notes,makeId),
-      volume:raw.volume==null?100:M.clamp(Math.round(Number(raw.volume)||0),0,100),muted:raw.muted===true,solo:raw.solo===true,
+      volume:raw.volume==null?100:M.clamp(Math.round(Number(raw.volume)||0),0,150),muted:raw.muted===true,solo:raw.solo===true,
       color:colors.includes(raw.color)?raw.color:colors[index%colors.length]};
   }
   function load(data,format,makeId,scales){
@@ -34,7 +34,7 @@
       const notes=format===30||format===20?M.migratePattern(data.pattern,format,makeId,root,scales[mode]):data.notes;
       layers=[layer({...data,id:undefined,name:'Layer 1',notes,preset:data.preset??(data.instrument==='ghost'?'midnight':'haze')},makeId)];
     }
-    return {schema:7,name:typeof data.name==='string'?data.name.slice(0,80):'',bpm,root,mode,barCount,layers,activeLayerId:layers.find(l=>l.id===data.activeLayerId)?.id||layers[0].id};
+    return {schema:7,finish:['natural','balanced','present'].includes(data.finish)?data.finish:'balanced',name:typeof data.name==='string'?data.name.slice(0,80):'',bpm,root,mode,barCount,layers,activeLayerId:layers.find(l=>l.id===data.activeLayerId)?.id||layers[0].id};
   }
   function addLayer(layers,role,makeId){
     if(layers.length>=MAX_LAYERS)return null;
