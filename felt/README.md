@@ -10,8 +10,9 @@ A personal music studio for discovery and intentional composition. Felt is built
 
 No account, package installation, external audio service or build step is needed. From the repository root, run `python -m http.server 8000` and open `http://localhost:8000/felt/` for the story or `http://localhost:8000/felt/studio.html` for the instrument. Audio starts after a user gesture in a browser with Web Audio support. Run the dependency-free model regression tests with `node --test felt/*.test.cjs` (Node 20+). Run `node --check felt/studio.js`, `node --check felt/model.js`, `node --check felt/project.js`, `node --check felt/sketch.js`, `node --check felt/arrangement.js`, and `node --check felt/synth.js` for syntax checks.
 
-## Current scope — 0.13.0
+## Current scope — 0.14.0
 
+- **Portable projects:** Export a named DAW project ZIP with Standard MIDI File Type 1 arrangement, separate MIDI files, aligned stereo WAV stems for every populated instrument/drum voice (including muted ones), original isolated drum one-shots, reference mix, mixer manifest, import instructions and complete `.felt` backup. MIDI and stems represent the selected visible bars once; hidden material is retained in `.felt`. Download MIDI or the backup separately. Open a `.felt` file from the workspace to continue editing; the current workspace is backed up locally before replacement. The download and encoding remain local. DAW-specific instrument assignment and stem placement are still required; no proprietary native file or unsupported plug-in state is claimed.
 - **Soundtrack workflow:** Write your own rhythm in a continuous compact four-lane grid with sticky voice labels, adjacent bars, an all-bar hit overview, and a dedicated arrangement lane aligned to the instrument tracks. Edit any visible step; select a bar to repeat or clear it. Per-hit intensity, swing, local persistence, undo and shared transport/mix remain available. Name the track and export as 48 kHz stereo WAV or 192 kbps stereo MP3, repeating the current loop up to 16 times (maximum 180 seconds plus tail). MP3 encoding runs locally with the separate [LAME/lamejs dependency](vendor/README.md).
 - **Sound shaping:** Independent per-layer attack, decay, sustain and release controls with an amplitude plot, logarithmic time sliders and reset to preset. The existing sound defaults are preserved for saved projects; manual envelopes apply to new note voices in playback, audition, imported layers and export.
 - Direct chord selection in the arrangement: click a visible shared or overlapping onset group to listen and try spacing or lower-note variations in place. Exact pitch controls and the full note editor are available on demand. Chord preview uses the selected sound on its own audition channel, independent of layer mute/solo and volume; global Sound off is still respected.
@@ -26,6 +27,8 @@ No account, package installation, external audio service or build step is needed
 - Local project persistence with non-destructive migration from 0.3/0.4 and 0.2.
 
 ## Architecture
+
+`portable.js` handles dependency-free SMF1 writing, ZIP structure and CRCs, project backup validation and exchange manifest. The editor renders the existing Web Audio engines sequentially into aligned stems; no audio or project data is sent to a server.
 
 | File | Responsibility |
 |---|---|

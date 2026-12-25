@@ -1,7 +1,7 @@
 /* Felt studio: editor, transport, interaction state and local project persistence.
    Musical operations live in model.js; synthesis lives in synth.js. */
 'use strict';
-const M=FeltModel,P=FeltProject,A=FeltArrangement,D=FeltDrums,R=FeltRender,E=FeltEnvelope, $=selector=>document.querySelector(selector), {BAR,MIN,MAX,clamp}=M;
+const M=FeltModel,P=FeltProject,A=FeltArrangement,D=FeltDrums,R=FeltRender,E=FeltEnvelope,X=FeltPortable, $=selector=>document.querySelector(selector), {BAR,MIN,MAX,clamp}=M;
 const names=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 const scales={minor:[0,2,3,5,7,8,10,12],major:[0,2,4,5,7,9,11,12],dorian:[0,2,3,5,7,9,10,12]};
 const {presets,ghostPresets,STORAGE}=P;
@@ -46,7 +46,7 @@ function save(){
 load();
 const engines=new Map(),histories=new Map();
 let audioContext=null,output=null,previewSynth=null,previewRun=0,previewUntil=0;
-let drumBus=null,drumSamples=null,drumLoading=null;const drumSources=new Set();
+let drumBus=null,drumSamples=null,drumLoading=null;const drumSources=new Set(),drumFiles={};
 const layerAudible=(l,monitor=muted)=>P.audible(l,[...layers,drums],monitor);
 const drumAudible=(monitor=muted)=>P.audible(drums,[...layers,drums],monitor);
 function engineFor(layer){
@@ -200,7 +200,7 @@ function unpress(key){
   if(![...held.values()].some(v=>v.i===e.i))document.querySelector('[data-key="'+e.i+'"]')?.classList.remove('active');
 }
 const letters='asdfghjk';
-addEventListener('keydown',e=>{if($('#sketchDialog').open||$('#exportDialog').open||e.target.closest?.('#voicingPanel')||e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|BUTTON|TEXTAREA/.test(e.target.tagName))return;const i=letters.indexOf(e.key.toLowerCase());if(i>=0){e.preventDefault();press(i,'k'+i);}});
+addEventListener('keydown',e=>{if($('#sketchDialog').open||$('#exportDialog').open||$('#projectDialog').open||e.target.closest?.('#voicingPanel')||e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|BUTTON|TEXTAREA/.test(e.target.tagName))return;const i=letters.indexOf(e.key.toLowerCase());if(i>=0){e.preventDefault();press(i,'k'+i);}});
 addEventListener('keyup',e=>{const i=letters.indexOf(e.key.toLowerCase());if(i>=0)unpress('k'+i);});
 addEventListener('blur',()=>{for(const key of held.keys())unpress(key);});
 
@@ -575,7 +575,7 @@ function endGroup(e,cancel=false){const g=groupGesture;if(!g||g.pointer!==e.poin
 grid.addEventListener('pointerup',e=>endGroup(e),true);
 grid.addEventListener('pointercancel',e=>endGroup(e,true),true);
 grid.addEventListener('lostpointercapture',e=>endGroup(e,true),true);
-addEventListener('keydown',e=>{if(viewMode!=='overview'&&!$('#sketchDialog').open&&!$('#exportDialog').open&&!e.target.closest?.('#voicingPanel')&&e.key==='Escape'){groupClear();setTool('select');}},true);
+addEventListener('keydown',e=>{if(viewMode!=='overview'&&!$('#sketchDialog').open&&!$('#exportDialog').open&&!$('#projectDialog').open&&!e.target.closest?.('#voicingPanel')&&e.key==='Escape'){groupClear();setTool('select');}},true);
 
 /* Editing actions and keyboard shortcuts */
 function deleteSelected(){
@@ -608,7 +608,7 @@ $('#velocity').oninput=e=>{
 $('#velocity').onchange=()=>{if(velocityBefore){commit(velocityBefore,'Velocity changed');velocityBefore=null;}};
 $('#highlight').onchange=e=>{highlight=e.target.checked;renderGrid();};
 addEventListener('keydown',e=>{
-  if($('#sketchDialog').open||$('#exportDialog').open||e.target.closest?.('#voicingPanel')||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if($('#sketchDialog').open||$('#exportDialog').open||$('#projectDialog').open||e.target.closest?.('#voicingPanel')||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
   const modifier=e.ctrlKey||e.metaKey,key=e.key.toLowerCase();
   if(viewMode==='overview'){if(modifier&&key==='z'&&!voicingDirty()){e.preventDefault();e.shiftKey?redo():undo();return;}if(e.code==='Space'&&!e.target.closest('button')&&!e.repeat){e.preventDefault();$('#play').click();}return;}
   if(modifier&&key==='z'){e.preventDefault();e.shiftKey?redo():undo();return;}
@@ -926,7 +926,7 @@ async function ensureDrumSamples(){
   if(drumSamples)return drumSamples;
   if(!drumLoading)drumLoading=Promise.all(D.voices.map(async voice=>{
     const res=await fetch('samples/'+voice+'.wav?v=120');if(!res.ok)throw new Error('Drum sample unavailable');
-    return [voice,await audioContext.decodeAudioData(await res.arrayBuffer())];
+    const raw=await res.arrayBuffer();drumFiles[voice]=raw.slice(0);return [voice,await audioContext.decodeAudioData(raw)];
   })).then(entries=>drumSamples=Object.fromEntries(entries)).catch(e=>{drumLoading=null;throw e;});
   return drumLoading;
 }
@@ -1034,7 +1034,97 @@ $('#drumSolo').onclick=()=>{drums.solo=!drums.solo;refreshAudio();renderDrums();
 $('#drumVolume').oninput=e=>{drums.volume=+e.target.value;$('#drumVolumeValue').textContent=drums.volume+'%';refreshAudio();save();};
 $('#drumSwing').oninput=e=>{drums.swing=+e.target.value;$('#drumSwingValue').textContent=drums.swing+'%';save();};
 
-/* Export the current user-authored mix using the same synth engines and clock. */
+/* Portable backups and project exchange; everything stays in the browser. */
+const BACKUP_STORAGE=STORAGE+'-before-open';
+function snapshotProject(){
+  syncLayer();return X.snapshot({name:trackName,bpm,root,mode,barCount,layers,activeLayerId,drums});
+}
+function downloadBlob(blob,name){
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);return name;
+}
+function downloadFelt(project,suffix=''){
+  return downloadBlob(new Blob([X.json(project)],{type:'application/json'}),X.basename(project.name)+suffix+'.felt');
+}
+const projectDialog=$('#projectDialog');let pendingOpen=null,fileRun=0;
+$('#openProject').onclick=()=>{
+  stopPreview();pendingOpen=null;fileRun++;$('#projectFile').value='';$('#projectInfo').textContent='';$('#confirmProject').disabled=true;
+  try{$('#previousProject').hidden=!localStorage.getItem(BACKUP_STORAGE);}catch(e){$('#previousProject').hidden=true;}
+  projectDialog.showModal();
+};
+$('#projectFile').onchange=async()=>{
+  const token=++fileRun,file=$('#projectFile').files[0];pendingOpen=null;$('#confirmProject').disabled=true;$('#projectInfo').textContent='';if(!file)return;
+  try{
+    if(file.size>8_000_000)throw new Error('This project file is too large.');
+    const parsed=X.restore(await file.text(),id,scales);if(token!==fileRun)return;
+    pendingOpen=parsed;const count=parsed.layers.reduce((n,l)=>n+l.notes.length,0),hits=D.voices.reduce((n,v)=>n+parsed.drums.hits[v].filter(Boolean).length,0);
+    $('#projectInfo').textContent=(parsed.name||'Untitled project')+' · '+parsed.bpm+' BPM · '+parsed.barCount+' bars · '+parsed.layers.length+' instrument layers · '+count+' notes · '+hits+' drum hits';
+    $('#confirmProject').disabled=false;
+  }catch(e){if(token===fileRun)$('#projectInfo').textContent=e.message||'Could not read project.';}
+};
+$('#backupProject').onclick=()=>downloadFelt(snapshotProject());
+$('#previousProject').onclick=()=>{
+  try{const raw=localStorage.getItem(BACKUP_STORAGE);if(!raw)throw new Error('No previous backup found.');const p=JSON.parse(raw);downloadFelt(p,' - previous');}
+  catch(e){$('#projectInfo').textContent='Could not retrieve previous backup.';}
+};
+$('#closeProject').onclick=$('#cancelProject').onclick=()=>projectDialog.close();
+projectDialog.onclose=()=>{fileRun++;pendingOpen=null;};
+$('#confirmProject').onclick=()=>{
+  if(!pendingOpen)return;
+  if(storageReadFailed){$('#projectInfo').textContent='Existing local storage is unreadable. Export your work and resolve local storage before replacing it.';return;}
+  stop();stopWander();
+  try{
+    // Persist a recoverable previous state before replacing anything.
+    localStorage.setItem(BACKUP_STORAGE,JSON.stringify(snapshotProject()));
+    localStorage.setItem(STORAGE,JSON.stringify(X.snapshot(pendingOpen)));
+    location.reload();
+  }catch(e){$('#projectInfo').textContent='Could not store the new project safely. Your current workspace has not been replaced. Download your backup and free browser storage.';}
+};
+
+/* Render with the shared Web Audio engines. Stems bypass the master compressor
+   and use full per-layer levels, so muted and zero-level tracks remain useful. */
+async function renderOffline(project,plan,end,repeats,selectedLayers,voices,master=true){
+  const ctor=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!ctor)throw new Error('Offline audio is unavailable in this browser.');
+  if(voices.length&&!drumSamples){await resumeEngine(synth);await ensureDrumSamples();}
+  const ac=new ctor(2,plan.frames,plan.sampleRate),fade=ac.createGain(),dt=60/project.bpm/4;
+  fade.connect(ac.destination);fade.gain.setValueAtTime(1,0);fade.gain.setValueAtTime(1,plan.seconds+1.7);fade.gain.linearRampToValueAtTime(0,plan.seconds+plan.tail);
+  let output=fade;
+  if(master){const comp=ac.createDynamicsCompressor();comp.threshold.value=-3;comp.knee.value=3;comp.ratio.value=12;comp.connect(fade);output=comp;}
+  for(const layer of selectedLayers){
+    const engine=new FeltSynth(layer.params,project.bpm,layer.instrument,layer.envelope);engine.setVolume(master?layer.volume:100);await engine.resume(ac,output);
+    for(let r=0;r<repeats;r++)for(const n of layer.notes)if(n.start<end)engine.voice(n.m,(r*end+n.start)*dt,dt*(Math.min(n.len,end-n.start)-.12),n.vel);
+  }
+  if(voices.length){
+    const bus=ac.createGain();bus.gain.value=master?project.drums.volume/100:1;bus.connect(output);
+    for(let r=0;r<repeats;r++)for(let t=0;t<end;t++)for(const hit of D.hitsAt(project.drums,t))if(voices.includes(hit.voice))playDrum(ac,bus,drumSamples,hit.voice,(r*end+t)*dt+D.swingOffset(project.drums,t,dt),hit.velocity);
+  }
+  return ac.startRendering();
+}
+function audibleTracks(project,end){
+  const all=[...project.layers,project.drums],layers=project.layers.filter(l=>P.audible(l,all)&&l.volume>0&&l.notes.some(n=>n.start<end));
+  const drums=P.audible(project.drums,all)&&project.drums.volume>0?D.voices.filter(v=>project.drums.hits[v].slice(0,end).some(Boolean)):[];
+  return {layers,drums};
+}
+async function buildBundle(project,plan,onProgress){
+  const end=project.barCount*BAR,m=X.manifest(project,plan);
+  // Fetch and decode only the original isolated percussion samples Felt already uses.
+  onProgress('Preparing the drum kit…');await resumeEngine(synth);await ensureDrumSamples();
+  const entries=[{name:m.arrangementMidi,data:X.midi(project)},{name:m.projectFile,data:X.json(project)},{name:'Manifest.json',data:X.json(m)},{name:'START HERE.txt',data:X.instructions(m)}];
+  for(const [i,l] of m.synth.entries())entries.push({name:l.midi,data:X.midi(project,i)});
+  entries.push({name:'MIDI/Drums.mid',data:X.midi(project,'drums')});
+  for(const d of m.drums){entries.push({name:d.midi,data:X.midi(project,d.voice)},{name:d.sample,data:drumFiles[d.voice]});}
+  const stems=[...m.synth.map((l,i)=>({track:l,layers:[project.layers[i]],voices:[]})),...m.drums.map(d=>({track:d,layers:[],voices:[d.voice]}))].filter(s=>s.track.stem);
+  const total=stems.length+1;let done=0;
+  for(const {track,layers,voices} of stems){
+    onProgress('Rendering '+(++done)+'/'+total+' · '+track.name);const buffer=await renderOffline(project,plan,end,1,layers,voices,false);
+    entries.push({name:track.stem,data:R.wav(buffer)});await new Promise(resolve=>setTimeout(resolve,0));
+  }
+  const audible=audibleTracks(project,end);
+  onProgress('Rendering '+(++done)+'/'+total+' · reference mix');entries.push({name:m.referenceMix,data:R.wav(await renderOffline(project,plan,end,1,audible.layers,audible.drums,true))});
+  onProgress('Packing your project…');await new Promise(resolve=>setTimeout(resolve,0));
+  return new Blob(X.zipParts(entries),{type:'application/zip'});
+}
+
+/* Mix, MIDI and project exports share a single local download flow. */
 const exportDialog=$('#exportDialog');let exporting=false,mp3Loading=null;
 function loadMp3Encoder(){
   if(globalThis.lamejs?.Mp3Encoder)return Promise.resolve(globalThis.lamejs.Mp3Encoder);
@@ -1047,46 +1137,55 @@ function loadMp3Encoder(){
   return mp3Loading;
 }
 function rememberTrackName(){trackName=$('#exportName').value.trim().slice(0,80);save();}
-
+const formatNames={wav:'WAV',mp3:'MP3',bundle:'project bundle',midi:'MIDI',felt:'Felt project'};
+const audioFormat=f=>f==='wav'||f==='mp3';
 function exportPlan(){
-  const info=$('#exportInfo');try{const p=R.plan(loopEnd(),bpm,+$('#exportRepeats').value);info.textContent=(p.seconds).toFixed(1)+' seconds + 2 s effect tail · '+($('#exportFormat').value==='mp3'?'192 kbps stereo MP3':'48 kHz stereo WAV');return p;}
-  catch(e){info.textContent=e.message;return null;}
+  const info=$('#exportInfo'),format=$('#exportFormat').value;
+  try{
+    if(audioFormat(format)){const p=R.plan(loopEnd(),bpm,+$('#exportRepeats').value);info.textContent=p.seconds.toFixed(1)+' seconds + 2 s effect tail · '+(format==='mp3'?'192 kbps stereo MP3':'48 kHz stereo WAV');return p;}
+    const p=R.plan(limit(),bpm,1);
+    if(format==='bundle'){
+      syncLayer();const count=layers.filter(l=>l.notes.some(n=>n.start<limit())).length+D.voices.filter(v=>drums.hits[v].slice(0,limit()).some(Boolean)).length;
+      const mb=(p.frames*4*(count+1)+220000)/1e6;
+      info.textContent=barCount+' bars at '+bpm+' BPM · '+count+' WAV stems + reference mix · approx. '+Math.ceil(mb)+' MB';
+    }else if(format==='midi')info.textContent=barCount+' bars at '+bpm+' BPM · '+(layers.length+1)+' MIDI tracks (instruments + drums)';
+    else info.textContent='All layers, sounds, drum hits and mix settings · includes hidden bars';
+    return p;
+  }catch(e){info.textContent=e.message;return null;}
 }
-function updateExportControls(){const format=$('#exportFormat').value;$('#confirmExport').textContent='Download '+format.toUpperCase();$('#confirmExport').disabled=!exportPlan()||exporting;}
+function updateExportControls(){
+  const format=$('#exportFormat').value;
+  $('#confirmExport').textContent='Download '+formatNames[format];$('#exportRepeatField').hidden=!audioFormat(format);$('#bundleContents').hidden=format!=='bundle';$('#encoderCredit').hidden=format!=='mp3';
+  $('#exportDescription').textContent=audioFormat(format)?'Download the audible mix, including mute, solo and volume. Monitoring Sound on/off does not affect the export.':format==='bundle'?'Continue this arrangement in a DAW. Includes rendered sounds, editable notes and a Felt backup.':format==='midi'?'Editable notes, drum hits, swing and tempo. Assign sounds in your DAW.': 'Keep a complete editable backup of your work. Open the file in Felt later.';
+  $('#confirmExport').disabled=!exportPlan()||exporting;
+}
 $('#exportAudio').onclick=()=>{stopPreview();$('#exportStatus').textContent='';$('#exportName').value=trackName;updateExportControls();exportDialog.showModal();};
-$('#exportFormat').onchange=$('#exportRepeats').onchange=updateExportControls;
+$('#exportFormat').onchange=$('#exportRepeats').onchange=()=>{$('#exportStatus').textContent='';updateExportControls();};
 $('#exportName').onchange=rememberTrackName;
 $('#closeExport').onclick=$('#cancelExport').onclick=()=>{if(!exporting)exportDialog.close();};
 exportDialog.oncancel=e=>{if(exporting)e.preventDefault();};
 $('#confirmExport').onclick=async()=>{
-  if(exporting)return;const plan=exportPlan();if(!plan)return;syncLayer();
-  const end=loopEnd(),repeat=+$('#exportRepeats').value,tempo=bpm,dt=60/tempo/4,format=$('#exportFormat').value;rememberTrackName();
-  const audible=layers.filter(l=>layerAudible(l,false)&&l.volume>0&&l.notes.some(n=>n.start<end));
-  const withDrums=drumAudible(false)&&drums.volume>0&&D.lastTick(drums,end)>0;
-  if(!audible.length&&!withDrums){$('#exportStatus').textContent='Add some audible notes or drum hits first.';return;}
-  exporting=true;stop();stopWander();$('#confirmExport').disabled=true;$('#cancelExport').disabled=true;$('#closeExport').disabled=true;$('#exportRepeats').disabled=true;$('#exportFormat').disabled=true;$('#exportName').disabled=true;$('#exportStatus').textContent='Rendering your mix…';
+  if(exporting)return;const plan=exportPlan();if(!plan)return;rememberTrackName();stopWander();const project=snapshotProject(),format=$('#exportFormat').value,end=audioFormat(format)?loopEnd():limit(),repeat=audioFormat(format)?+$('#exportRepeats').value:1;
+  const audible=audibleTracks(project,end);
+  if(audioFormat(format)&&!audible.layers.length&&!audible.drums.length){$('#exportStatus').textContent='Add some audible notes or drum hits first.';return;}
+  exporting=true;stop();for(const el of ['confirmExport','cancelExport','closeExport','exportRepeats','exportFormat','exportName'])$('#'+el).disabled=true;
+  const progress=message=>{$('#exportStatus').textContent=message;};
   try{
-    const ctor=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!ctor)throw new Error('Offline audio is unavailable in this browser.');
-    if(withDrums){await resumeEngine(synth);await ensureDrumSamples();}
-    const ac=new ctor(2,plan.frames,plan.sampleRate),comp=ac.createDynamicsCompressor(),fade=ac.createGain();
-    comp.threshold.value=-3;comp.knee.value=3;comp.ratio.value=12;comp.connect(fade).connect(ac.destination);fade.gain.setValueAtTime(1,0);fade.gain.setValueAtTime(1,plan.seconds+1.7);fade.gain.linearRampToValueAtTime(0,plan.seconds+plan.tail);
-    for(const layer of audible){
-      const engine=new FeltSynth(layer.params,tempo,layer.instrument,layer.envelope);engine.setVolume(layer.volume);await engine.resume(ac,comp);
-      for(let r=0;r<repeat;r++)for(const n of layer.notes)if(n.start<end)engine.voice(n.m,(r*end+n.start)*dt,dt*(Math.min(n.len,end-n.start)-.12),n.vel);
+    let name,blob;
+    if(format==='felt'){name=downloadFelt(project);}
+    else if(format==='midi'){name=downloadBlob(new Blob([X.midi(project)],{type:'audio/midi'}),X.basename(project.name)+'.mid');}
+    else if(format==='bundle'){blob=await buildBundle(project,plan,progress);name=downloadBlob(blob,X.basename(project.name)+'.zip');}
+    else{
+      progress('Rendering your mix…');const buffer=await renderOffline(project,plan,end,repeat,audible.layers,audible.drums,true);
+      if(format==='mp3'){
+        progress('Preparing MP3 encoder…');const Encoder=await loadMp3Encoder(),parts=await R.mp3(buffer,Encoder,p=>progress('Encoding MP3 · '+Math.round(p*100)+'%'));
+        blob=new Blob(parts,{type:'audio/mpeg'});
+      }else blob=new Blob([R.wav(buffer)],{type:'audio/wav'});
+      name=downloadBlob(blob,R.filename(project.name,format,project.bpm,repeat));
     }
-    if(withDrums){const bus=ac.createGain();bus.gain.value=drums.volume/100;bus.connect(comp);
-      for(let r=0;r<repeat;r++)for(let t=0;t<end;t++)for(const hit of D.hitsAt(drums,t))playDrum(ac,bus,drumSamples,hit.voice,(r*end+t)*dt+D.swingOffset(drums,t,dt),hit.velocity);
-    }
-    const buffer=await ac.startRendering();let blob;
-    if(format==='mp3'){
-      $('#exportStatus').textContent='Preparing MP3 encoder…';
-      const Encoder=await loadMp3Encoder(),parts=await R.mp3(buffer,Encoder,p=>{$('#exportStatus').textContent='Encoding MP3 · '+Math.round(p*100)+'%';});
-      blob=new Blob(parts,{type:'audio/mpeg'});
-    }else blob=new Blob([R.wav(buffer)],{type:'audio/wav'});
-    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=R.filename(trackName,format,tempo,repeat);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
-    $('#exportStatus').textContent=format.toUpperCase()+' ready · '+a.download;
-  }catch(e){$('#exportStatus').textContent='Export failed. '+(e.message||'Try a shorter export.');}
-  finally{exporting=false;$('#confirmExport').disabled=false;$('#cancelExport').disabled=false;$('#closeExport').disabled=false;$('#exportRepeats').disabled=false;$('#exportFormat').disabled=false;$('#exportName').disabled=false;updateExportControls();}
+    progress(formatNames[format]+' ready · '+name);
+  }catch(e){progress('Export failed. '+(e.message||'Try a shorter export.'));}
+  finally{exporting=false;for(const el of ['confirmExport','cancelExport','closeExport','exportRepeats','exportFormat','exportName'])$('#'+el).disabled=false;updateExportControls();}
 };
 
 /* Visual feedback */
