@@ -1,9 +1,10 @@
 /* Web Audio synthesizer; no editor or persistence dependencies. */
 (function (root) {
 'use strict';
+const E=root.FeltEnvelope;
 class FeltSynth {
-  constructor(params,bpm,instrument='soft') {
-    this.instrument=instrument; this.params=params.slice(); this.bpm=bpm; this.muted=false; this.volume=100; this.context=null; this.voices=new Set();
+  constructor(params,bpm,instrument='soft',envelope=null) {
+    this.instrument=instrument; this.envelope=E.normalize(envelope); this.params=params.slice(); this.bpm=bpm; this.muted=false; this.volume=100; this.context=null; this.voices=new Set();
   }
   async resume(sharedContext=null,output=null) {
     if(!this.context) {
@@ -25,6 +26,7 @@ class FeltSynth {
     return this.context;
   }
   settings(params,bpm) {this.params=params.slice();this.bpm=bpm;this.effects();}
+  setEnvelope(envelope){this.envelope=E.normalize(envelope);}
   effects() {
     if(!this.context)return;
     const t=this.context.currentTime;
@@ -52,13 +54,12 @@ class FeltSynth {
     lfo.frequency.value=.15+p[4]*4;lg.gain.value=p[4]*filter.frequency.value*.32;lfo.connect(lg).connect(filter.frequency);
     a.connect(ag).connect(filter);b.connect(bg).connect(filter);sub.connect(sg).connect(filter);
     filter.connect(env);env.connect(this.dry);env.connect(this.delay);
-    const attack=.008+p[3]*p[3]*.48,release=.06+p[3]*p[3]*1.1;
-    env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(.13*velocity/127,t+attack);
-    env.gain.setTargetAtTime(.095*velocity/127,t+attack,.15);
-    const all=[a,b,sub,lfo],v={env,all,release,ended:false,start:t,releaseAt:Infinity};
+    const envelope=E.resolve(this.instrument,this.params,this.envelope),peak=.13*velocity/127;
+    E.start(env.gain,t,peak,envelope);
+    const all=[a,b,sub,lfo],v={env,all,envelope,peak,ended:false,start:t,releaseAt:Infinity};
     this.voices.add(v);all.forEach(o=>o.start(t));
     a.onended=()=>{v.ended=true;this.voices.delete(v);[...all,ag,bg,sg,filter,env,lg].forEach(n=>n.disconnect());};
-    if(duration!=null)this.release(v,t+Math.max(attack,duration));
+    if(duration!=null)this.release(v,t+Math.max(this.envelope ? .001 : envelope.attack,duration));
     return v;
   }
   ghostVoice(m,t,duration,velocity=96) {
@@ -74,23 +75,19 @@ class FeltSynth {
     drift.frequency.value=.22+p[4]*2;driftGain.gain.value=p[1]*13;drift.connect(driftGain).connect(carrier.detune);
     filter.type='lowpass';filter.frequency.value=450*12**p[2];filter.Q.value=.45;
     carrier.connect(filter);tine.connect(tineGain).connect(filter);filter.connect(env);env.connect(this.dry);env.connect(this.delay);
-    const attack=.006+p[3]*.035,release=.15+p[3]*1.3;
-    env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(.115*vel,t+attack);env.gain.setTargetAtTime(.035*vel,t+attack,.55+p[3]);
-    const all=[carrier,mod,tine,drift],v={env,all,release,ended:false,start:t,releaseAt:Infinity};
+    const envelope=E.resolve(this.instrument,this.params,this.envelope),peak=.115*vel;
+    E.start(env.gain,t,peak,envelope);
+    const all=[carrier,mod,tine,drift],v={env,all,envelope,peak,ended:false,start:t,releaseAt:Infinity};
     this.voices.add(v);all.forEach(o=>o.start(t));
     carrier.onended=()=>{v.ended=true;this.voices.delete(v);[...all,env,filter,depth,tineGain,driftGain].forEach(n=>n.disconnect());};
-    if(duration!=null)this.release(v,t+Math.max(attack,duration));return v;
+    if(duration!=null)this.release(v,t+Math.max(this.envelope ? .001 : envelope.attack,duration));return v;
   }
   release(v,t=this.context?.currentTime,quick=false) {
     if(!v||v.ended||!this.context)return;
     const when=Math.max(t,this.context.currentTime);
-    if(!quick&&when>=v.releaseAt)return;v.releaseAt=when;
-    const g=v.env.gain;
-    if(quick&&when<v.start){g.cancelScheduledValues(0);g.setValueAtTime(0,when);}
-    else if(g.cancelAndHoldAtTime)g.cancelAndHoldAtTime(when);
-    else{g.cancelScheduledValues(when);g.setValueAtTime(.095,when);}
-    g.setTargetAtTime(0,when,quick?.012:v.release/4);
-    for(const o of v.all){try{o.stop(Math.max(v.start+.001,when+(quick?.06:v.release)));}catch(e){}}
+    if(!quick&&when>=v.releaseAt)return;
+    E.release(v.env.gain,when,v,quick);v.releaseAt=when;
+    for(const o of v.all){try{o.stop(Math.max(v.start+.001,when+(quick?.06:v.envelope.release)));}catch(e){}}
   }
   stopAll(){if(this.context)for(const v of this.voices)this.release(v,this.context.currentTime,true);}
   wave(data){if(this.analyser)this.analyser.getByteTimeDomainData(data);else data.fill(128);}

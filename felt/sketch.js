@@ -33,7 +33,7 @@
     if(!layer)throw new Error('All eight layers are in use. Free a layer before importing.');
     let name=sketch.name,n=2;
     while(layers.some(l=>l.name===name)){const suffix=' '+n++;name=sketch.name.slice(0,40-suffix.length)+suffix;}
-    Object.assign(layer,{name,instrument:active.instrument,preset:active.preset,params:active.params.slice(),notes:sketch.notes.map(note=>({...note,id:makeId()}))});
+    Object.assign(layer,{name,instrument:active.instrument,preset:active.preset,params:active.params.slice(),envelope:active.envelope?{...active.envelope}:null,notes:sketch.notes.map(note=>({...note,id:makeId()}))});
     return {layer,bars:Math.max(barCount,sketch.bars),sketchBars:sketch.bars};
   }
   return Object.freeze({FORMAT,MAX_TEXT,MAX_NOTES,prompt,parse,plan});
