@@ -5,9 +5,9 @@
 })(globalThis,function(M){
   'use strict';
   const STORAGE='felt-studio-070', MAX_LAYERS=8;
-  const presets={haze:[37,28,34,48,24,42],after:[72,34,22,22,36,32],glass:[16,14,75,35,18,55],weight:[50,18,19,8,10,9]};
-  const ghostPresets={midnight:[42,25,45,48,20,65],distant:[25,45,30,65,32,80],tines:[75,12,68,24,12,30]};
-  const labels={haze:'Haze',after:'After hours',glass:'Glass',weight:'Weight',midnight:'Midnight',distant:'Distant',tines:'Tines',custom:'Custom'};
+  const presets={haze:[37,28,34,48,24,42],after:[72,34,22,22,36,32],glass:[16,14,75,35,18,55],weight:[50,18,19,8,10,9],velvet:[40,32,26,38,12,25],amber:[27,38,38,64,15,42]};
+  const ghostPresets={midnight:[42,25,45,48,20,65],distant:[25,45,30,65,32,80],tines:[75,12,68,24,12,30],worn:[28,32,36,42,12,22]};
+  const labels={haze:'Haze',after:'After hours',glass:'Glass',weight:'Weight',midnight:'Midnight',distant:'Distant',tines:'Tines',velvet:'Velvet',amber:'Amber pad',worn:'Worn keys',custom:'Custom'};
   const colors=['#c9ac8e','#92b6ae','#ac9dc9','#c49292','#a9b98c','#85a6c7','#d2b77d','#c4a3b5'];
   const bank=instrument=>instrument==='ghost'?ghostPresets:presets;
   const instrumentName=instrument=>instrument==='ghost'?'Ghost Keys':'Soft Circuit';
@@ -38,7 +38,7 @@
   }
   function addLayer(layers,role,makeId){
     if(layers.length>=MAX_LAYERS)return null;
-    const choices={melody:['Melody','ghost','tines'],atmosphere:['Atmosphere','soft','haze'],bass:['Bass','soft','weight'],blank:['Layer','soft','haze']};
+    const choices={melody:['Melody','ghost','tines'],atmosphere:['Atmosphere','soft','haze'],bass:['Bass','soft','weight'],warm:['Warm synth','soft','velvet'],blank:['Layer','soft','haze']};
     const [base,instrument,preset]=choices[role]||choices.blank;
     let name=role==='blank'?'Layer '+(layers.length+1):base,n=2;
     while(layers.some(l=>l.name===name))name=base+' '+n++;

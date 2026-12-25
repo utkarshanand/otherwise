@@ -21,7 +21,7 @@ class FeltSynth {
       this.delay.connect(lp).connect(this.feedback).connect(this.delay); lp.connect(this.wet);
       this.effects();
     }
-    await this.context.resume();
+    if(typeof this.context.startRendering!=='function')await this.context.resume();
     return this.context;
   }
   settings(params,bpm) {this.params=params.slice();this.bpm=bpm;this.effects();}
