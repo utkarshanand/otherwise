@@ -215,3 +215,17 @@ button,select,input{font:inherit;color:var(--ink)}button,select{border:1px solid
 @media(max-width:1050px){.mix-layout{grid-template-columns:minmax(0,1fr);gap:12px}.mix-finish{border-left:0;border-top:1px solid var(--line);padding:10px 0 0}}
 @media(max-width:600px){.mix-panel{padding:9px;max-height:54dvh}.mix-row{grid-template-columns:minmax(62px,1fr) minmax(56px,1fr) 32px auto auto;gap:4px}.mix-meter{display:none}.mix-row button{padding:5px}.mix-heading h2{font-size:19px}}
 .control{grid-template-columns:75px minmax(0,1fr) 25px;gap:6px}.control label{white-space:normal;line-height:1.2}.envelope-control{grid-template-columns:65px minmax(0,1fr) 43px}
+
+/* Bar-aligned multitrack selection keeps the existing arrangement lanes. */
+.arrange-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.arrange-tools button{font-size:12px;padding:6px 9px}
+#arrSelection{font-size:12px;color:var(--muted);margin-left:4px}
+.editor:not([data-view="overview"]) .arrange-tools{display:none}
+.arrangement-bars button{flex:1;min-width:0;border:0;border-left:1px solid var(--line);border-radius:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:4px 6px}
+.arrangement-bars button[aria-pressed="true"]{background:#9ab8a638;color:var(--ink)}
+.arrangement.range-mode .arrangement-plot,.arrangement.range-mode .arrangement-plot button{cursor:crosshair;touch-action:none;user-select:none}
+.arrangement.range-mode .arrangement-plot.range-selected,.arrangement.range-mode .arrangement-plot.range-selected button{cursor:grab}
+.arrangement.range-mode.range-dragging .arrangement-plot,.arrangement.range-mode.range-dragging .arrangement-plot button{cursor:grabbing}
+.arr-range{position:absolute;inset:0 auto 0 0;z-index:4;pointer-events:none;background:#9ab8a62c;border:1px solid #b3d5c5;border-radius:3px;box-shadow:inset 0 0 0 1px #b3d5c545}
+.arr-range.moving{background:#d9b79335;border-color:#d9b793;border-style:dashed}
+.arrangement.range-mode .arrangement-chord:hover{background:color-mix(in srgb,var(--track-color) 7%,transparent)}

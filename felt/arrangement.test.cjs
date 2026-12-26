@@ -95,3 +95,33 @@ test('nonoverlapping notes are not falsely grouped; long overlaps are selectable
   const grouped=A.voicings([n('a',53,0,16),n('b',56,8,8)],16);
   assert.deepEqual(grouped.map(g=>g.tick),[8]);assert.equal(grouped[0].events.length,2);
 });
+
+test('duplicate a four-bar selection across synth layers and drums into bars five through eight',()=>{
+  const layers=[{id:'synth',notes:[n('a',53,0,16,72),n('b',60,48,16,111)]},{id:'bass',notes:[n('c',40,16,8)]}];
+  const hits={kick:Array(128).fill(0),hat:Array(128).fill(0)};hits.kick[0]=110;hits.hat[63]=46;
+  const before=JSON.stringify({layers,hits}),selection={start:0,end:64,tracks:['synth','bass','@drums']};
+  const clip=A.copyRange(layers,hits,selection);let uid=0;
+  const result=A.placeRange(layers,hits,clip,64,128,()=>String(++uid));
+  assert.equal(clip.count,5);assert.deepEqual(result.layers[0].notes.slice(2).map(({m,start,len,vel})=>({m,start,len,vel})),[{m:53,start:64,len:16,vel:72},{m:60,start:112,len:16,vel:111}]);
+  assert.equal(result.layers[1].notes[1].start,80);assert.equal(result.hits.kick[64],110);assert.equal(result.hits.hat[127],46);assert.equal(JSON.stringify({layers,hits}),before);
+});
+test('moving a range preserves parts of sustained notes outside the selection and clears source drum hits',()=>{
+  const layers=[{id:'synth',notes:[n('a',60,12,24)]}];const hits={kick:Array(128).fill(0)};hits.kick[16]=99;
+  const selection={start:16,end:32,tracks:['synth','@drums']},clip=A.copyRange(layers,hits,selection);let uid=0;
+  const result=A.placeRange(layers,hits,clip,48,128,()=>String(++uid),selection);
+  assert.deepEqual(result.layers[0].notes.map(({start,len})=>[start,len]),[[12,4],[32,4],[48,16]]);
+  assert.equal(result.hits.kick[16],0);assert.equal(result.hits.kick[48],99);
+});
+test('arrangement placement rejects collisions, missing tracks and overflow atomically',()=>{
+  const layers=[{id:'synth',notes:[n('a',60,0,16),n('b',60,32,16)]}];const hits={kick:Array(128).fill(0)};hits.kick[0]=90;hits.kick[16]=60;
+  const before=JSON.stringify({layers,hits}),clip=A.copyRange(layers,hits,{start:0,end:16,tracks:['synth','@drums']});let uid=0;
+  for(const target of [16,32,120])assert.equal(A.placeRange(layers,hits,clip,target,128,()=>String(++uid)),null);
+  assert.equal(A.placeRange([],hits,clip,64,128,()=>String(++uid)),null);assert.equal(JSON.stringify({layers,hits}),before);
+});
+test('moving overlapping source/destination ranges retains content and does not affect unselected tracks',()=>{
+  const layers=[{id:'synth',notes:[n('a',60,0,16),n('b',60,16,16)]},{id:'other',notes:[n('c',60,16,32)]}];
+  const hits={kick:Array(128).fill(0)};hits.kick[16]=90;
+  const sel={start:0,end:32,tracks:['synth']},clip=A.copyRange(layers,hits,sel);let uid=0;
+  const result=A.placeRange(layers,hits,clip,16,128,()=>String(++uid),sel);
+  assert.deepEqual(result.layers[0].notes.map(n=>n.start),[16,32]);assert.deepEqual(result.layers[1],layers[1]);assert.deepEqual(result.hits,hits);
+});

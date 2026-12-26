@@ -1,4 +1,4 @@
-/* Read-only projection of the note model into compact, independently scaled lanes. */
+/* Timeline projection and non-destructive arrangement range editing. */
 (function(root,factory){
   const result=factory(typeof module==='object'&&module.exports?require('./model.js'):root.FeltModel);
   if(typeof module==='object'&&module.exports)module.exports=result;else root.FeltArrangement=result;
@@ -98,5 +98,39 @@
     if(kind==='depth')return valid([...draft,{id:makeId(),m:low.m-12,...voicingTiming(original),vel:velocity}]);
     return null;
   }
-  return Object.freeze({pitchRange,project,focusPitch,tickAt,voicings,voicingAt,voicingEdit,chordRegions,shapeVoicing,voicingTiming});
+
+  // Clip only the selected time range, preserving velocity and all timing offsets.
+  function copyRange(layers, hits, selection){
+    const {start,end,tracks}=selection;
+    const notes=layers.filter(l=>tracks.includes(l.id)).map(l=>({id:l.id,notes:M.inRange(l.notes,start,end).map(n=>({...n,start:Math.max(n.start,start)-start,len:Math.min(M.end(n),end)-Math.max(n.start,start)}))}));
+    const drums=tracks.includes('@drums')?Object.fromEntries(Object.entries(hits).map(([v,a])=>[v,a.slice(start,end)])):null;
+    const count=notes.reduce((total,l)=>total+l.notes.length,0)+(drums?Object.values(drums).flat().filter(Boolean).length:0);
+    return {width:end-start,notes,drums,count};
+  }
+  // Plan an entire edit before changing any track. Collisions never overwrite material.
+  function placeRange(layers,hits,clip,target,limit,makeId,source=null){
+    if(!clip.count||!Number.isInteger(target)||target<0||target+clip.width>limit)return null;
+    const next=layers.map(l=>({id:l.id,notes:M.snapshot(l.notes)})), nextHits=Object.fromEntries(Object.entries(hits).map(([v,a])=>[v,a.slice()]));
+    if(source){
+      for(const l of next)if(source.tracks.includes(l.id))l.notes=M.removeRange(l.notes,source.start,source.end,makeId);
+      if(source.tracks.includes('@drums'))for(const a of Object.values(nextHits))a.fill(0,source.start,source.end);
+    }
+    for(const lane of clip.notes){
+      const l=next.find(l=>l.id===lane.id);if(!l)return null;
+      for(const n of lane.notes){
+        const event={...n,id:makeId(),start:target+n.start};
+        if(!M.fits(l.notes,event,limit))return null;
+        l.notes.push(event);
+      }
+    }
+    if(clip.drums)for(const [v,a] of Object.entries(clip.drums)){
+      if(!nextHits[v])return null;
+      for(let i=0;i<a.length;i++)if(a[i]){
+        if(nextHits[v][target+i])return null;
+        nextHits[v][target+i]=a[i];
+      }
+    }
+    return {layers:next,hits:nextHits};
+  }
+  return Object.freeze({copyRange,placeRange,pitchRange,project,focusPitch,tickAt,voicings,voicingAt,voicingEdit,chordRegions,shapeVoicing,voicingTiming});
 });
