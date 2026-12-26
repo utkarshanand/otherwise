@@ -42,3 +42,19 @@ test('a sketch placing notes in bars 9–16 expands the workspace without changi
   const result=S.plan(json(pitches),p.layers,p.layers[0],8,id);
   assert.equal(result.bars,16);assert.equal(result.sketchBars,16);assert.equal(result.layer.notes[2].start,255);assert.equal(p.barCount,8);
 });
+
+test('drum sketch repeats a two-bar beat through bar 16 and keeps existing hits, mix and notes',()=>{
+  const D=require('./drums'),p=base(),d=D.load({swing:15,volume:55});
+  d.hits.kick[0]=100;
+  const raw=JSON.stringify({format:S.DRUM_FORMAT,name:'Pocket',startBar:5,repeat:6,bars:[{kick:[[1,96]],snare:[[5,80]],hat:[],open:[]},{kick:[[12,90]],snare:[],hat:[[16,64]],open:[]}]});
+  const result=S.plan(raw,p.layers,p.layers[0],8,id,d);
+  assert.equal(result.bars,16);assert.equal(result.hits.length,24);assert.equal(result.drums.hits.kick[64],96);assert.equal(result.drums.hits.hat[255],64);
+  assert.equal(result.drums.hits.kick[0],100);assert.equal(result.drums.swing,15);assert.equal(result.drums.volume,55);assert.equal(d.hits.kick[64],0);
+  assert.throws(()=>S.plan(raw,p.layers,p.layers[0],16,id,result.drums),/Existing/);
+});
+test('drum parser rejects duplicates, out-of-range steps, unknown voices and repeats beyond 16 bars',()=>{
+  const d={format:S.DRUM_FORMAT,name:'Pocket',startBar:1,repeat:1,bars:[{kick:[[1,96]],snare:[],hat:[],open:[]}]};
+  for(const edit of [x=>x.startBar=0,x=>x.repeat=17,x=>x.bars[0].kick.push([1,90]),x=>x.bars[0].kick=[[17,100]],x=>x.bars[0].kick=[[1,128]],x=>x.bars[0].rim=[]]){
+    const copy=structuredClone(d);edit(copy);assert.throws(()=>S.parse(JSON.stringify(copy)));
+  }
+});

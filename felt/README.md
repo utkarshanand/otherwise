@@ -10,7 +10,9 @@ A personal music studio for discovery and intentional composition. Felt is built
 
 No account, package installation, external audio service or build step is needed. From the repository root, run `python -m http.server 8000` and open `http://localhost:8000/felt/` for the story or `http://localhost:8000/felt/studio.html` for the instrument. Audio starts after a user gesture in a browser with Web Audio support. Run the dependency-free model regression tests with `node --test felt/*.test.cjs` (Node 20+). Run `node --check felt/studio.js`, `node --check felt/model.js`, `node --check felt/project.js`, `node --check felt/sketch.js`, `node --check felt/arrangement.js`, and `node --check felt/synth.js` for syntax checks.
 
-## Current scope — 0.17.0
+## Current scope — 0.17.1
+
+- **Drum sketches:** Import original beats via the existing sketch dialog with format felt-drums-v1. Choose a starting bar and repeat a multi-bar pattern; the importer validates every hit before applying it, rejects collisions with existing hits, supports undo, and leaves notes and mix settings intact.
 
 - **Acoustic piano:** Switch an existing layer to Acoustic piano, or add a Piano layer. Natural grand, Soft piano and Bright piano use the same multisampled acoustic source with different shaping. Pitch zones and loop points from TimGM6mb Piano 1 preserve the natural attack and ringing decay; notes, velocity, envelope, mix and exports work as usual. The separate piano sample data is GPL-2 (see samples/piano/README.md).
 

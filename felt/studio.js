@@ -696,10 +696,15 @@ $('#example').onclick=()=>{
 const sketchDialog=$('#sketchDialog'),sketchInput=$('#sketchInput'),sketchFeedback=$('#sketchFeedback'),confirmSketch=$('#confirmSketch');
 $('#sketchPrompt').textContent=FeltSketch.prompt;
 function previewSketch(){
-  confirmSketch.disabled=true;
+  confirmSketch.disabled=true;confirmSketch.textContent='Import sketch';
   try{
-    const p=FeltSketch.plan(sketchInput.value,layers,instrument==='atmosphere'?{...activeLayer(),instrument:'soft',preset:'haze',params:presets.haze,envelope:null}:activeLayer(),barCount,()=> 'preview');
+    const p=FeltSketch.plan(sketchInput.value,layers,instrument==='atmosphere'?{...activeLayer(),instrument:'soft',preset:'haze',params:presets.haze,envelope:null}:activeLayer(),barCount,()=> 'preview',drums);
     sketchFeedback.dataset.state='valid';
+    if(p.kind==='drums'){
+      sketchFeedback.textContent=p.name+' · '+p.hits.length+' drum hits · bars '+p.startBar+'–'+p.endBar+(p.bars>barCount?'\nProject expands to '+p.bars+' bars.':'')+'\nExisting notes and drum hits are preserved. Current drum mix and swing stay the same.';
+      confirmSketch.textContent='Import drums';confirmSketch.disabled=false;return;
+    }
+    confirmSketch.textContent='Import into new layer';
     sketchFeedback.textContent=p.layer.name+' · '+p.layer.notes.length+' notes · '+p.sketchBars+'-bar sketch\nSound: '+P.soundName(p.layer)+(p.bars>barCount?'\nProject expands to '+p.bars+' bars, revealing any existing notes there.':'')+(muted||layers.some(l=>l.solo)?'\nSound is muted or another layer is soloed. Adjust to hear this layer.':'');
     confirmSketch.disabled=false;
   }catch(error){
@@ -716,8 +721,13 @@ $('#copySketchPrompt').onclick=async()=>{
 };
 confirmSketch.onclick=()=>{
   let p;
-  try{p=FeltSketch.plan(sketchInput.value,layers,instrument==='atmosphere'?{...activeLayer(),instrument:'soft',preset:'haze',params:presets.haze,envelope:null}:activeLayer(),barCount,id);}
+  try{p=FeltSketch.plan(sketchInput.value,layers,instrument==='atmosphere'?{...activeLayer(),instrument:'soft',preset:'haze',params:presets.haze,envelope:null}:activeLayer(),barCount,id,drums);}
   catch(error){previewSketch();return;}
+  if(p.kind==='drums'){
+    stop();const expanded=p.bars!==barCount;barCount=p.bars;$('#bars').value=barCount;
+    if(expanded){arrRange=null;arrPreview=null;arrHistory=[];arrFuture=[];if(viewMode!=='overview')stepPx=defaultStep();renderGrid();}
+    drumChange(p.drums);sketchDialog.close();setWorkspaceView('overview');goToDrumBar(p.startBar-1,true);setStatus('Imported '+p.name+' · '+p.hits.length+' drum hits');return;
+  }
   stop();finishLayerEdit();const expanded=p.bars!==barCount;
   barCount=p.bars;$('#bars').value=barCount;page=0;editTick=0;renderDrums();
   layers.push(p.layer);refreshAudio();renderLayers();switchLayer(p.layer.id);
