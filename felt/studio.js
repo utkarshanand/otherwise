@@ -188,20 +188,20 @@ function refreshInstrument(){
   $('#preset').value=preset;
   $('#instrumentChoice').value=instrument;
   $('#instrumentChoice').disabled=atmosphere;
-  $('.instrument-heading h2').textContent=atmosphere?'Atmosphere.':instrument==='ghost'?'Ghost keys.':'Soft circuit.';
+  $('.instrument-heading h2').textContent=atmosphere?'Atmosphere.':instrument==='piano'?'Acoustic piano.':instrument==='ghost'?'Ghost keys.':'Soft circuit.';
   $('#atmospherePreview').hidden=!atmosphere;$('#atmosphereRegion').hidden=!atmosphere;$('#wander').hidden=atmosphere;
   $('.envelope').hidden=atmosphere;$('.instrument-extra').hidden=atmosphere;
   $('#pianoView').disabled=atmosphere;$('#example').disabled=atmosphere;
   $('#p2').closest('.control').hidden=atmosphere;
   renderAtmosphereBars();
-  const names=atmosphere?['Texture','Warmth',null,null,'Movement','Space']:instrument==='ghost'?['Tines','Pitch drift','Brightness',null,'Motion','Space']:defs;
+  const names=atmosphere?['Texture','Warmth',null,null,'Movement','Space']:instrument==='piano'?['Hammer','Tuning','Brightness',null,'Body','Space']:instrument==='ghost'?['Tines','Pitch drift','Brightness',null,'Motion','Space']:defs;
   names.forEach((n,i)=>{if(n)document.querySelector('label[for="p'+i+'"]').textContent=n;});refreshEnvelope();
 }
 refreshInstrument();
 $('#instrumentChoice').onchange=e=>{
   for(const key of [...held.keys()])unpress(key);synth.stopAll();stopWander();
   instrument=e.target.value;synth.instrument=instrument;
-  const bank=instrument==='ghost'?ghostPresets:presets;preset=Object.keys(bank)[0];
+  const bank=P.bank(instrument);preset=Object.keys(bank)[0];
   activeLayer().envelope=null;synth.setEnvelope(null);bank[preset].forEach((v,i)=>setParam(i,v));refreshInstrument();save();
 };
 $('#preset').onchange=e=>{if(instrument==='atmosphere'){if(playing)stop();else stopPreview();}preset=e.target.value;const bank=P.bank(instrument);if(bank[preset]){activeLayer().envelope=null;synth.setEnvelope(null);bank[preset].forEach((v,i)=>setParam(i,v));refreshEnvelope();}save();};

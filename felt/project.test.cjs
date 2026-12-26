@@ -48,3 +48,10 @@ test('atmosphere layers preserve source and customized parameters; bar toggles m
   assert.equal(P.loopEnd([restored],128),48);
   assert.equal(P.addLayer(p.layers,'pad',id).instrument,'soft');
 });
+
+test('sampled piano preset and existing notes persist after switching and saving',()=>{
+  const p=P.load({notes:chord},50,id,scales),l=p.layers[0];l.instrument='piano';l.preset='grand';l.params=P.bank('piano').grand.slice();
+  const restored=P.load(JSON.parse(JSON.stringify(p)),70,id,scales).layers[0];
+  assert.equal(restored.instrument,'piano');assert.equal(restored.preset,'grand');assert.deepEqual(restored.notes.map(({id,...n})=>n),chord.map(({id,...n})=>n));
+  assert.equal(P.addLayer(p.layers,'piano',id).instrument,'piano');
+});

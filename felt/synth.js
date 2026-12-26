@@ -52,6 +52,7 @@ class FeltSynth {
   dispose(){this.stopAll();if(this.context){this.master.disconnect();this.analyser.disconnect();this.feedback.disconnect();this.delay.disconnect();}}
   voice(m,t,duration,velocity=96) {
     if(this.instrument==='atmosphere')return this.atmosphereVoice(t,duration,velocity);
+    if(this.instrument==='piano')return this.pianoVoice(m,t,duration,velocity);
     if(this.instrument==='ghost')return this.ghostVoice(m,t,duration,velocity);
     const ac=this.context;if(!ac)return null;
     const p=this.params.map(x=>x/100),f=440*Math.pow(2,(m-69)/12),
@@ -114,6 +115,36 @@ class FeltSynth {
     this.voices.add(v);source.start(t);motion.start(t);
     source.onended=()=>{v.ended=true;this.voices.delete(v);[...all,high,filter,env,depth,body].forEach(n=>n.disconnect());};
     if(duration!=null)this.release(v,t+Math.max(.1,duration));return v;
+  }
+  pianoVoice(m,t,duration,velocity=96){
+    const ac=this.context,data=root.FeltPianoSamples;if(!ac||!data)return null;
+    const zone=data.zones.find(z=>m>=z.lo&&m<=z.hi);if(!zone)return null;
+    const p=this.params.map(x=>x/100),vel=velocity/127,sample=data.samples[zone.sample];
+    // PCM is already loaded as a static data asset. Decode once per audio
+    // context, keeping playback, audition and offline export identical.
+    const cache=FeltSynth.pianoBuffers??=new WeakMap();
+    if(!cache.has(ac))cache.set(ac,new Map());
+    const buffers=cache.get(ac);
+    if(!buffers.has(zone.sample)){
+      const binary=atob(sample.pcm),length=binary.length/2,buffer=ac.createBuffer(1,length,sample.rate),out=buffer.getChannelData(0);
+      for(let i=0;i<length;i++){let v=binary.charCodeAt(2*i)|(binary.charCodeAt(2*i+1)<<8);if(v&32768)v-=65536;out[i]=v/32768;}
+      buffers.set(zone.sample,buffer);
+    }
+    const source=ac.createBufferSource(),filter=ac.createBiquadFilter(),body=ac.createBiquadFilter(),env=ac.createGain();
+    source.buffer=buffers.get(zone.sample);source.loop=true;source.loopStart=sample.loopStart/sample.rate;source.loopEnd=sample.loopEnd/sample.rate;
+    source.playbackRate.value=2**((m-zone.root+(zone.fine+(p[1]-.5)*40)/100)/12);
+    filter.type='lowpass';filter.Q.value=.55;
+    const brightness=Math.min(ac.sampleRate*.44,750*18**p[2]*(.6+.6*vel));
+    filter.frequency.setValueAtTime(Math.min(ac.sampleRate*.44,brightness*(1+p[0]*.8)),t);
+    filter.frequency.setTargetAtTime(brightness,t+.008,.11);
+    body.type='lowshelf';body.frequency.value=320;body.gain.value=(p[4]-.5)*10;
+    source.connect(filter).connect(body).connect(env);env.connect(this.dry);env.connect(this.delay);
+    const envelope=E.resolve('piano',this.params,this.envelope),peak=.25*Math.pow(vel,1.35);
+    E.start(env.gain,t,peak,envelope);
+    const all=[source],v={env,all,envelope,peak,ended:false,start:t,releaseAt:Infinity};this.voices.add(v);
+    source.onended=()=>{v.ended=true;this.voices.delete(v);[source,filter,body,env].forEach(n=>n.disconnect());};
+    source.start(t);
+    if(duration!=null)this.release(v,t+Math.max(.001,duration));return v;
   }
   ghostVoice(m,t,duration,velocity=96) {
     const ac=this.context;if(!ac)return null;
