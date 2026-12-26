@@ -6,7 +6,7 @@
   'use strict';
   const voices=['kick','snare','hat','open'];
   const labels={kick:'Kick',snare:'Snare',hat:'Closed hat',open:'Open hat'};
-  const max=128, bar=16;
+  const max=256, bar=16;
   const clamp=(n,min,max)=>Math.max(min,Math.min(n,max));
   function load(raw={}){
     raw=raw||{};

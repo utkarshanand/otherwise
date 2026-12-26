@@ -125,3 +125,11 @@ test('moving overlapping source/destination ranges retains content and does not 
   const result=A.placeRange(layers,hits,clip,16,128,()=>String(++uid),sel);
   assert.deepEqual(result.layers[0].notes.map(n=>n.start),[16,32]);assert.deepEqual(result.layers[1],layers[1]);assert.deepEqual(result.hits,hits);
 });
+
+test('duplicate an eight-bar range into bars 9–16 across instruments and drums',()=>{
+  let uid=0;const layers=[{id:'synth',notes:[n('a',60,112,16)]}];
+  const hits={kick:Array(256).fill(0)};hits.kick[127]=100;
+  const selection={start:0,end:128,tracks:['synth','@drums']};
+  const clip=A.copyRange(layers,hits,selection),result=A.placeRange(layers,hits,clip,128,256,()=>String(++uid));
+  assert.ok(result);assert.equal(result.layers[0].notes.find(x=>x.start===240).len,16);assert.equal(result.hits.kick[255],100);
+});

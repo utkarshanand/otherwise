@@ -6,7 +6,8 @@
   else root.FeltModel = model;
 })(globalThis, function () {
   'use strict';
-  const BAR = 16, MAX_BARS = 8, MIN = 36, MAX = 83, MAX_TICKS = BAR * MAX_BARS;
+  const BAR = 16, MAX_BARS = 16, MIN = 36, MAX = 83, MAX_TICKS = BAR * MAX_BARS;
+  const BAR_COUNTS=Object.freeze([1,2,4,8,16]);
   const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
   const chords = Object.freeze({
     major:[0,4,7], minor:[0,3,7], dim:[0,3,6], aug:[0,4,8], sus2:[0,2,7], sus4:[0,5,7],
@@ -31,7 +32,7 @@
   function migratePattern(pattern, format, makeId, root, scale) {
     if (!Array.isArray(pattern)) return [];
     const events = [];
-    pattern.slice(0, MAX_BARS).forEach((bar, index) => {
+    pattern.slice(0, 8).forEach((bar, index) => {
       if (!Array.isArray(bar)) return;
       if (format === 30) {
         for (const n of bar) {
@@ -101,5 +102,5 @@
   function scrollForAnchor(oldScroll, pointerX, oldStep, newStep) {
     return Math.max(0,(oldScroll+pointerX)/oldStep*newStep-pointerX);
   }
-  return Object.freeze({BAR,MAX_BARS,MIN,MAX,MAX_TICKS,clamp,chords,end,intersects,inRange,overlap,valid,fits,snapshot,normalize,migratePattern,chordAt,drawAt,transform,split,removeRange,repeatBar,eventsAt,scrollForAnchor});
+  return Object.freeze({BAR,MAX_BARS,BAR_COUNTS,MIN,MAX,MAX_TICKS,clamp,chords,end,intersects,inRange,overlap,valid,fits,snapshot,normalize,migratePattern,chordAt,drawAt,transform,split,removeRange,repeatBar,eventsAt,scrollForAnchor});
 });

@@ -9,10 +9,10 @@ test('original four-bar sketch accepts raw JSON and a GPT code fence',()=>{
   const raw=json(fixture),p=S.parse(raw);assert.equal(p.notes.length,16);assert.equal(p.bars,4);assert.deepEqual(S.parse('\x60\x60\x60json\n'+raw+'\n\x60\x60\x60'),p);
 });
 test('malformed input, unknown fields, wrong version, empty/oversized sketches fail',()=>{
-  for(const s of ['', '{', '{}', 'surrounding '+json(), json([]),json([note()],' '),json([note()],'a'.repeat(41)),json([note()],'bad\nname'),json(new Array(257).fill(note())),json().replace('felt-sketch-v1','felt-sketch-v2'),json().replace('"vel":88','"vel":88,"extra":true'),' '.repeat(32769)])assert.throws(()=>S.parse(s));
+  for(const s of ['', '{', '{}', 'surrounding '+json(), json([]),json([note()],' '),json([note()],'a'.repeat(41)),json([note()],'bad\nname'),json(new Array(513).fill(note())),json().replace('felt-sketch-v1','felt-sketch-v2'),json().replace('"vel":88','"vel":88,"extra":true'),' '.repeat(65537)])assert.throws(()=>S.parse(s));
 });
 test('range, integer, velocity and duration validation',()=>{
-  for(const n of [note(35),note(84),note('53'),note(53,-1),note(53,1.5),note(53,0,0),note(53,127,2),note(53,0,1.1),note(53,0,16,128),note(53,0,16,0),note(53,0,16,70.2)])assert.throws(()=>S.parse(json([n])));
+  for(const n of [note(35),note(84),note('53'),note(53,-1),note(53,1.5),note(53,0,0),note(53,255,2),note(53,0,1.1),note(53,0,16,128),note(53,0,16,0),note(53,0,16,70.2)])assert.throws(()=>S.parse(json([n])));
   assert.equal(S.parse(json([note(36,127,1,1),note(83,0,128,127)])).bars,8);
 });
 test('reject overlaps and excessive simultaneous notes, allow adjacent notes and chords',()=>{
@@ -35,4 +35,10 @@ test('import creates independent layer, keeps project/settings, expands only whe
 test('full project is rejected without mutation',()=>{
   const p=base();while(p.layers.length<P.MAX_LAYERS)p.layers.push(P.addLayer(p.layers,'blank',id));
   const snapshot=JSON.stringify(p);assert.throws(()=>S.plan(json(),p.layers,p.layers[0],8,id),/eight layers/);assert.equal(JSON.stringify(p),snapshot);
+});
+
+test('a sketch placing notes in bars 9–16 expands the workspace without changing existing notes',()=>{
+  const p=base(),pitches=[note(53,128,16),note(57,240,16),note(60,255,1)];
+  const result=S.plan(json(pitches),p.layers,p.layers[0],8,id);
+  assert.equal(result.bars,16);assert.equal(result.sketchBars,16);assert.equal(result.layer.notes[2].start,255);assert.equal(p.barCount,8);
 });

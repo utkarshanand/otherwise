@@ -88,3 +88,16 @@ test('new project is a clean independent workspace with defaults and no hidden m
   assert.equal(old.layers.length,3);assert.ok(old.drums.hits.open[100]);assert.equal(old.layers[2].notes[0].start,112);
   const reopened=X.restore(X.json(X.snapshot(blank)),id,scales);assert.deepEqual(reopened.layers[0].notes,[]);assert.equal(reopened.layers.length,1);assert.equal(D.lastTick(reopened.drums,128),0);
 });
+
+test('16-bar project persists late notes, drum hits and atmosphere and exports the last bar',()=>{
+  const p=X.newProject(id,scales);p.barCount=16;p.bpm=76;
+  p.layers[0].notes=[{id:id(),m:69,start:240,len:16,vel:70}];
+  const l=P.addLayer(p.layers,'atmosphere',id);l.notes=P.atmosphereBar([],15,id);p.layers.push(l);p.drums.hits.kick[255]=110;
+  const restored=X.restore(X.json(X.snapshot(p)),id,scales);
+  assert.equal(restored.barCount,16);assert.equal(restored.layers[0].notes[0].start,240);assert.equal(restored.layers[1].notes[0].start,240);assert.equal(restored.drums.hits.kick[255],110);
+  assert.equal(P.loopEnd(restored.layers,256),256);
+  const plan=R.plan(256,76,1),m=X.manifest(restored,plan);
+  assert.equal(m.bars,16);assert.ok(m.synth[1].stem);assert.ok(m.drums[0].stem);
+  assert.ok(X.midi(restored).length>0);
+  assert.throws(()=>R.plan(256,76,4),/180 seconds/);
+});

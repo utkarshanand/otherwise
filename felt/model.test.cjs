@@ -65,6 +65,6 @@ test('zoom keeps the same musical tick underneath the pointer',()=>{
   assert.equal((100+200)/10,(400+200)/20);
 });
 test('normalization rejects malformed events and clamps velocity',()=>{
-  const n=M.normalize([{m:60,start:15,len:5,vel:500},{m:90,start:0,len:1},{m:60,start:127,len:2},{m:60,start:0,len:0}],id);
+  const n=M.normalize([{m:60,start:15,len:5,vel:500},{m:90,start:0,len:1},{m:60,start:255,len:2},{m:60,start:0,len:0}],id);
   assert.equal(n.length,1);assert.equal(n[0].vel,127);
 });

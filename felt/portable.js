@@ -19,7 +19,7 @@
     let data;try{data=JSON.parse(raw);}catch(e){throw new Error('This is not a readable Felt project.');}
     if(!data||data.format!==FORMAT||data.schema!==7)throw new Error('Choose a Felt project (.felt) exported from Felt.');
     if(!Array.isArray(data.layers)||!data.layers.length||data.layers.length>P.MAX_LAYERS||!Number.isFinite(data.bpm)||data.bpm<45||data.bpm>200||
-       ![1,2,4,8].includes(data.barCount)||!Number.isInteger(data.root)||data.root<0||data.root>11||!Object.hasOwn(scales,data.mode))throw new Error('Invalid project settings.');
+       !M.BAR_COUNTS.includes(data.barCount)||!Number.isInteger(data.root)||data.root<0||data.root>11||!Object.hasOwn(scales,data.mode))throw new Error('Invalid project settings.');
     for(const layer of data.layers){
       if(!layer||!Array.isArray(layer.notes)||layer.notes.length>48*M.MAX_TICKS||
          layer.notes.some(n=>!M.valid(n)||!Number.isInteger(n.vel)||n.vel<1||n.vel>127))throw new Error('Invalid notes in project.');

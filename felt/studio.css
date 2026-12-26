@@ -240,3 +240,10 @@ button,select,input{font:inherit;color:var(--ink)}button,select{border:1px solid
 .atmosphere-actions button{font-size:11px;padding:5px 8px}
 .arrangement-note.atmosphere-clip{height:65%;border-radius:4px;background:repeating-linear-gradient(100deg,var(--track-color) 0 2px,transparent 2px 5px);border:1px solid var(--track-color)}
 @media(max-width:740px){.atmosphere-region{grid-column:1/-1}}
+
+/* Keep a 16-bar overview compact, with readable bar targets on small screens. */
+.arrangement.long-arrangement .arrangement-ruler,.arrangement.long-arrangement .arrangement-row{min-width:calc(var(--track-label) + 16 * 26px + 10px)}
+.arrangement.long-arrangement .arrangement-bars button{padding-left:3px;padding-right:3px;text-align:center}
+#barTabs.long-bars{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));min-width:230px}
+#barTabs.long-bars .bar-tab{min-width:0;width:100%;max-width:none;padding:3px}
+#drumBars.long-bars{grid-template-columns:repeat(8,minmax(0,1fr))}

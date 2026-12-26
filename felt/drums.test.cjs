@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),D=require('./drums.js'),P=require('./project.js'),R=require('./render.js');
 test('a legacy project has an empty rhythm grid; malformed hits are bounded',()=>{
- const state=D.load();assert.equal(D.lastTick(state,128),0);assert.equal(state.hits.kick.length,128);
+ const state=D.load();assert.equal(D.lastTick(state,128),0);assert.equal(state.hits.kick.length,256);
  const input=D.load({hits:{kick:[-1,128,NaN,96]},swing:99,volume:-5});assert.deepEqual(input.hits.kick.slice(0,4),[0,127,0,96]);assert.equal(input.swing,60);assert.equal(input.volume,0);
 });
 test('user hit survives local round-trip; hidden bars do not extend the current loop',()=>{

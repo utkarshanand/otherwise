@@ -26,7 +26,7 @@
   function load(data,format,makeId,scales){
     data=data||{};
     const bpm=M.clamp(Number(data.bpm)||84,45,200),root=M.clamp(Math.round(Number(data.root??5)||0),0,11),
-      mode=Object.hasOwn(scales,data.mode)?data.mode:'minor',barCount=[1,2,4,8].includes(Number(data.barCount))?Number(data.barCount):8;
+      mode=Object.hasOwn(scales,data.mode)?data.mode:'minor',barCount=M.BAR_COUNTS.includes(Number(data.barCount))?Number(data.barCount):8;
     let layers;
     if(format===70){
       if(!Array.isArray(data.layers)||!data.layers.length||data.layers.length>MAX_LAYERS||data.layers.some(l=>!l||typeof l!=='object'))throw new Error('Invalid layered project');

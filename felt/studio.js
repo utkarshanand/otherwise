@@ -399,7 +399,7 @@ function paintNotes(){
   selectionUI();updateBars();renderArrangement();refreshVoicing();renderAtmosphereBars();
 }
 function updateBars(){
-  const tabs=$('#barTabs');if(tabs.children.length!==barCount){tabs.replaceChildren();for(let i=0;i<barCount;i++){const b=document.createElement('button');b.className='bar-tab';b.textContent=i+1;b.onclick=()=>changePage(i,true);tabs.append(b);}}
+  const tabs=$('#barTabs');tabs.classList.toggle('long-bars',barCount===16);if(tabs.children.length!==barCount){tabs.replaceChildren();for(let i=0;i<barCount;i++){const b=document.createElement('button');b.className='bar-tab';b.textContent=i+1;b.onclick=()=>changePage(i,true);tabs.append(b);}}
   [...tabs.children].forEach((b,i)=>{
     const count=M.inRange(notes,i*BAR,(i+1)*BAR).length;b.classList.toggle('active',i===page);b.classList.toggle('filled',count>0);
     b.setAttribute('aria-label','Bar '+(i+1)+(count?' – '+count+' notes':' – empty'));b.setAttribute('aria-current',i===page?'true':'false');
@@ -684,8 +684,8 @@ $('#clear').onclick=()=>{
 $('#example').onclick=()=>{
   if(instrument==='atmosphere')return;
   if(notes.length&&!confirm('Replace the entire pattern, including hidden bars, with the example?'))return;
-  const next=[];for(let i=0;i<M.MAX_BARS;i++){
-    const base=[0,5,3,4][Math.floor(i/2)],s=scales[mode],r=48+root;
+  const next=[];for(let i=0;i<Math.max(8,barCount);i++){
+    const base=[0,5,3,4][Math.floor(i/2)%4],s=scales[mode],r=48+root;
     const add=(m,start,len,vel)=>next.push({id:id(),m,start:i*BAR+start,len,vel});
     add(r+s[base],0,8,88);add(r+s[(base+2)%7]+(base+2>=7?12:0),0,8,72);add(r+s[(base+4)%7]+(base+4>=7?12:0),0,8,76);add(r+12+s[2],10,3,86);add(r+12+s[i%2?1:4],14,2,73);
   }
@@ -848,6 +848,7 @@ arrangementRoot.addEventListener('click',e=>{if(arrMode&&viewMode==='overview'&&
 function renderArrangement(){
   const rows=$('#arrangementRows'),ruler=$('#arrangementBars'),span=limit();
   $('#arrangement').style.setProperty('--arr-bar',100/barCount+'%');
+  $('#arrangement').classList.toggle('long-arrangement',barCount===16);
   if(ruler.children.length!==barCount){
     ruler.replaceChildren(...Array.from({length:barCount},(_,i)=>{const el=document.createElement('button');el.type='button';el.dataset.bar=i;el.textContent=i+1;el.title='Select bar '+(i+1)+' across every track';el.onclick=e=>{if(!arrMode)setArrangementMode(true);const a=e.shiftKey&&arrRange?arrRange.start/BAR:i;selectArrangement(a,i,arrTracks());};return el;}));
   }
@@ -1145,7 +1146,7 @@ function drumChange(next){
 function renderDrums(){
   drumPage=Math.min(drumPage,barCount-1);
   const tabs=$('#drumBars'),scroller=$('.drum-scroll'),previousScroll=scroller.scrollLeft;
-  tabs.style.setProperty('--bars',barCount);tabs.replaceChildren(...Array.from({length:barCount},(_,i)=>{
+  tabs.style.setProperty('--bars',barCount);tabs.classList.toggle('long-bars',barCount===16);tabs.replaceChildren(...Array.from({length:barCount},(_,i)=>{
     const b=document.createElement('button');b.type='button';b.dataset.bar=i;
     const num=document.createElement('span');num.textContent=i+1;b.append(num,drumMini(i));
     b.setAttribute('aria-label','Drum bar '+(i+1)+' · '+drumBarCount(i)+' hits');b.setAttribute('aria-current',i===drumPage);
@@ -1322,6 +1323,11 @@ function updateExportControls(){
   const format=$('#exportFormat').value;
   $('#confirmExport').textContent='Download '+formatNames[format];$('#exportRepeatField').hidden=!audioFormat(format);$('#exportFinishField').hidden=!audioFormat(format)&&format!=='bundle';$('#exportFinish').value=finishMode;$('#bundleContents').hidden=format!=='bundle';$('#encoderCredit').hidden=format!=='mp3';
   $('#exportDescription').textContent=audioFormat(format)?'Download the finished mix with your chosen balance and final loudness. Sound on/off only affects monitoring.':format==='bundle'?'Continue in a DAW with unmastered stems, editable notes, a finished reference mix and a Felt backup.':format==='midi'?'Editable notes, drum hits, swing and tempo. Assign sounds in your DAW.': 'Keep a complete editable backup of your work. Open the file in Felt later.';
+  if(audioFormat(format)){
+    const repeats=$('#exportRepeats');
+    for(const option of repeats.options)option.disabled=R.duration(loopEnd(),bpm,+option.value)>180;
+    if(repeats.selectedOptions[0]?.disabled)repeats.value=[...repeats.options].filter(o=>!o.disabled).at(-1)?.value||'1';
+  }
   $('#confirmExport').disabled=!exportPlan()||exporting;
 }
 $('#exportAudio').onclick=()=>{stopPreview();$('#exportStatus').textContent='';$('#exportName').value=trackName;updateExportControls();exportDialog.showModal();};

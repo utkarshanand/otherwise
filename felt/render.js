@@ -7,7 +7,7 @@
   const sampleRate=48000,tail=2;
   function duration(ticks,bpm,repeats){return ticks*60/bpm/4*repeats;}
   function plan(ticks,bpm,repeats){
-    if(!Number.isInteger(repeats)||repeats<1||repeats>16||ticks<16||ticks>128||!Number.isFinite(bpm)||bpm<45||bpm>200)throw new Error('Invalid export settings');
+    if(!Number.isInteger(repeats)||repeats<1||repeats>16||!Number.isInteger(ticks)||ticks<16||ticks>256||!Number.isFinite(bpm)||bpm<45||bpm>200)throw new Error('Invalid export settings');
     const seconds=duration(ticks,bpm,repeats);
     if(seconds>180)throw new Error('Choose fewer repetitions (maximum 180 seconds).');
     return {seconds,frames:Math.ceil((seconds+tail)*sampleRate),sampleRate,tail};
