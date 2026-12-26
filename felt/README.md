@@ -10,7 +10,9 @@ A personal music studio for discovery and intentional composition. Felt is built
 
 No account, package installation, external audio service or build step is needed. From the repository root, run `python -m http.server 8000` and open `http://localhost:8000/felt/` for the story or `http://localhost:8000/felt/studio.html` for the instrument. Audio starts after a user gesture in a browser with Web Audio support. Run the dependency-free model regression tests with `node --test felt/*.test.cjs` (Node 20+). Run `node --check felt/studio.js`, `node --check felt/model.js`, `node --check felt/project.js`, `node --check felt/sketch.js`, `node --check felt/arrangement.js`, and `node --check felt/synth.js` for syntax checks.
 
-## Current scope — 0.16.0
+## Current scope — 0.16.1
+
+- **New project:** Start from a blank workspace with one default instrument, empty drums, no atmosphere layers, default tempo/key/bar count, and default mix. Confirm before replacing the current project; download the current or most recent local backup from the project dialog.
 
 - **Atmosphere:** Add a generated sound bed with Empty room, Distant rain, City hum, Tape hiss, Soft wind or Dream haze. Preview without playing the arrangement; shape texture, warmth, movement and space. Toggle bars, fill visible bars or clear them; use arrangement range edits to move or duplicate clips. Save and restore with the existing project format, mix like any layer, and export in audio or aligned WAV stems. Atmospheres are synthetic approximations and have no MIDI notes.
 

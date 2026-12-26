@@ -1203,13 +1203,20 @@ function downloadBlob(blob,name){
 function downloadFelt(project,suffix=''){
   return downloadBlob(new Blob([X.json(project)],{type:'application/json'}),X.basename(project.name)+suffix+'.felt');
 }
-const projectDialog=$('#projectDialog');let pendingOpen=null,fileRun=0;
-$('#openProject').onclick=()=>{
-  stopPreview();pendingOpen=null;fileRun++;$('#projectFile').value='';$('#projectInfo').textContent='';$('#confirmProject').disabled=true;
+const projectDialog=$('#projectDialog');let pendingOpen=null,fileRun=0,projectAction='open';
+function showProjectDialog(action){
+  stopPreview();projectAction=action;const fresh=action==='new';
+  pendingOpen=fresh?X.newProject(id,scales):null;fileRun++;$('#projectFile').value='';$('#projectInfo').textContent='';
+  $('#projectTitle').textContent=fresh?'Start a new project?':'Open a project.';
+  $('#projectDescription').textContent=fresh?'Clear every layer, note, atmosphere, drum hit, track name and mix setting. Felt keeps your current project as the most recent local backup. Download it now if you want to keep it permanently.':'Select a .felt file to continue a project. Opening it will replace the workspace; download your current project first if you want to keep it.';
+  $('#projectFile').hidden=fresh;$('#confirmProject').disabled=!fresh;$('#confirmProject').textContent=fresh?'Start new project':'Open selected project';
   try{$('#previousProject').hidden=!localStorage.getItem(BACKUP_STORAGE);}catch(e){$('#previousProject').hidden=true;}
   projectDialog.showModal();
-};
+}
+$('#newProject').onclick=()=>showProjectDialog('new');
+$('#openProject').onclick=()=>showProjectDialog('open');
 $('#projectFile').onchange=async()=>{
+  if(projectAction!=='open')return;
   const token=++fileRun,file=$('#projectFile').files[0];pendingOpen=null;$('#confirmProject').disabled=true;$('#projectInfo').textContent='';if(!file)return;
   try{
     if(file.size>8_000_000)throw new Error('This project file is too large.');
@@ -1235,7 +1242,7 @@ $('#confirmProject').onclick=()=>{
     localStorage.setItem(BACKUP_STORAGE,JSON.stringify(snapshotProject()));
     localStorage.setItem(STORAGE,JSON.stringify(X.snapshot(pendingOpen)));
     location.reload();
-  }catch(e){$('#projectInfo').textContent='Could not store the new project safely. Your current workspace has not been replaced. Download your backup and free browser storage.';}
+  }catch(e){$('#projectInfo').textContent='Could not store the replacement project safely. Your current workspace has not been replaced. Download your backup and free browser storage.';}
 };
 
 /* Render with the shared Web Audio engines. Stems bypass the master compressor

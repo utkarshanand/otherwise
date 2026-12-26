@@ -78,3 +78,13 @@ test('atmosphere is preserved as an audio stem, never exported as a fake pitched
   assert.equal(Buffer.from(X.midi(p)).readUInt16BE(10),4);
   assert.equal(X.restore(X.json(p),id,scales).layers[2].instrument,'atmosphere');
 });
+
+test('new project is a clean independent workspace with defaults and no hidden material',()=>{
+  const old=fixture(),ambient=P.addLayer(old.layers,'atmosphere',id);ambient.notes=P.atmosphereBar([],7,id);old.layers.push(ambient);
+  const blank=X.newProject(id,scales);
+  assert.equal(blank.name,'');assert.equal(blank.bpm,84);assert.equal(blank.root,5);assert.equal(blank.mode,'minor');assert.equal(blank.barCount,8);assert.equal(blank.finish,'balanced');
+  assert.equal(blank.layers.length,1);assert.equal(blank.layers[0].instrument,'soft');assert.equal(blank.layers[0].preset,'haze');assert.equal(blank.layers[0].volume,100);assert.equal(blank.layers[0].envelope,null);assert.equal(blank.layers[0].muted,false);assert.equal(blank.layers[0].solo,false);assert.deepEqual(blank.layers[0].notes,[]);
+  assert.equal(blank.activeLayerId,blank.layers[0].id);assert.equal(D.lastTick(blank.drums,128),0);assert.equal(blank.drums.swing,0);assert.equal(blank.drums.volume,70);
+  assert.equal(old.layers.length,3);assert.ok(old.drums.hits.open[100]);assert.equal(old.layers[2].notes[0].start,112);
+  const reopened=X.restore(X.json(X.snapshot(blank)),id,scales);assert.deepEqual(reopened.layers[0].notes,[]);assert.equal(reopened.layers.length,1);assert.equal(D.lastTick(reopened.drums,128),0);
+});

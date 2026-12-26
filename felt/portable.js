@@ -13,6 +13,7 @@
     return {format:FORMAT,schema:7,finish:['natural','balanced','present'].includes(state.finish)?state.finish:'balanced',name:state.name||'',bpm:state.bpm,root:state.root,mode:state.mode,barCount:state.barCount,activeLayerId:state.activeLayerId,
       layers:state.layers.map(l=>({...l,params:l.params.slice(),envelope:l.envelope?{...l.envelope}:null,notes:M.snapshot(l.notes)})),drums:D.load(state.drums)};
   }
+  function newProject(id,scales){return {...P.load(null,50,id,scales),drums:D.load()};}
   function restore(raw,id,scales){
     if(typeof raw!=='string'||raw.length>8_000_000)throw new Error('This project file is too large.');
     let data;try{data=JSON.parse(raw);}catch(e){throw new Error('This is not a readable Felt project.');}
@@ -133,5 +134,5 @@
     e.setUint32(0,0x06054b50,true);e.setUint16(8,entries.length,true);e.setUint16(10,entries.length,true);e.setUint32(12,dirSize,true);e.setUint32(16,offset,true);
     return [...parts,...directory,end];
   }
-  return Object.freeze({FORMAT,PPQ,STEP,drumNotes,snapshot,restore,basename,midi,manifest,instructions,zipParts,json,crc32});
+  return Object.freeze({FORMAT,PPQ,STEP,drumNotes,snapshot,newProject,restore,basename,midi,manifest,instructions,zipParts,json,crc32});
 });
