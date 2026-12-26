@@ -7,13 +7,15 @@
   const STORAGE='felt-studio-070', MAX_LAYERS=8;
   const presets={haze:[37,28,34,48,24,42],after:[72,34,22,22,36,32],glass:[16,14,75,35,18,55],weight:[50,18,19,8,10,9],velvet:[40,32,26,38,12,25],amber:[27,38,38,64,15,42]};
   const ghostPresets={midnight:[42,25,45,48,20,65],distant:[25,45,30,65,32,80],tines:[75,12,68,24,12,30],worn:[28,32,36,42,12,22]};
-  const labels={haze:'Haze',after:'After hours',glass:'Glass',weight:'Weight',midnight:'Midnight',distant:'Distant',tines:'Tines',velvet:'Velvet',amber:'Amber pad',worn:'Worn keys',custom:'Custom'};
+  // Index 3 identifies the underlying texture even after a preset is customized.
+  const atmospherePresets={room:[48,72,48,0,18,24],rain:[70,45,60,20,45,42],city:[58,65,50,40,32,35],tape:[64,36,50,60,8,12],wind:[60,55,50,80,72,48],dream:[40,70,50,100,28,78]};
+  const labels={haze:'Haze',after:'After hours',glass:'Glass',weight:'Weight',midnight:'Midnight',distant:'Distant',tines:'Tines',velvet:'Velvet',amber:'Amber pad',worn:'Worn keys',room:'Empty room',rain:'Distant rain',city:'City hum',tape:'Tape hiss',wind:'Soft wind',dream:'Dream haze',custom:'Custom'};
   const colors=['#c9ac8e','#92b6ae','#ac9dc9','#c49292','#a9b98c','#85a6c7','#d2b77d','#c4a3b5'];
-  const bank=instrument=>instrument==='ghost'?ghostPresets:presets;
-  const instrumentName=instrument=>instrument==='ghost'?'Ghost Keys':'Soft Circuit';
+  const bank=instrument=>instrument==='atmosphere'?atmospherePresets:instrument==='ghost'?ghostPresets:presets;
+  const instrumentName=instrument=>instrument==='atmosphere'?'Atmosphere':instrument==='ghost'?'Ghost Keys':'Soft Circuit';
   const soundName=l=>instrumentName(l.instrument)+' · '+labels[l.preset];
   function layer(raw,makeId,index=0){
-    const instrument=raw.instrument==='ghost'?'ghost':'soft', choices=bank(instrument);
+    const instrument=raw.instrument==='atmosphere'?'atmosphere':raw.instrument==='ghost'?'ghost':'soft', choices=bank(instrument);
     const preset=Object.hasOwn(choices,raw.preset)?raw.preset:raw.preset==='custom'?'custom':Object.keys(choices)[0];
     const params=Array.isArray(raw.params)&&raw.params.length===6?raw.params.map(x=>M.clamp(Number(x)||0,0,100)):(choices[preset]||Object.values(choices)[0]).slice();
     return {id:typeof raw.id==='string'&&raw.id?raw.id:makeId(),name:typeof raw.name==='string'&&raw.name.trim()?raw.name.trim().slice(0,40):'Layer '+(index+1),
@@ -38,17 +40,32 @@
   }
   function addLayer(layers,role,makeId){
     if(layers.length>=MAX_LAYERS)return null;
-    const choices={melody:['Melody','ghost','tines'],atmosphere:['Atmosphere','soft','haze'],bass:['Bass','soft','weight'],warm:['Warm synth','soft','velvet'],blank:['Layer','soft','haze']};
+    const choices={melody:['Melody','ghost','tines'],atmosphere:['Atmosphere','atmosphere','room'],pad:['Atmospheric pad','soft','haze'],bass:['Bass','soft','weight'],warm:['Warm synth','soft','velvet'],blank:['Layer','soft','haze']};
     const [base,instrument,preset]=choices[role]||choices.blank;
     let name=role==='blank'?'Layer '+(layers.length+1):base,n=2;
     while(layers.some(l=>l.name===name))name=base+' '+n++;
     const color=colors.find(c=>!layers.some(l=>l.color===c))||colors[layers.length%colors.length];
-    return layer({name,instrument,preset,color,volume:75},makeId,layers.length);
+    return layer({name,instrument,preset,color,volume:role==='atmosphere'?30:75},makeId,layers.length);
+  }
+  // Atmosphere clips use a pitch-neutral sentinel in the shared timeline model.
+  // Toggle one bar, merging contiguous clips to avoid retriggering the texture.
+  function atmosphereBar(notes,bar,makeId){
+    const a=bar*M.BAR,b=a+M.BAR;
+    const on=M.inRange(notes,a,b).length>0;
+    const next=M.removeRange(notes,a,b,makeId);
+    if(!on)next.push({id:makeId(),m:60,start:a,len:M.BAR,vel:100});
+    const merged=[];
+    for(const n of next.sort((x,y)=>x.start-y.start)){
+      const prev=merged.at(-1);
+      if(prev&&M.end(prev)>=n.start)prev.len=Math.max(M.end(prev),M.end(n))-prev.start;
+      else merged.push({...n,m:60});
+    }
+    return merged;
   }
   function loopEnd(layers,limit){
     let last=0;for(const l of layers)for(const n of l.notes)if(n.start<limit)last=Math.max(last,M.end(n));
     return Math.min(limit,Math.max(M.BAR,Math.ceil(last/M.BAR)*M.BAR));
   }
   const audible=(l,layers,muted=false)=>!muted&&!l.muted&&(!layers.some(o=>o.solo)||l.solo);
-  return Object.freeze({STORAGE,MAX_LAYERS,presets,ghostPresets,labels,colors,bank,instrumentName,soundName,load,addLayer,loopEnd,audible});
+  return Object.freeze({STORAGE,MAX_LAYERS,presets,ghostPresets,atmospherePresets,atmosphereBar,labels,colors,bank,instrumentName,soundName,load,addLayer,loopEnd,audible});
 });

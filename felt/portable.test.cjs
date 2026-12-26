@@ -69,3 +69,12 @@ test('ZIP local/central headers, UTF-8, byte sizes and CRC-32 match known values
  assert.throws(()=>X.zipParts([{name:'a',data:'x'},{name:'a',data:'y'}]),/Invalid ZIP/);
  assert.equal(X.basename('CON.mid'),'Felt-CON');assert.equal(X.basename('a/b:c'), 'a-b-c');
 });
+
+test('atmosphere is preserved as an audio stem, never exported as a fake pitched MIDI note',()=>{
+  const p=fixture(),l=P.addLayer(p.layers,'atmosphere',id);
+  l.notes=P.atmosphereBar([],0,id);p.layers.push(l);
+  const manifest=X.manifest(p,R.plan(32,p.bpm,1));
+  assert.equal(manifest.synth[2].type,'atmosphere');assert.equal(manifest.synth[2].midi,null);assert.ok(manifest.synth[2].stem);
+  assert.equal(Buffer.from(X.midi(p)).readUInt16BE(10),4);
+  assert.equal(X.restore(X.json(p),id,scales).layers[2].instrument,'atmosphere');
+});

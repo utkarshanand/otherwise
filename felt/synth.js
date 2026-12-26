@@ -25,7 +25,16 @@ class FeltSynth {
     if(typeof this.context.startRendering!=='function')await this.context.resume();
     return this.context;
   }
-  settings(params,bpm) {this.params=params.slice();this.bpm=bpm;this.effects();}
+  settings(params,bpm) {
+    this.params=params.slice();this.bpm=bpm;this.effects();
+    if(this.instrument==='atmosphere'&&this.context)for(const v of this.voices)if(v.atmosphere){
+      const {kind,filter,body,motion,depth}=v.atmosphere,p=this.params.map(x=>x/100),now=this.context.currentTime;
+      filter.frequency.setTargetAtTime(Math.min(this.context.sampleRate*.44,[900,4500,600,8700,1400,650][kind]*Math.pow(2,(.5-p[1])*2.8)),now,.08);
+      body.gain.setTargetAtTime(.25+p[0]*.75,now,.08);
+      motion.frequency.setTargetAtTime(.075+p[4]*.65,now,.08);
+      depth.gain.setTargetAtTime(p[4]*(.25+p[0]*.75)*.28,now,.08);
+    }
+  }
   setEnvelope(envelope){this.envelope=E.normalize(envelope);}
   effects() {
     if(!this.context)return;
@@ -42,6 +51,7 @@ class FeltSynth {
   updateGain(){if(this.context)this.master.gain.setTargetAtTime(this.muted?0:.55*this.volume/100,this.context.currentTime,.035);}
   dispose(){this.stopAll();if(this.context){this.master.disconnect();this.analyser.disconnect();this.feedback.disconnect();this.delay.disconnect();}}
   voice(m,t,duration,velocity=96) {
+    if(this.instrument==='atmosphere')return this.atmosphereVoice(t,duration,velocity);
     if(this.instrument==='ghost')return this.ghostVoice(m,t,duration,velocity);
     const ac=this.context;if(!ac)return null;
     const p=this.params.map(x=>x/100),f=440*Math.pow(2,(m-69)/12),
@@ -61,6 +71,49 @@ class FeltSynth {
     a.onended=()=>{v.ended=true;this.voices.delete(v);[...all,ag,bg,sg,filter,env,lg].forEach(n=>n.disconnect());};
     if(duration!=null)this.release(v,t+Math.max(this.envelope ? .001 : envelope.attack,duration));
     return v;
+  }
+  atmosphereVoice(t,duration,velocity=100) {
+    const ac=this.context;if(!ac)return null;
+    const p=this.params.map(x=>x/100),kind=Math.round(p[3]*5);
+    // Seamless looping, seeded procedural stereo sound beds. No network or samples.
+    const seconds=12,frames=Math.round(ac.sampleRate*seconds),key=kind+':'+ac.sampleRate;
+    this.noises??=new Map();
+    if(!this.noises.has(key)){
+      const buffer=ac.createBuffer(2,frames,ac.sampleRate);
+      for(let ch=0;ch<2;ch++){
+        const data=buffer.getChannelData(ch);let seed=123456789+kind*45679+ch*947,slow=0,fast=0,drop=0;
+        const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+        for(let i=0;i<frames;i++){
+          const n=random()*2-1,phase=i/frames;
+          slow=.997*slow+.003*n;fast=.87*fast+.13*n;
+          if(random()<.00042)drop=.2+random()*.8;drop*=.986;
+          const drift=.6+.4*Math.sin(2*Math.PI*(phase*3+ch*.13));
+          data[i]=kind===0?slow*5+fast*.18:
+            kind===1?fast*.65+n*.17+drop*n*.8:
+            kind===2?slow*7*drift+fast*.12:
+            kind===3?n*.43+fast*.10:
+            kind===4?slow*6*drift+fast*.28*drift:
+            slow*5+fast*.09;
+        }
+        // Fade only the short seam, preventing clicks at the buffer wrap.
+        const seam=Math.round(ac.sampleRate*.025);
+        for(let i=0;i<seam;i++){data[i]*=i/seam;data[frames-1-i]*=i/seam;}
+      }
+      this.noises.clear();this.noises.set(key,buffer);
+    }
+    const source=ac.createBufferSource(),filter=ac.createBiquadFilter(),high=ac.createBiquadFilter(),
+      env=ac.createGain(),motion=ac.createOscillator(),depth=ac.createGain(),body=ac.createGain();
+    source.buffer=this.noises.get(key);source.loop=true;
+    high.type='highpass';high.frequency.value=kind===3?250:45;
+    filter.type='lowpass';filter.frequency.value=Math.min(ac.sampleRate*.44,[900,4500,600,8700,1400,650][kind]*Math.pow(2,(.5-p[1])*2.8));filter.Q.value=kind===5?2:.5;
+    body.gain.value=.25+p[0]*.75;motion.frequency.value=.075+p[4]*.65;depth.gain.value=p[4]*body.gain.value*.28;motion.connect(depth).connect(body.gain);
+    source.connect(high).connect(filter).connect(body).connect(env);env.connect(this.dry);env.connect(this.delay);
+    const envelope={attack:.09,decay:.2,sustain:1,release:.12},peak=.32*velocity/127;
+    E.start(env.gain,t,peak,envelope);
+    const all=[source,motion],v={env,all,envelope,peak,ended:false,start:t,releaseAt:Infinity,atmosphere:{kind,filter,body,motion,depth}};
+    this.voices.add(v);source.start(t);motion.start(t);
+    source.onended=()=>{v.ended=true;this.voices.delete(v);[...all,high,filter,env,depth,body].forEach(n=>n.disconnect());};
+    if(duration!=null)this.release(v,t+Math.max(.1,duration));return v;
   }
   ghostVoice(m,t,duration,velocity=96) {
     const ac=this.context;if(!ac)return null;

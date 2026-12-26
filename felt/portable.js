@@ -54,7 +54,7 @@
     const end=limit*STEP;
     const synth=project.layers.map((layer,index)=>{
       const events=[],channel=index;
-      for(const n of layer.notes)if(n.start<limit)note(events,channel,n.m,n.vel,n.start*STEP,Math.min(limit,n.start+n.len)*STEP);
+      for(const n of layer.notes)if(layer.instrument!=='atmosphere'&&n.start<limit)note(events,channel,n.m,n.vel,n.start*STEP,Math.min(limit,n.start+n.len)*STEP);
       return {name:layer.name,events,channel,layer,index};
     });
     const drums=D.voices.map(voice=>{
@@ -74,7 +74,7 @@
       {tick:0,order:0,bytes:meta(81,[(tempo>>>16)&255,(tempo>>>8)&255,tempo&255])},
       {tick:0,order:1,bytes:meta(88,[4,2,24,8])}
     ],end);
-    const selected=selection==null?[...T.synth,{name:'Drums',events:T.drums.flatMap(t=>t.events)}]:
+    const selected=selection==null?[...T.synth.filter(t=>t.layer.instrument!=='atmosphere'),{name:'Drums',events:T.drums.flatMap(t=>t.events)}]:
       selection==='drums'?[{name:'Drums',events:T.drums.flatMap(t=>t.events)}]:
       typeof selection==='number'?[T.synth[selection]]:T.drums.filter(t=>t.voice===selection);
     if(!selected.length||selected.some(x=>!x))throw new Error('Track not found.');
@@ -89,8 +89,9 @@
     const limit=project.barCount*M.BAR, T=tracks(project,limit);
     const synth=T.synth.map(({layer,index,events})=>{
       const base=String(index+1).padStart(2,'0')+' - '+basename(layer.name,'Instrument');
-      return {name:layer.name,type:'instrument',channel:index+1,midi:'MIDI/'+base+'.mid',
-        stem:events.length?'Stems/'+base+'.wav':null,sound:P.soundName(layer),volume:layer.volume,muted:layer.muted,solo:layer.solo,color:layer.color};
+      const ambient=layer.instrument==='atmosphere';
+      return {name:layer.name,type:ambient?'atmosphere':'instrument',channel:ambient?null:index+1,midi:ambient?null:'MIDI/'+base+'.mid',
+        stem:(ambient?layer.notes.some(n=>n.start<limit):events.length)?'Stems/'+base+'.wav':null,sound:P.soundName(layer),volume:layer.volume,muted:layer.muted,solo:layer.solo,color:layer.color};
     });
     const drumTracks=T.drums.map(({voice,name,events},i)=>{
       const base=String(project.layers.length+i+1).padStart(2,'0')+' - '+name;
@@ -105,7 +106,7 @@
   }
   function instructions(m){
     const tracks=[...m.synth,...m.drums].map(t=>'- '+t.name+' | '+(t.stem||'empty')+' | level '+t.volume+'%'+(t.type==='drum'?' · voice '+t.voiceLevel+'%':'')+(t.muted?' | muted':'')+(t.solo?' | solo':'')+(t.type==='drum'?' | GM note '+t.note:'')).join('\n');
-    return `FELT — PORTABLE PROJECT\n${m.name}\nTempo: ${m.bpm} BPM · ${m.bars} bars · 4/4\n\nChoose a starting point:\n1. Editable notes: import Arrangement.mid (Standard MIDI File Type 1) into a new project. Use the per-track MIDI files if your DAW combines tracks. Select an instrument for each melodic channel; the original Felt synth is not a DAW plug-in. Drums use GM percussion on MIDI channel 10, and the Drum kit folder includes the original one-shots.\n2. Original sounds: set the DAW tempo to ${m.bpm} BPM. Drag all wanted WAVs from Stems into separate audio tracks at bar 1 / 0:00, without stretching or auto-warping. Each WAV includes leading silence and the same two-second tail. Use either the rendered sounds or their MIDI counterparts to avoid doubling. Set track levels (drums: group level multiplied by voice level) and mute/solo from Manifest.json, then compare with Mix reference.wav. Stems have their instrument effects baked in, not the nonlinear master processing; they may not sum exactly to the reference.\n\nFL Studio: File > Import > MIDI file and choose separate channels/tracks in the import dialog. For WAV stems, import into separate Playlist audio tracks using Producer Edition or its trial. In the time-unlimited FL Studio trial you can import MIDI/audio into a new session, but cannot reopen saved FLP projects until unlocked. This bundle is not an FLP file.\nAbleton Live: import Arrangement.mid or drag individual MIDI files to MIDI tracks. Set the tempo and disable automatic stretching when importing audio stems.\n\nTo continue in Felt: choose Open project and select Project.felt. The backup includes all original project data, including notes/hits outside the selected bar count. Audio and MIDI cover the visible arrangement once; the trailing effect tail is audio only.\n\nTracks:\n${tracks}\n\nEverything was generated locally from the Felt project.\n`;
+    return `FELT — PORTABLE PROJECT\n${m.name}\nTempo: ${m.bpm} BPM · ${m.bars} bars · 4/4\n\nAtmosphere tracks are audio-only: use their aligned WAV stems, not MIDI.\n\nChoose a starting point:\n1. Editable notes: import Arrangement.mid (Standard MIDI File Type 1) into a new project. Use the per-track MIDI files if your DAW combines tracks. Select an instrument for each melodic channel; the original Felt synth is not a DAW plug-in. Drums use GM percussion on MIDI channel 10, and the Drum kit folder includes the original one-shots.\n2. Original sounds: set the DAW tempo to ${m.bpm} BPM. Drag all wanted WAVs from Stems into separate audio tracks at bar 1 / 0:00, without stretching or auto-warping. Each WAV includes leading silence and the same two-second tail. Use either the rendered sounds or their MIDI counterparts to avoid doubling. Set track levels (drums: group level multiplied by voice level) and mute/solo from Manifest.json, then compare with Mix reference.wav. Stems have their instrument effects baked in, not the nonlinear master processing; they may not sum exactly to the reference.\n\nFL Studio: File > Import > MIDI file and choose separate channels/tracks in the import dialog. For WAV stems, import into separate Playlist audio tracks using Producer Edition or its trial. In the time-unlimited FL Studio trial you can import MIDI/audio into a new session, but cannot reopen saved FLP projects until unlocked. This bundle is not an FLP file.\nAbleton Live: import Arrangement.mid or drag individual MIDI files to MIDI tracks. Set the tempo and disable automatic stretching when importing audio stems.\n\nTo continue in Felt: choose Open project and select Project.felt. The backup includes all original project data, including notes/hits outside the selected bar count. Audio and MIDI cover the visible arrangement once; the trailing effect tail is audio only.\n\nTracks:\n${tracks}\n\nEverything was generated locally from the Felt project.\n`;
   }
   // ZIP store method, UTF-8 names, CRC-32. Returns Blob-compatible parts
   // without duplicating the full archive into a contiguous buffer.

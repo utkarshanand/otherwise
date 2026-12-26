@@ -229,3 +229,14 @@ button,select,input{font:inherit;color:var(--ink)}button,select{border:1px solid
 .arr-range{position:absolute;inset:0 auto 0 0;z-index:4;pointer-events:none;background:#9ab8a62c;border:1px solid #b3d5c5;border-radius:3px;box-shadow:inset 0 0 0 1px #b3d5c545}
 .arr-range.moving{background:#d9b79335;border-color:#d9b793;border-style:dashed}
 .arrangement.range-mode .arrangement-chord:hover{background:color-mix(in srgb,var(--track-color) 7%,transparent)}
+
+/* Atmosphere is an arrangement sound bed, not pitched notes. */
+.atmosphere-region{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:9px}
+.atmosphere-region h3{font:600 13px/1.3 system-ui;margin:0;color:var(--ink)}
+#atmosphereBars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#atmosphereBars button{min-height:32px;padding:5px}
+#atmosphereBars button[aria-pressed=true]{background:var(--active-layer);color:#201b17;border-color:var(--active-layer)}
+.atmosphere-actions{display:flex;gap:5px;flex-wrap:wrap}
+.atmosphere-actions button{font-size:11px;padding:5px 8px}
+.arrangement-note.atmosphere-clip{height:65%;border-radius:4px;background:repeating-linear-gradient(100deg,var(--track-color) 0 2px,transparent 2px 5px);border:1px solid var(--track-color)}
+@media(max-width:740px){.atmosphere-region{grid-column:1/-1}}

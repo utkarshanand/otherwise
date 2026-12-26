@@ -34,3 +34,17 @@ test('mute/solo and global mute are independent of active editor',()=>{
 test('limit prevents uncontrolled layer growth',()=>{
   const layers=[];for(let i=0;i<P.MAX_LAYERS;i++)layers.push(P.addLayer(layers,'blank',id));assert.equal(P.addLayer(layers,'blank',id),null);
 });
+
+test('atmosphere layers preserve source and customized parameters; bar toggles merge and split clips',()=>{
+  const p=P.load(null,50,id,scales),l=P.addLayer(p.layers,'atmosphere',id);
+  assert.equal(l.instrument,'atmosphere');assert.equal(l.volume,30);assert.equal(Object.keys(P.bank(l.instrument)).length,6);
+  l.preset='rain';l.params=P.bank(l.instrument).rain.slice();l.params[1]=19;
+  for(const i of [0,1,2])l.notes=P.atmosphereBar(l.notes,i,id);
+  assert.deepEqual(l.notes.map(n=>[n.start,n.len]),[[0,48]]);
+  l.notes=P.atmosphereBar(l.notes,1,id);
+  assert.deepEqual(l.notes.map(n=>[n.start,n.len]),[[0,16],[32,16]]);
+  p.layers.push(l);const restored=P.load(JSON.parse(JSON.stringify(p)),70,id,scales).layers[1];
+  assert.equal(restored.instrument,'atmosphere');assert.equal(restored.preset,'rain');assert.equal(restored.params[1],19);
+  assert.equal(P.loopEnd([restored],128),48);
+  assert.equal(P.addLayer(p.layers,'pad',id).instrument,'soft');
+});
