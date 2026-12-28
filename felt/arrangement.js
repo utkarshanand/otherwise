@@ -107,14 +107,19 @@
     const count=notes.reduce((total,l)=>total+l.notes.length,0)+(drums?Object.values(drums).flat().filter(Boolean).length:0);
     return {width:end-start,notes,drums,count};
   }
-  // Plan an entire edit before changing any track. Collisions never overwrite material.
-  function placeRange(layers,hits,clip,target,limit,makeId,source=null){
-    if(!clip.count||!Number.isInteger(target)||target<0||target+clip.width>limit)return null;
+  // Moving, cutting and deleting all preserve material outside the selection.
+  function clearRange(layers,hits,source,makeId){
     const next=layers.map(l=>({id:l.id,notes:M.snapshot(l.notes)})), nextHits=Object.fromEntries(Object.entries(hits).map(([v,a])=>[v,a.slice()]));
     if(source){
       for(const l of next)if(source.tracks.includes(l.id))l.notes=M.removeRange(l.notes,source.start,source.end,makeId);
       if(source.tracks.includes('@drums'))for(const a of Object.values(nextHits))a.fill(0,source.start,source.end);
     }
+    return {layers:next,hits:nextHits};
+  }
+  // Plan an entire edit before changing any track. Collisions never overwrite material.
+  function placeRange(layers,hits,clip,target,limit,makeId,source=null){
+    if(!clip.count||!Number.isInteger(target)||target<0||target+clip.width>limit)return null;
+    const {layers:next,hits:nextHits}=clearRange(layers,hits,source,makeId);
     for(const lane of clip.notes){
       const l=next.find(l=>l.id===lane.id);if(!l)return null;
       for(const n of lane.notes){
@@ -132,5 +137,5 @@
     }
     return {layers:next,hits:nextHits};
   }
-  return Object.freeze({copyRange,placeRange,pitchRange,project,focusPitch,tickAt,voicings,voicingAt,voicingEdit,chordRegions,shapeVoicing,voicingTiming});
+  return Object.freeze({copyRange,clearRange,placeRange,pitchRange,project,focusPitch,tickAt,voicings,voicingAt,voicingEdit,chordRegions,shapeVoicing,voicingTiming});
 });

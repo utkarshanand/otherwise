@@ -133,3 +133,25 @@ test('duplicate an eight-bar range into bars 9–16 across instruments and drums
   const clip=A.copyRange(layers,hits,selection),result=A.placeRange(layers,hits,clip,128,256,()=>String(++uid));
   assert.ok(result);assert.equal(result.layers[0].notes.find(x=>x.start===240).len,16);assert.equal(result.hits.kick[255],100);
 });
+test('cutting a middle bar preserves both sides of a sustained sound and only the selected hits',()=>{
+  const layers=[{id:'room',notes:[n('a',60,0,64,85)]},{id:'keys',notes:[n('b',62,18,4)]}];
+  const hits={kick:Array.from({length:64},(_,i)=>[15,16,31,32].includes(i)?90:0)};
+  const range={start:16,end:32,tracks:['room','@drums']};
+  const clip=A.copyRange(layers,hits,range);
+  const cleared=A.clearRange(layers,hits,range,()=> 'right');
+  assert.deepEqual(cleared.layers[0].notes,[n('a',60,0,16,85),n('right',60,32,32,85)]);
+  assert.deepEqual(cleared.layers[1],layers[1]);
+  assert.deepEqual([15,16,31,32].map(i=>cleared.hits.kick[i]),[90,0,0,90]);
+  assert.equal(layers[0].notes[0].len,64);
+  assert.equal(hits.kick[16],90);
+  const pasted=A.placeRange(cleared.layers,cleared.hits,clip,16,64,()=> 'middle');
+  assert.deepEqual(pasted.hits,hits);
+  assert.deepEqual(pasted.layers[0].notes.at(-1),n('middle',60,16,16,85));
+});
+test('deleting only drums leaves layers and hits outside the range untouched',()=>{
+  const layers=[{id:'keys',notes:[n('a',60,0,16)]}];
+  const hits={hat:[92,0,100,74],snare:[0,100,0,104]};
+  const cleared=A.clearRange(layers,hits,{start:0,end:3,tracks:['@drums']},()=> 'unused');
+  assert.deepEqual(cleared.layers,layers);
+  assert.deepEqual(cleared.hits,{hat:[0,0,0,74],snare:[0,0,0,104]});
+});
