@@ -355,20 +355,37 @@ function zoomTo(raw,localX=available()/2,anchor) {
   clearPreview(false);
   const next=clamp(raw,fitStep(),Math.max(96,fitStep()));
   const scroll=anchor===undefined?M.scrollForAnchor(wrap.scrollLeft,localX,stepPx,next):Math.max(0,anchor*next-localX);
+  $('#follow').checked=false;
   stepPx=next;zoomManual=true;setGridSize();wrap.scrollLeft=scroll;
 }
 function zoomBy(factor,localX=available()/2){zoomTo(stepPx*factor,localX);}
 function timelineX(clientX){const rect=wrap.getBoundingClientRect();return Number.isFinite(clientX)?clamp(clientX-rect.left-KEY,0,available()):available()/2;}
 $('#zoomIn').onclick=()=>zoomBy(1.35);$('#zoomOut').onclick=()=>zoomBy(1/1.35);$('#zoomFit').onclick=()=>zoomTo(fitStep(),0,0);
-wrap.addEventListener('wheel',e=>{
-  if(!e.ctrlKey&&!e.metaKey)return;
-  e.preventDefault();zoomBy(Math.exp(-clamp(e.deltaY,-180,180)*.008),timelineX(e.clientX));
-},{passive:false});
-// Safari exposes a non-standard trackpad gesture event. Chromium uses ctrl+wheel above.
-let gesture=null;
-wrap.addEventListener('gesturestart',e=>{e.preventDefault();gesture={base:stepPx,x:timelineX(e.clientX),anchor:(wrap.scrollLeft+timelineX(e.clientX))/stepPx};},{passive:false});
-wrap.addEventListener('gesturechange',e=>{if(!gesture)return;e.preventDefault();zoomTo(gesture.base*e.scale,gesture.x,gesture.anchor);},{passive:false});
-wrap.addEventListener('gestureend',e=>{e.preventDefault();gesture=null;},{passive:false});
+// Trackpad pinches arrive as wheel events in Chromium and gesture events in Safari.
+function bindZoomInput(view,read,apply,busy=()=>false){
+  let gesture=null;
+  view.addEventListener('wheel',e=>{
+    if(!e.ctrlKey&&!e.metaKey)return;
+    e.preventDefault();
+    if(gesture||busy()||!e.deltaY)return;
+    const {scale,x}=read(e.clientX);
+    const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?view.clientHeight:1);
+    apply(scale*Math.exp(-clamp(delta,-180,180)*.008),x);
+  },{passive:false});
+  view.addEventListener('gesturestart',e=>{
+    e.preventDefault();
+    if(!busy())gesture=read(e.clientX);
+  },{passive:false});
+  view.addEventListener('gesturechange',e=>{
+    e.preventDefault();
+    if(gesture&&!busy()&&e.scale>0)apply(gesture.scale*e.scale,gesture.x,gesture.anchor);
+  },{passive:false});
+  view.addEventListener('gestureend',e=>{e.preventDefault();gesture=null;},{passive:false});
+}
+bindZoomInput(wrap,clientX=>{
+  const x=timelineX(clientX);
+  return {x,scale:stepPx,anchor:(wrap.scrollLeft+x)/stepPx};
+},zoomTo,()=>touches.size||drag||groupGesture);
 function showInstrument(open){
   $('#workspace').classList.toggle('instrument-hidden',!open);$('#instrumentToggle').setAttribute('aria-expanded',open);$('#instrumentToggle').classList.toggle('active',open);
 }
@@ -544,8 +561,8 @@ function cancelDrag(){
 /* Pointer interaction: mouse draws/drags; touch tap draws, empty-space swipe pans,
    two touches pinch; note body and handles remain directly editable. */
 const touches=new Map();let touchStart=null,pinch=null,suppressTouch=false;
-function pinchInfo(){
-  const [a,b]=[...touches.values()];return {x:(a.x+b.x)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
+function pinchInfo(points=touches){
+  const [a,b]=points.values();return {x:(a.x+b.x)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
 }
 grid.addEventListener('pointerdown',e=>{
   if(e.pointerType==='touch'){
@@ -908,6 +925,97 @@ $('#arrKeys').onclick=()=>{
 $('#arrCopy').onclick=copyArrangement;$('#arrPaste').onclick=pasteArrangement;$('#arrDuplicate').onclick=duplicateArrangement;
 $('#arrUndo').onclick=()=>undoArrangement();$('#arrRedo').onclick=()=>undoArrangement(true);
 const arrangementRoot=$('#arrangement');
+// Zoom in time only. Use the measured width of the musical content, excluding
+// pinned labels, so a beat stays under the cursor at any viewport size.
+function setupTimeZoom(view,drum){
+  const content=drum?$('#drumGrid'):$('#arrangementBars');
+  const buttons=(drum?$('#drumPanel'):view).querySelector('.time-zoom');
+  const fingers=new Map();
+  const drumGutter=78; // 76px sticky voice label plus the grid gap
+  let start=null,gesture=null,blockTap=false,ratio=null;
+  function measure(clientX){
+    const rect=view.getBoundingClientRect(),style=getComputedStyle(view);
+    const left=drum?drumGutter:
+      content.getBoundingClientRect().left-rect.left+view.scrollLeft;
+    const available=Math.max(1,view.clientWidth-left-parseFloat(style.paddingRight));
+    const actual=drum?content.getBoundingClientRect().width-left:content.getBoundingClientRect().width;
+    const x=Number.isFinite(clientX)?clamp(clientX-rect.left-left,0,available):available/2;
+    return {x,scale:actual,available,anchor:(view.scrollLeft+x)/Math.max(1,actual)};
+  }
+  function zoom(width,x,anchor){
+    if(!view.clientWidth)return;
+    const m=measure(),point=anchor??(view.scrollLeft+x)/m.scale;
+    const next=clamp(width,m.available,Math.max(m.available*2,limit()*96));
+    ratio=next/m.available;
+    if(drum){
+      // Reduce gaps as the grid contracts so even long projects fit.
+      content.classList.add('scaled');
+      content.style.setProperty('--drum-width',(next+drumGutter)+'px');
+      content.classList.toggle('dense',next/limit()<7);
+    }else{
+      view.style.setProperty('--time-extra',(next-m.available)+'px');
+      view.classList.toggle('beat-lines',next/barCount>=120);
+    }
+    view.scrollLeft=point*next-x;
+  }
+  bindZoomInput(view,measure,zoom,()=>fingers.size||(!drum&&arrGesture));
+  buttons.addEventListener('click',e=>{
+    const action=e.target.closest('[data-zoom]')?.dataset.zoom;
+    if(!action)return;
+    const m=measure();
+    if(action==='fit')zoom(m.available,0,0);
+    else zoom(m.scale*(action==='in'?1.35:1/1.35),m.x);
+  });
+  new ResizeObserver(()=>{
+    if(ratio===null||!view.clientWidth)return;
+    const m=measure();zoom(m.available*ratio,m.x,m.anchor);
+  }).observe(view);
+  view.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='touch'||(!drum&&!e.target.closest('.arrangement-bars,.arrangement-plot')))return;
+    fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(fingers.size===1){
+      blockTap=false;
+      start={x:e.clientX,y:e.clientY,left:view.scrollLeft,top:view.scrollTop,pan:drum||!rangeEditing()||!!e.target.closest('.arrangement-bars'),selection:arrRange};
+      return;
+    }
+    e.stopImmediatePropagation();e.preventDefault();
+    if(fingers.size!==2)return;
+    blockTap=true;
+    if(!drum){
+      arrGesture=null;arrRange=start.selection;arrPreview=null;paintArrangementSelection();
+    }
+    const p=pinchInfo(fingers);gesture={...measure(p.x),d:p.d};
+    for(const id of fingers.keys())view.setPointerCapture(id);
+  },true);
+  view.addEventListener('pointermove',e=>{
+    if(!fingers.has(e.pointerId))return;
+    fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(gesture){
+      e.stopImmediatePropagation();
+      if(fingers.size===2){
+        const p=pinchInfo(fingers);zoom(gesture.scale*p.d/gesture.d,measure(p.x).x,gesture.anchor);
+      }
+    }else if(start.pan){
+      const dx=e.clientX-start.x,dy=e.clientY-start.y;
+      if(!blockTap&&Math.hypot(dx,dy)<6)return;
+      blockTap=true;view.scrollLeft=start.left-dx;
+      if(!drum)view.scrollTop=start.top-dy;
+    }
+  },true);
+  function finish(e){
+    if(!fingers.delete(e.pointerId))return;
+    if(gesture)e.stopImmediatePropagation();
+    if(!fingers.size){gesture=null;start=null;}
+  }
+  view.addEventListener('pointerup',finish,true);
+  view.addEventListener('pointercancel',finish,true);
+  view.addEventListener('lostpointercapture',e=>{if(e.target===view)finish(e);},true);
+  view.addEventListener('click',e=>{
+    if(blockTap&&(e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents)){e.preventDefault();e.stopImmediatePropagation();}
+  },true);
+}
+setupTimeZoom(arrangementRoot,false);
+setupTimeZoom($('.drum-scroll'),true);
 function arrangementPoint(e){
   const rows=[...arrangementRoot.querySelectorAll('.arrangement-row')],plots=rows.map(r=>r.querySelector('.arrangement-plot').getBoundingClientRect());
   if(!plots.length)return null;
@@ -1285,7 +1393,7 @@ function renderDrums(){
   const grid=$('#drumGrid');grid.style.setProperty('--steps',limit());const fragment=document.createDocumentFragment();
   const corner=document.createElement('span');corner.className='drum-corner';fragment.append(corner);
   for(let i=0;i<barCount;i++){
-    const head=document.createElement('span');head.className='drum-bar-head'+(i===drumPage?' selected-bar':'');head.textContent='Bar '+(i+1);head.dataset.bar=i;fragment.append(head);
+    const head=document.createElement('span');head.className='drum-bar-head'+(i===drumPage?' selected-bar':'');head.textContent='Bar '+(i+1);head.dataset.bar=i;head.dataset.number=i+1;fragment.append(head);
   }
   for(const voice of D.voices){
     const preview=document.createElement('button');preview.className='drum-voice';preview.textContent=D.labels[voice]+' ▷';preview.title='Audition '+D.labels[voice];preview.onclick=()=>previewDrum(voice,+$('#drumVelocity').value);fragment.append(preview);

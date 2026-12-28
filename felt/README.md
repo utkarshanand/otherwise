@@ -10,7 +10,9 @@ A personal music studio for discovery and intentional composition. Felt is built
 
 No account, package installation, external audio service or build step is needed. From the repository root, run `python -m http.server 8000` and open `http://localhost:8000/felt/` for the story or `http://localhost:8000/felt/studio.html` for the instrument. Audio starts after a user gesture in a browser with Web Audio support. Run the dependency-free model regression tests with `node --test felt/*.test.cjs` (Node 20+). Run `node --check felt/studio.js`, `node --check felt/model.js`, `node --check felt/project.js`, `node --check felt/sketch.js`, `node --check felt/arrangement.js`, and `node --check felt/synth.js` for syntax checks.
 
-## Current scope — 0.18.1
+## Current scope — 0.18.2
+
+- **Independent timeline zoom** — Pinch or Ctrl/Command-scroll over the arrangement, notes or drum grid to zoom around the pointer. Use −, + or Fit to change one view at a time. Drag the arrangement ruler on touchscreens to pan while keeping one-finger block selection available. Zooming the piano roll turns off Follow playback.
 
 - **Timeline shortcuts** — In Overview with Select bars active, press ? for the guide. Delete and Backspace clear selected material without shifting later bars. Ctrl/Command+X cuts and Ctrl/Command+V pastes into the original layers. Shift-click or Shift+arrows extends a selection. Ctrl/Command+S downloads a project copy.
 - **Manual navigation** — Click the active layer or a bar number above the open note editor to pause automatic scrolling. Turn Follow playback on to follow the playhead again.

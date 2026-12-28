@@ -396,3 +396,34 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
 
 .arrangement-bars button[data-focused]{color:#f2dbc3;background:#c9ac8e24;box-shadow:inset 0 -2px var(--accent)}
 .editor:not([data-view="overview"]) #shortcutGuide{display:none}
+
+/* Keep names, controls and the ruler accessible when zoomed into a section. */
+.time-zoom{display:flex;gap:3px;align-items:center}
+.time-zoom button{padding:3px 6px;height:26px;min-width:27px;font:12px system-ui}
+.arrangement-ruler .time-zoom,.arrangement-label,#arrangeTools,#shortcutGuide,.arrangement-hint{position:sticky;left:0;z-index:3}
+.arrangement-ruler{z-index:5}
+.arrangement-ruler .time-zoom{background:var(--bg)}
+.arrangement-rows{grid-template-columns:minmax(0,1fr)}
+.arrangement .arrangement-row,.arrangement .arrangement-ruler,.arrangement.long-arrangement .arrangement-row,.arrangement.long-arrangement .arrangement-ruler{min-width:calc(100% + var(--time-extra,0px))}
+.arrangement-bars,.arrangement-plot,.drum-scroll{touch-action:none}
+.arrangement .arrangement-bars button{overflow:hidden;padding-inline:1px;text-align:center}
+.drum-heading .time-zoom{margin-right:auto}
+#drumGrid{min-width:var(--drum-width,calc(76px + var(--steps,128)*(var(--step-min) + 2px)))}
+#drumGrid.scaled{grid-template-columns:76px repeat(var(--steps),minmax(0,1fr))}
+#drumGrid.dense{column-gap:0}
+#drumGrid.dense .drum-pad{border:0;border-radius:0}
+#drumGrid.dense .drum-bar-head{overflow:hidden;padding-inline:0;white-space:nowrap}
+#drumGrid.dense .drum-corner,#drumGrid.dense .drum-voice{width:76px}
+.arrangement .arrangement-label,.arrangement-ruler .time-zoom{box-shadow:-18px 0 var(--bg),0 0 0 5px var(--bg)}
+.editor:has(.kit-active) .arrangement-row.current .arrangement-label{background:#211f1b}
+.arrangement.beat-lines .arrangement-plot:not(#drumArrangementPlot){
+ background-image:linear-gradient(90deg,#e5d1b232 1px,transparent 1px),linear-gradient(90deg,#e5d1b212 1px,transparent 1px);
+ background-size:var(--arr-bar) 100%,calc(var(--arr-bar)/4) 100%;
+}
+#drumGrid.dense{grid-template-columns:78px repeat(var(--steps),minmax(0,1fr))}
+#drumGrid.dense .drum-bar-head{font-size:0;text-align:center}
+#drumGrid.dense .drum-bar-head::before{content:attr(data-number);font:10px/16px monospace}
+@media(max-width:525px){
+ .arrangement.long-arrangement .arrangement-bars button{font-size:9px;letter-spacing:-.5px;padding:5px 0}
+ .drum-heading .time-zoom{margin-left:auto;margin-right:0}
+}
