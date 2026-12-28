@@ -369,3 +369,21 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
  #drumInspector h2{font-size:18px;margin:0 0 6px}
  #kitPreview button{padding:6px}
 }
+
+/* Keep bar buttons in their own space when the transport wraps. */
+.timeline #barTabs{min-width:min(100%,260px)}
+@media(max-width:740px){
+ .timeline #barTabs{flex-basis:100%;justify-content:space-between}
+ .timeline #barTabs .bar-tab{min-width:0;max-width:none;flex:1;padding-inline:2px}
+ .timeline .timeline-actions{flex-wrap:nowrap}
+ .timeline .timeline-actions button{white-space:nowrap;padding-inline:5px}
+ .timeline .timeline-actions label{font-size:10px}
+ .timeline .zoom-tool{padding-left:0;border:0}
+ .timeline .zoom-tool button{padding-inline:5px}
+ .editbar .editgroup{row-gap:6px}
+}
+@media(max-width:525px){
+ .editbar .editgroup:last-child{width:100%}
+ .editbar .editgroup:last-child label{flex-basis:100%}
+ .editbar .editgroup:last-child button{flex:1;padding-inline:4px}
+}
