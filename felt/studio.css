@@ -247,3 +247,125 @@ button,select,input{font:inherit;color:var(--ink)}button,select{border:1px solid
 #barTabs.long-bars{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));min-width:230px}
 #barTabs.long-bars .bar-tab{min-width:0;width:100%;max-width:none;padding:3px}
 #drumBars.long-bars{grid-template-columns:repeat(8,minmax(0,1fr))}
+
+/* Studio 0.18 · project, playback, timeline and current editor */
+:root{--muted:#b7ad9e}
+.topbar{gap:16px;padding:12px 18px;background:#201f1b;position:relative;z-index:30}
+.identity,.bed-heading{display:flex;align-items:center;gap:10px}
+#projectName{font:500 14px system-ui;color:var(--ink);background:transparent;border:1px solid transparent;padding:6px 7px;border-radius:5px;width:clamp(120px,15vw,255px)}
+#projectName::placeholder{color:var(--muted)}
+#projectName:is(:focus,:hover){border-color:#544b41;background:var(--bg)}
+.studio-menu{position:relative}
+.studio-menu summary{cursor:pointer;list-style:none;color:#d5c9b9;font:500 12px system-ui;padding:8px 5px;border-radius:5px}
+.studio-menu summary::after{content:'⌄';margin-left:7px;color:var(--accent)}
+.studio-menu[open] summary,.studio-menu summary:hover{background:#343029}
+.studio-menu>div{position:absolute;left:0;top:calc(100% + 7px);background:#27251f;border:1px solid #51493e;box-shadow:0 16px 38px #0007;border-radius:10px;width:216px;padding:9px;display:grid;gap:5px}
+.studio-menu button,.studio-menu .version{display:block;text-align:left;padding:10px;background:transparent;border:0}
+.studio-menu button:hover{background:#39352e}
+#timing>div{width:250px;padding:16px;gap:12px;left:50%;transform:translateX(-50%)}
+#timing .project-settings{display:grid;width:100%;gap:9px}
+#timing label{justify-content:space-between;font:13px system-ui;text-transform:none;color:var(--ink)}
+#timing select{width:112px}
+#timing small,#drumInspector p{color:var(--muted);line-height:1.55;font-size:12px}
+#duration{font:12px ui-monospace,monospace;color:#d9c9b6;font-variant-numeric:tabular-nums}
+#exportAudio{border-color:#78634f;color:#ecd4b8}
+#mute{order:-1}
+.layerbar{padding:12px 16px;gap:10px}
+.layerbar-heading{display:flex;align-items:baseline;gap:10px}
+.layerbar-heading h2,#drumInspector h2{font:normal 25px Georgia,serif;letter-spacing:-.045em;margin:0}
+.layerbar-heading .eyebrow{display:none}
+#addLayerMenu>summary{background:#d1b594;color:#221d16;font-weight:600}
+#arrangeTools{margin-bottom:14px}
+.arrangement{background:linear-gradient(180deg,#1b1a17,#171714 400px)}
+.arrangement-hint{font-size:12px;line-height:1.5}
+.arrangement-title strong{font-size:14px}
+.arrangement-empty{font-size:13px;color:#decbaf}
+.arrangement-plot:has(.arrangement-empty:not([hidden])):hover{background-color:#393228}
+.editor[data-view="overview"] #selection,.editor:has(#drumPanel:not([hidden])) #pianoView,.editor:has(#atmosphereRegion:not([hidden])) #pianoView{display:none}
+#drumInspector{padding:20px 16px}
+#drumInspector h2{margin:10px 0 18px}
+#kitPreview{display:grid;gap:6px}
+#kitPreview button{text-align:left;padding:12px;color:#c1d9c7}
+#drumArrangement.kit-active{box-shadow:inset 3px 0 #a1c8ad}
+.editor:has(#drumPanel:not([hidden])) .arrangement-row:not(.kit-active){border-color:var(--line);box-shadow:none}
+.drum-panel,.atmosphere-region{border-top:1px solid #524b40;border-bottom:0;padding:14px 18px;max-height:49dvh;overflow:auto}
+.atmosphere-region{background:#23231e;color:var(--muted);font-size:13px;gap:14px}
+.bed-heading{justify-content:space-between}
+#bedName{font:normal 21px Georgia,serif;letter-spacing:-.02em}
+#atmosphereBars{grid-template-columns:repeat(8,minmax(0,1fr))}
+#atmosphereBars button{min-height:40px}
+#atmosphereRegion .atmosphere-actions{display:flex;gap:7px}
+#closeBed{font-size:18px;padding:2px 9px}
+.statusbar{color:#cec1af}
+button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #e3bf95;outline-offset:2px}
+@media(min-width:1100px){
+ .workspace:not(.instrument-hidden){grid-template-columns:276px minmax(0,1fr)}
+ .instrument-body{padding:20px 16px;gap:16px}
+ .instrument-heading h2{font-size:27px}
+ .instrument-body .control{grid-template-columns:78px 1fr 25px}
+}
+@media(max-width:1120px){
+ .topbar{padding:8px 10px;gap:8px;flex-wrap:wrap}
+ .transport,.identity,.header-right{gap:5px}
+ .header-right button{padding:6px;font-size:12px}
+ .layerbar{padding:8px;flex-wrap:wrap;gap:6px}
+ .layerbar-heading h2{font-size:20px}
+}
+@media(max-width:940px){
+ .transport{order:3;width:100%;border:0;border-top:1px solid var(--line);padding:6px 0 0;gap:12px}
+ #timing{margin-left:auto}
+ #timing>div{left:auto;right:0;transform:none}
+ .layerbar-heading{display:none}
+}
+@media(max-width:740px){
+ .topbar{gap:5px;padding:6px 8px}
+ .layerbar{padding:6px 8px}
+ .identity{flex:1}
+ #projectName{width:125px}
+ .header-right{gap:4px}
+ .workspace-actions{gap:4px}
+ .studio-menu summary{padding:5px 3px}
+ .editor{overflow-y:auto}
+ .editor .arrangement{min-height:180px}
+ .editor[data-view="focused"] .arrangement{min-height:102px}
+ .editor[data-view] .gridwrap{min-height:210px}
+ .drum-panel,.atmosphere-region{padding:10px;min-height:155px}
+ #atmosphereBars{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #kitPreview{grid-template-columns:1fr 1fr}
+ .statusbar{min-height:34px}
+ .editor .arrange-tools{gap:4px}
+}
+@media(max-width:525px){
+ .header-right{order:2;width:100%;justify-content:space-between}
+ .transport{justify-content:space-between;gap:4px}
+ #duration{font-size:10px}
+ .workspace-actions{margin:0;flex:1}
+ .layerbar .workspace-actions{justify-content:flex-start}
+ .layerbar .workspace-actions .view-switch{margin-left:auto}
+}
+.editor:has(.kit-active) .arrangement-row.current :is(.arrangement-label,.arrangement-plot){background-color:transparent;border-color:var(--line)}
+.kit-active .arrangement-label{border-color:#9ab8a6;background-color:#23332b}
+#instrumentToggle[aria-expanded=true]{background:#39332b;color:#ead5bb;border-color:#60503e}
+.instrument-extra .keys{margin-top:8px}
+@media(max-width:740px){
+ .instrument-body{display:flex;flex-direction:column;gap:12px}
+ .instrument-body>label{display:flex;justify-content:space-between}
+ .instrument-body .control{grid-template-columns:86px minmax(0,1fr) 26px}
+ .instrument-body>*{flex-shrink:0}
+ .instrument{max-height:29dvh}
+ .editor:has(#atmosphereRegion:not([hidden])) .arrangement,.editor:has(#drumPanel:not([hidden])) .arrangement{min-height:115px}
+ .editor:has(#atmosphereRegion:not([hidden])) #arrangeTools,.editor:has(#drumPanel:not([hidden])) #arrangeTools{display:none}
+ .editor:has(#atmosphereRegion:not([hidden])) .arrangement-hint,.editor:has(#drumPanel:not([hidden])) .arrangement-hint{display:none}
+}
+.arrangement .arrangement-plot button.arrangement-empty{inset:50% auto auto 50%;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;white-space:nowrap;z-index:2;background:#312e27;border:1px solid #554b40}
+.arrangement .arrangement-plot button.arrangement-empty:hover{background:#453a30}
+.range-selected .arrangement-empty{visibility:hidden}
+.editor:has(:is(#atmosphereRegion,#drumPanel):not([hidden])) :is(#arrangeTools,.arrangement-hint){display:none}
+#atmosphereRegion .atmosphere-actions{flex-wrap:wrap}
+@media(max-width:740px){
+ .workspace:has(.kit-active) .instrument{max-height:19dvh}
+ #drumInspector{padding:8px}
+ #drumInspector p,#drumInspector .eyebrow{display:none}
+ #drumInspector h2{font-size:18px;margin:0 0 6px}
+ #kitPreview button{padding:6px}
+}

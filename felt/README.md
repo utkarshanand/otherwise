@@ -10,13 +10,15 @@ A personal music studio for discovery and intentional composition. Felt is built
 
 No account, package installation, external audio service or build step is needed. From the repository root, run `python -m http.server 8000` and open `http://localhost:8000/felt/` for the story or `http://localhost:8000/felt/studio.html` for the instrument. Audio starts after a user gesture in a browser with Web Audio support. Run the dependency-free model regression tests with `node --test felt/*.test.cjs` (Node 20+). Run `node --check felt/studio.js`, `node --check felt/model.js`, `node --check felt/project.js`, `node --check felt/sketch.js`, `node --check felt/arrangement.js`, and `node --check felt/synth.js` for syntax checks.
 
-## Current scope — 0.17.1
+## Current scope — 0.18.0
+
+- **Workspace:** Click a layer name to open its editor below the timeline. Overview restores bar selection tools. Note editor expands the grid. Choose the tempo and bar count beside Play to see timing settings. Loop duration reflects the last occupied bar. Project includes New, Open and Save a copy. The editable project name carries through to downloads. Local storage remains schema 7.
 
 - **Drum sketches:** Import original beats via the existing sketch dialog with format felt-drums-v1. Choose a starting bar and repeat a multi-bar pattern; the importer validates every hit before applying it, rejects collisions with existing hits, supports undo, and leaves notes and mix settings intact.
 
 - **Acoustic piano:** Switch an existing layer to Acoustic piano, or add a Piano layer. Natural grand, Soft piano and Bright piano use the same multisampled acoustic source with different shaping. Pitch zones and loop points from TimGM6mb Piano 1 preserve the natural attack and ringing decay; notes, velocity, envelope, mix and exports work as usual. The separate piano sample data is GPL-2 (see samples/piano/README.md).
 
-- **16 bars:** Select 16 in Bars. Instruments, drums, atmosphere, arrangement selection, importing, saving and exports support the extended 256-tick timeline. Shorter projects retain hidden material. The audio export cap remains 180 seconds; unavailable repetition counts are disabled.
+- **16 bars:** Open the tempo menu and select 16 in Bars. Instruments, drums, atmosphere, arrangement selection, importing, saving and exports support the extended 256-tick timeline. Shorter projects retain hidden material. The audio export cap remains 180 seconds; unavailable repetition counts are disabled.
 
 - **New project:** Start from a blank workspace with one default instrument, empty drums, no atmosphere layers, default tempo/key/bar count, and default mix. Confirm before replacing the current project; download the current or most recent local backup from the project dialog.
 
@@ -65,12 +67,12 @@ Storage key `felt-studio-070` stores schema 7: global tempo, key, scale, bar cou
 
 ### Layers
 
-Click **+ Layer** and choose Melody, Atmosphere, Atmospheric pad, Bass or Blank. These are editable starting sounds, not automatically generated parts. Click a layer card to edit its notes and sound; other layers remain audible and are shown as translucent, non-interactive notes. Use Mute or Solo to isolate parts. Volume is in the sound panel; the three-dot menu renames/removes the active layer and toggles other notes. Removing a layer requires confirmation and cannot be undone. Sound engines share one AudioContext and a common output compressor; per-layer gain and effects are independent. New layers start at 75% volume to leave mixing headroom.
+Click **+ Layer** and choose Piano, Warm synth, Electric keys, Atmosphere, Synth pad, Bass or Blank layer. These are editable starting sounds, not automatically generated parts. Click a layer card to edit its notes and sound; other layers remain audible and are shown as translucent, non-interactive notes. Use Mute or Solo to isolate parts. Volume is in the sound panel; the three-dot menu renames/removes the active layer and toggles other notes. Removing a layer requires confirmation and cannot be undone. Sound engines share one AudioContext and a common output compressor; per-layer gain and effects are independent. New layers start at 75% volume to leave mixing headroom.
 
 ### Editing
 
 - Select is the default: drag across notes to select; drag selected notes to move or trim a group. Draw: click to draw; drag a note body to move it, drag the left/right edge to trim or extend it. Arrow keys move a selected note; Shift+left/right adjusts its end.
-- Stamp: choose chord and duration, hover to preview, click the root pitch. Notes remain independently editable.
+- Add chord: choose chord and duration, hover to preview, click the root pitch. Notes remain independently editable.
 - Split: click a grid line inside a note to produce two independent events. Cut removes the selected note into Felt's in-memory clipboard; Paste arms placement at a clicked time and pitch. Ctrl/Command+C/X/V also works for a selected note or current editing position.
 - Delete removes selection. Ctrl/Command+Z and Ctrl/Command+Shift+Z undo/redo note edits; Ctrl/Command+Y also redoes. Escape cancels an uncommitted edit. Space starts/stops when focus is outside controls.
 - Bar count adjusts playback length. Fit zooms out to show all active bars. Pinch zoom changes only horizontal time scale, anchored around the gesture center.
