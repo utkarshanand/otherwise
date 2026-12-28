@@ -1,0 +1,58 @@
+/* Shared wayfinding on portfolio pages and project introductions only. */
+.ow-main, .ow-links, .ow-trail, .ow-related {
+  display:flex; align-items:center; flex-wrap:wrap;
+  gap:4px 20px; font: 13px/1.4 var(--ow-body,system-ui,sans-serif);
+}
+header .ow-main a, footer .ow-links a, .ow-trail a, .ow-related a {
+  color:inherit; text-decoration:none; display:inline-flex;
+  align-items:center; min-height:36px; text-underline-offset:4px;
+}
+.ow-main a[aria-current], header .ow-main a:hover, footer .ow-links a:hover,
+.ow-trail a:hover, .ow-related a:hover {text-decoration:underline}
+header .ow-main a[aria-current]{border:0}
+a:focus-visible, summary:focus-visible {outline:2px solid currentColor;outline-offset:3px}
+.ow-skip:not(:focus){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.ow-skip:focus {position:fixed;top:8px;left:8px;background:white;color:black;padding:12px;z-index:100}
+.ow-trail {gap:0 10px;font-size:12px}
+.ow-trail span {opacity:.55}
+.ow-related {justify-content:space-between;margin:32px auto 0;padding:16px 0;border-top:1px solid currentColor}
+.ow-related a:last-child {font-weight:600}
+.ow-jump {display:inline-block;color:inherit;font:600 14px/1.5 system-ui,sans-serif;text-underline-offset:4px;padding:10px 0}
+.ow-gallery {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0;border-bottom:1px solid var(--ow-line);text-decoration:none}
+.ow-gallery strong {font:italic 24px var(--ow-display)}
+.ow-gallery:hover strong {text-decoration:underline}
+#work .project .info>div {min-width:0;overflow-wrap:anywhere}
+#work .project p {font-size:14px;line-height:1.4;max-width:39ch}
+#work .project .arrow {flex-shrink:0}
+#work .sectionhead {gap:10px;flex-wrap:wrap}
+@media(max-width:760px){
+  header .ow-main,footer .ow-links {gap:0 14px}
+  header .ow-main {width:100%;justify-content:space-between}
+  .ow-gallery {flex-wrap:wrap}
+  #work .note {grid-column:auto}
+  #work .project .arrow {display:none}
+  #work .project h3 {font-size:clamp(16px,4vw,22px)}
+}
+@media(max-width:540px){
+  #work .work {grid-template-columns:1fr}
+  #work .project:first-child {grid-column:auto}
+  #work .project .art {aspect-ratio:2.2;min-height:0;flex:auto}
+  #work .project .arrow {display:block}
+  #work .project h3 {font-size:22px}
+  #work .project .info {padding-block:10px 18px}
+  .page-title h1 {overflow-wrap:anywhere}
+}
+
+@media(max-width:390px){
+  header .ow-main {column-gap:8px;font-size:12px}
+  header:has(.ow-main) {position:relative}
+  .ow-main #ow-theme {position:absolute;top:13px;right:0}
+  body>header .ow-main #ow-theme {right:18px}
+}
+@media(min-width:901px){
+  #experiments .grid {grid-template-columns:repeat(5,minmax(0,1fr))}
+  #experiments .project h3 {font-size:clamp(19px,2vw,28px)}
+}
+#experiments .cta {display:inline-flex;align-items:center;min-height:36px}
+#experiments .project h3 a:hover {text-decoration:underline}
+#prototypes, #investigations {scroll-margin-top:16px}
