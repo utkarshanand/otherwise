@@ -427,3 +427,38 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
  .arrangement.long-arrangement .arrangement-bars button{font-size:9px;letter-spacing:-.5px;padding:5px 0}
  .drum-heading .time-zoom{margin-left:auto;margin-right:0}
 }
+
+/* Sampler */
+#addLayerMenu .layer-popover{max-height:min(65dvh,520px);overflow:auto}
+#sampleDialog{width:min(680px,calc(100% - 24px));max-height:90dvh;overflow:auto;border:1px solid #574d40;background:#21201c;color:var(--ink);border-radius:12px;padding:clamp(14px,3vw,26px);box-shadow:0 24px 80px #0008}
+#sampleDialog::backdrop{background:#100f0cc9}
+#sampleDialog h2{margin:0;font:normal 30px Georgia,serif;letter-spacing:-1px}
+#sampleDialog .sketch-heading{margin-bottom:18px}
+#sampleDialog label{font:13px system-ui;letter-spacing:0;text-transform:none;color:var(--ink);gap:6px;display:inline-flex;align-items:center}
+#sampleDialog input{accent-color:var(--accent)}
+#sampleDialog input:not([type=checkbox]){border:1px solid #514839;background:#191814;padding:7px 9px;color:var(--ink);border-radius:5px;min-width:0;font:13px system-ui}
+#sliceName{width:min(52%,275px)}
+#sampleDialog .trim input{width:90px}
+#dropAudio{padding:36px 15px;text-align:center;border:1px dashed #796853;border-radius:8px;margin-bottom:12px;background:#191814}
+#dropAudio strong{font:normal 23px Georgia,serif}
+#dropAudio p,#sliceMessage,#sampleDialog small,#samplePanel small{color:#c3b7a6;line-height:1.5;font-size:12px}
+#dropAudio.over,#recordAudio.recording{background:#432f24;border-color:#dfac83;color:#ffd7af}
+.sample-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}
+#dropAudio .sample-row{justify-content:center;margin-bottom:0}
+#sliceWave,#sampleStrip{display:block;width:100%;border-radius:6px;background:#151411}
+#sliceWave{height:clamp(108px,22vh,176px);margin-bottom:8px;touch-action:none;cursor:crosshair}
+#sliceDuration,#sampleSummary{font:12px ui-monospace,monospace;color:#dec09b;margin-left:auto}
+#sampleSummary{margin-top:8px}
+#samplePanel .sample-row{margin:10px 0;gap:5px}
+#samplePanel button{flex:1;padding:7px 4px;font-size:12px}
+#sliceMessage{min-height:18px;margin:14px 0}
+#sampleDialog .sketch-actions{padding-top:14px;border-top:1px solid var(--line)}
+#sampleDialog #sliceMessage[data-error=true]{color:#ffb89f}
+#sampleDialog .sketch-actions{flex-wrap:wrap}
+#sampleDialog #zoomSlice{font-size:12px}
+@media(max-width:540px){
+ #sampleDialog .sample-row{gap:8px}
+ #sampleDialog #sliceName{width:100%}
+ #sampleDialog .sketch-actions button{padding:7px;font-size:12px}
+ #sampleDialog .trim input{width:78px}
+}

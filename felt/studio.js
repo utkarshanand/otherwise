@@ -63,7 +63,7 @@ let drumBus=null,drumSamples=null,drumLoading=null;const drumSources=new Set(),d
 const layerAudible=(l,monitor=muted)=>P.audible(l,[...layers,drums],monitor);
 const drumAudible=(monitor=muted)=>P.audible(drums,[...layers,drums],monitor);
 function engineFor(layer){
-  if(!engines.has(layer.id))engines.set(layer.id,new FeltSynth(layer.params,bpm,layer.instrument,layer.envelope));
+  if(!engines.has(layer.id))engines.set(layer.id,new FeltSynth(layer.params,bpm,layer.instrument,layer.envelope,layer.sample));
   return engines.get(layer.id);
 }
 let synth=engineFor(activeLayer());
@@ -201,12 +201,21 @@ E.keys.forEach(k=>{
 });
 $('#resetEnvelope').onclick=()=>{activeLayer().envelope=null;synth.setEnvelope(null);refreshEnvelope();save();};
 function refreshInstrument(){
-  const atmosphere=instrument==='atmosphere',bank=P.bank(instrument);
+  const sampling=instrument==='sample',atmosphere=instrument==='atmosphere',bank=P.bank(instrument);
+  $('#samplePanel').hidden=!sampling;
+  $('#instrumentChoice').parentElement.hidden=sampling;
+  $('.instrument-actions').hidden=sampling;
+  $('#controls').hidden=sampling;
+  if(sampling){
+    const s=activeLayer().sample;
+    $('#sampleSummary').textContent=((s.end-s.start)/FeltSample.rate).toFixed(2)+' s'+(s.reverse?' · Reversed':'')+(s.loop?' · Loop':'');
+    paintSampleStrip(s);
+  }
   $('#preset').replaceChildren(...Object.keys(bank).map(k=>new Option(P.labels[k],k)),...(atmosphere?[]:[new Option('Custom','custom')]));
   $('#preset').value=preset;
   $('#instrumentChoice').value=instrument;
   $('#instrumentChoice').disabled=atmosphere;
-  $('.instrument-heading h2').textContent=atmosphere?'Atmosphere.':instrument==='piano'?'Acoustic piano.':instrument==='ghost'?'Ghost keys.':'Soft circuit.';
+  $('.instrument-heading h2').textContent=sampling?'Sampler.':atmosphere?'Atmosphere.':instrument==='piano'?'Acoustic piano.':instrument==='ghost'?'Ghost keys.':'Soft circuit.';
   $('#atmospherePreview').hidden=!atmosphere;if(!atmosphere)$('#atmosphereRegion').hidden=true;$('#wander').hidden=atmosphere;
   $('.envelope').hidden=atmosphere;$('.instrument-extra').hidden=atmosphere;
   $('#pianoView').disabled=atmosphere;$('#example').disabled=atmosphere;
@@ -249,7 +258,7 @@ function unpress(key){
   if(![...held.values()].some(v=>v.i===e.i))document.querySelector('[data-key="'+e.i+'"]')?.classList.remove('active');
 }
 const letters='asdfghjk';
-addEventListener('keydown',e=>{if(!$('#drumPanel').hidden||instrument==='atmosphere'||$('#sketchDialog').open||$('#exportDialog').open||$('#projectDialog').open||e.target.closest?.('#voicingPanel, #mixPanel')||e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|BUTTON|TEXTAREA/.test(e.target.tagName))return;const i=letters.indexOf(e.key.toLowerCase());if(i>=0){e.preventDefault();press(i,'k'+i);}});
+addEventListener('keydown',e=>{if($('#sampleDialog').open||!$('#drumPanel').hidden||instrument==='atmosphere'||$('#sketchDialog').open||$('#exportDialog').open||$('#projectDialog').open||e.target.closest?.('#voicingPanel, #mixPanel')||e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|BUTTON|TEXTAREA/.test(e.target.tagName))return;const i=letters.indexOf(e.key.toLowerCase());if(i>=0){e.preventDefault();press(i,'k'+i);}});
 addEventListener('keyup',e=>{const i=letters.indexOf(e.key.toLowerCase());if(i>=0)unpress('k'+i);});
 addEventListener('blur',()=>{for(const key of held.keys())unpress(key);});
 
@@ -311,11 +320,12 @@ function switchLayer(next){
   if(instrument==='atmosphere'&&viewMode!=='overview')setWorkspaceView('overview');refreshLayerControls();updateHistory();paintNotes();save();setStatus('Editing '+l.name+' · '+P.soundName(l));
   const card=[...$('#layerList').children].find(c=>c.dataset.layer===next);card?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
-function addLayer(role){
+function addLayer(role,sampled=null){
   closePanels();
   syncLayer();const l=P.addLayer(layers,role,id);
   if(!l){setStatus('This project supports up to '+P.MAX_LAYERS+' layers');return;}
   if(role==='atmosphere'){if(playing)stop();l.notes=[{id:id(),m:60,start:0,len:loopEnd(),vel:100}];}
+  if(sampled)Object.assign(l,sampled);
   layers.push(l);refreshAudio();renderLayers();switchLayer(l.id);
   if(playing)resumeEngine(synth).catch(()=>setStatus('Audio unavailable for new layer'));
   if(viewMode!=='piano')focusLayer(l.id,0);
@@ -653,7 +663,7 @@ function endGroup(e,cancel=false){const g=groupGesture;if(!g||g.pointer!==e.poin
 grid.addEventListener('pointerup',e=>endGroup(e),true);
 grid.addEventListener('pointercancel',e=>endGroup(e,true),true);
 grid.addEventListener('lostpointercapture',e=>endGroup(e,true),true);
-addEventListener('keydown',e=>{if(viewMode!=='overview'&&!$('#sketchDialog').open&&!$('#exportDialog').open&&!$('#projectDialog').open&&!e.target.closest?.('#voicingPanel, #mixPanel')&&e.key==='Escape'){groupClear();setTool('select');}},true);
+addEventListener('keydown',e=>{if(!$('#sampleDialog').open&&viewMode!=='overview'&&!$('#sketchDialog').open&&!$('#exportDialog').open&&!$('#projectDialog').open&&!e.target.closest?.('#voicingPanel, #mixPanel')&&e.key==='Escape'){groupClear();setTool('select');}},true);
 
 /* Editing actions and keyboard shortcuts */
 function deleteSelected(){
@@ -686,7 +696,7 @@ $('#velocity').oninput=e=>{
 $('#velocity').onchange=()=>{if(velocityBefore){commit(velocityBefore,'Note strength changed');velocityBefore=null;}};
 $('#highlight').onchange=e=>{highlight=e.target.checked;renderGrid();};
 addEventListener('keydown',e=>{
-  if($('#sketchDialog').open||$('#exportDialog').open||$('#projectDialog').open||e.target.closest?.('#voicingPanel, #mixPanel')||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if($('#sampleDialog').open||$('#sketchDialog').open||$('#exportDialog').open||$('#projectDialog').open||e.target.closest?.('#voicingPanel, #mixPanel')||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
   if(e.defaultPrevented||e.isComposing||e.altKey||e.target.isContentEditable||e.target.closest('summary'))return;
   const modifier=e.ctrlKey||e.metaKey,key=e.key.toLowerCase();
   if(modifier&&key==='s'&&!e.shiftKey){e.preventDefault();if(!e.repeat)downloadFelt(snapshotProject());return;}
@@ -771,7 +781,7 @@ $('#sketchPrompt').textContent=FeltSketch.prompt;
 function previewSketch(){
   confirmSketch.disabled=true;confirmSketch.textContent='Import sketch';
   try{
-    const p=FeltSketch.plan(sketchInput.value,layers,instrument==='atmosphere'?{...activeLayer(),instrument:'soft',preset:'haze',params:presets.haze,envelope:null}:activeLayer(),barCount,()=> 'preview',drums);
+    const p=FeltSketch.plan(sketchInput.value,layers,['atmosphere','sample'].includes(instrument)?{...activeLayer(),instrument:'soft',preset:'haze',params:presets.haze,envelope:null}:activeLayer(),barCount,()=> 'preview',drums);
     sketchFeedback.dataset.state='valid';
     if(p.kind==='drums'){
       sketchFeedback.textContent=p.name+' · '+p.hits.length+' drum hits · bars '+p.startBar+'–'+p.endBar+(p.bars>barCount?'\nProject expands to '+p.bars+' bars.':'')+'\nExisting notes and drum hits are preserved. Current drum mix and swing stay the same.';
@@ -794,7 +804,7 @@ $('#copySketchPrompt').onclick=async()=>{
 };
 confirmSketch.onclick=()=>{
   let p;
-  try{p=FeltSketch.plan(sketchInput.value,layers,instrument==='atmosphere'?{...activeLayer(),instrument:'soft',preset:'haze',params:presets.haze,envelope:null}:activeLayer(),barCount,id,drums);}
+  try{p=FeltSketch.plan(sketchInput.value,layers,['atmosphere','sample'].includes(instrument)?{...activeLayer(),instrument:'soft',preset:'haze',params:presets.haze,envelope:null}:activeLayer(),barCount,id,drums);}
   catch(error){previewSketch();return;}
   if(p.kind==='drums'){
     stop();const expanded=p.bars!==barCount;barCount=p.bars;$('#bars').value=barCount;
@@ -1267,7 +1277,7 @@ async function previewVoicing(events){
   status.textContent='Starting preview…';
   try{
     if(!previewSynth)previewSynth=new FeltSynth(params,bpm,instrument,activeLayer().envelope);
-    const engine=previewSynth;engine.instrument=instrument;engine.settings(params,bpm);engine.setEnvelope(activeLayer().envelope);engine.setVolume(75);engine.setMuted(false);
+    const engine=previewSynth;engine.instrument=instrument;engine.sample=activeLayer().sample;engine.settings(params,bpm);engine.setEnvelope(activeLayer().envelope);engine.setVolume(75);engine.setMuted(false);
     const ac=await resumeEngine(engine);
     if(token!==previewRun||layer!==activeLayerId||muted)return;
     if(ac.state!=='running')throw new Error('Audio context not running');
@@ -1503,7 +1513,7 @@ async function renderOffline(project,plan,end,repeats,selectedLayers,voices,mast
   let output=fade;
   if(master){const comp=ac.createDynamicsCompressor();comp.threshold.value=-3;comp.knee.value=3;comp.ratio.value=12;comp.connect(fade);output=comp;}
   for(const layer of selectedLayers){
-    const engine=new FeltSynth(layer.params,project.bpm,layer.instrument,layer.envelope);engine.setVolume(master?layer.volume:100);await engine.resume(ac,output);
+    const engine=new FeltSynth(layer.params,project.bpm,layer.instrument,layer.envelope,layer.sample);engine.setVolume(master?layer.volume:100);await engine.resume(ac,output);
     for(let r=0;r<repeats;r++)for(const n of layer.notes)if(n.start<end)engine.voice(n.m,(r*end+n.start)*dt,dt*(Math.min(n.len,end-n.start)-.12),n.vel);
   }
   if(voices.length){

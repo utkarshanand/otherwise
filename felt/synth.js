@@ -3,7 +3,8 @@
 'use strict';
 const E=root.FeltEnvelope;
 class FeltSynth {
-  constructor(params,bpm,instrument='soft',envelope=null) {
+  constructor(params,bpm,instrument='soft',envelope=null,sample=null) {
+    this.sample=sample;
     this.instrument=instrument; this.envelope=E.normalize(envelope); this.params=params.slice(); this.bpm=bpm; this.muted=false; this.volume=100; this.context=null; this.voices=new Set();
   }
   async resume(sharedContext=null,output=null) {
@@ -51,6 +52,7 @@ class FeltSynth {
   updateGain(){if(this.context)this.master.gain.setTargetAtTime(this.muted?0:.55*this.volume/100,this.context.currentTime,.035);}
   dispose(){this.stopAll();if(this.context){this.master.disconnect();this.analyser.disconnect();this.feedback.disconnect();this.delay.disconnect();}}
   voice(m,t,duration,velocity=96) {
+    if(this.instrument==='sample')return this.sampleVoice(m,t,duration,velocity);
     if(this.instrument==='atmosphere')return this.atmosphereVoice(t,duration,velocity);
     if(this.instrument==='piano')return this.pianoVoice(m,t,duration,velocity);
     if(this.instrument==='ghost')return this.ghostVoice(m,t,duration,velocity);
@@ -71,6 +73,26 @@ class FeltSynth {
     this.voices.add(v);all.forEach(o=>o.start(t));
     a.onended=()=>{v.ended=true;this.voices.delete(v);[...all,ag,bg,sg,filter,env,lg].forEach(n=>n.disconnect());};
     if(duration!=null)this.release(v,t+Math.max(this.envelope ? .001 : envelope.attack,duration));
+    return v;
+  }
+  sampleVoice(m,t,duration,velocity){
+    const ac=this.context,s=this.sample,S=root.FeltSample;
+    if(!ac||!s)return null;
+    if(this.bufferSample!==s){
+      const data=S.decode(s);
+      this.sampleBuffer=S.buffer(ac,data,0,data.length,false);this.bufferSample=s;
+    }
+    const source=ac.createBufferSource(),env=ac.createGain();
+    source.buffer=this.sampleBuffer;source.loop=s.loop;
+    source.playbackRate.value=2**((m-60)/12);
+    source.connect(env);env.connect(this.dry);env.connect(this.delay);
+    const envelope=E.resolve('sample',this.params,this.envelope),peak=velocity/127;
+    E.start(env.gain,t,peak,envelope);
+    const v={env,all:[source],envelope,peak,ended:false,start:t,releaseAt:Infinity};
+    this.voices.add(v);
+    source.onended=()=>{v.ended=true;this.voices.delete(v);source.disconnect();env.disconnect();};
+    source.start(t);
+    if(duration!=null)this.release(v,t+Math.max(.001,duration));
     return v;
   }
   atmosphereVoice(t,duration,velocity=100) {

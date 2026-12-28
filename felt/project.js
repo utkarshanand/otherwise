@@ -3,6 +3,7 @@
   const project=factory(typeof module==='object'&&module.exports?require('./model.js'):root.FeltModel,typeof module==='object'&&module.exports?require('./envelope.js'):root.FeltEnvelope);
   if(typeof module==='object'&&module.exports)module.exports=project;else root.FeltProject=project;
 })(globalThis,function(M,E){
+  const S=typeof module==='object'&&module.exports?require('./sample.js'):globalThis.FeltSample;
   'use strict';
   const STORAGE='felt-studio-070', MAX_LAYERS=8;
   const presets={haze:[37,28,34,48,24,42],after:[72,34,22,22,36,32],glass:[16,14,75,35,18,55],weight:[50,18,19,8,10,9],velvet:[40,32,26,38,12,25],amber:[27,38,38,64,15,42]};
@@ -13,14 +14,14 @@
   const labels={haze:'Haze',after:'After hours',glass:'Glass',weight:'Weight',midnight:'Midnight',distant:'Distant',tines:'Tines',velvet:'Velvet',amber:'Amber pad',worn:'Worn keys',grand:'Natural grand',felt:'Soft piano',upright:'Bright piano',room:'Empty room',rain:'Distant rain',city:'City hum',tape:'Tape hiss',wind:'Soft wind',dream:'Dream haze',custom:'Custom'};
   const colors=['#c9ac8e','#92b6ae','#ac9dc9','#c49292','#a9b98c','#85a6c7','#d2b77d','#c4a3b5'];
   const bank=instrument=>instrument==='piano'?pianoPresets:instrument==='atmosphere'?atmospherePresets:instrument==='ghost'?ghostPresets:presets;
-  const instrumentName=instrument=>instrument==='piano'?'Acoustic piano':instrument==='atmosphere'?'Atmosphere':instrument==='ghost'?'Ghost Keys':'Soft Circuit';
-  const soundName=l=>instrumentName(l.instrument)+' · '+labels[l.preset];
+  const instrumentName=instrument=>instrument==='sample'?'Sampler':instrument==='piano'?'Acoustic piano':instrument==='atmosphere'?'Atmosphere':instrument==='ghost'?'Ghost Keys':'Soft Circuit';
+  const soundName=l=>l.instrument==='sample'?'Sample · '+((l.sample.end-l.sample.start)/S.rate).toFixed(2)+' s':instrumentName(l.instrument)+' · '+labels[l.preset];
   function layer(raw,makeId,index=0){
-    const instrument=raw.instrument==='piano'?'piano':raw.instrument==='atmosphere'?'atmosphere':raw.instrument==='ghost'?'ghost':'soft', choices=bank(instrument);
+    const instrument=raw.instrument==='sample'?'sample':raw.instrument==='piano'?'piano':raw.instrument==='atmosphere'?'atmosphere':raw.instrument==='ghost'?'ghost':'soft', choices=bank(instrument);
     const preset=Object.hasOwn(choices,raw.preset)?raw.preset:raw.preset==='custom'?'custom':Object.keys(choices)[0];
     const params=Array.isArray(raw.params)&&raw.params.length===6?raw.params.map(x=>M.clamp(Number(x)||0,0,100)):(choices[preset]||Object.values(choices)[0]).slice();
     return {id:typeof raw.id==='string'&&raw.id?raw.id:makeId(),name:typeof raw.name==='string'&&raw.name.trim()?raw.name.trim().slice(0,40):'Layer '+(index+1),
-      instrument,preset,params,envelope:E.normalize(raw.envelope),notes:M.normalize(raw.notes,makeId),
+      instrument,preset,params,...(instrument==='sample'?{sample:S.load(raw.sample)}:{}),envelope:E.normalize(raw.envelope),notes:M.normalize(raw.notes,makeId),
       volume:raw.volume==null?100:M.clamp(Math.round(Number(raw.volume)||0),0,150),muted:raw.muted===true,solo:raw.solo===true,
       color:colors.includes(raw.color)?raw.color:colors[index%colors.length]};
   }
@@ -37,6 +38,7 @@
       const notes=format===30||format===20?M.migratePattern(data.pattern,format,makeId,root,scales[mode]):data.notes;
       layers=[layer({...data,id:undefined,name:'Layer 1',notes,preset:data.preset??(data.instrument==='ghost'?'midnight':'haze')},makeId)];
     }
+    if(layers.some(l=>l.sample)&&layers.reduce((n,l)=>n+(l.sample?.frames||0),0)>S.max)throw new Error('Sample audio exceeds 20 seconds.');
     return {schema:7,finish:['natural','balanced','present'].includes(data.finish)?data.finish:'balanced',name:typeof data.name==='string'?data.name.slice(0,80):'',bpm,root,mode,barCount,layers,activeLayerId:layers.find(l=>l.id===data.activeLayerId)?.id||layers[0].id};
   }
   function addLayer(layers,role,makeId){
