@@ -90,3 +90,84 @@ header .ow-main a[aria-current]{text-decoration-thickness:1px}
  [data-page=home] #work .project .arrow{display:block}
 }
 @media(prefers-reduced-motion:reduce){.room-arrow{transition:none!important}}
+
+/* The shared rooms have the same wayfinding, not the same composition. */
+[data-page] .ow-main a{min-height:36px}
+[data-page=home] .desk-update{display:flex;flex-direction:column;gap:4px;align-self:flex-start;margin-top:16px;padding-top:11px;border-top:1px solid var(--ow-line);text-decoration:none}
+[data-page=home] .desk-update[hidden]{display:none}
+[data-page=home] .desk-update span{font-size:11px;color:var(--ow-muted)}
+[data-page=home] .desk-update strong{font-size:14px;font-weight:500}
+[data-page=home] .desk-update:hover strong{text-decoration:underline}
+[data-page=home] .studio-image,[data-page=explorations] .studio-image{width:100%;height:100%;object-fit:cover;object-position:50% 44%;display:block}
+[data-page=home] .studio-image{position:absolute;inset:0;transition:transform .4s ease}
+[data-page=home] .project:hover .studio-image{transform:scale(1.035)}
+[data-page=home] .desk-side .note p{font-weight:400;letter-spacing:-.025em}
+[data-page=home] .desk-side .note{border-top-color:var(--ow-ink)}
+[data-page=home] .desk-side .note a{text-decoration:underline;text-underline-offset:3px}
+
+/* Studio index: a reading list of work, with previews rather than another card grid. */
+[data-page=explorations] main,[data-page=about] main{max-width:1270px;padding-inline:clamp(20px,4vw,58px)}
+[data-page=explorations] header,[data-page=about] header{padding-block:25px 22px}
+[data-page=explorations] .page-title{display:block;padding:29px 0 25px;border-color:var(--ow-line)}
+[data-page=explorations] .page-title h1{font-size:clamp(35px,5vw,61px)}
+[data-page=explorations] #experiments .grid{display:block}
+[data-page=explorations] #experiments .project{display:grid;grid-template-columns:minmax(120px,.85fr) minmax(160px,1.2fr) minmax(170px,1.5fr) minmax(130px,.85fr);gap:4px clamp(14px,2.5vw,34px);align-items:center;padding:19px 0;border-color:var(--ow-line)}
+[data-page=explorations] .project .art{grid-column:1;grid-row:1/3;aspect-ratio:1.5;align-self:center}
+[data-page=explorations] .project .meta{grid-column:2;grid-row:1;margin:0;align-self:end}
+[data-page=explorations] .project .meta small{font:400 11px/1.4 var(--ow-body);text-transform:none;letter-spacing:0}
+[data-page=explorations] #experiments .project h3{grid-column:2;grid-row:2;margin:0;align-self:start;font-size:clamp(21px,2.2vw,28px)}
+[data-page=explorations] .project p{grid-column:3;grid-row:1/3;margin:0;max-width:40ch}
+[data-page=explorations] .project .links{grid-column:4;grid-row:1/3;justify-content:flex-end;margin:0}
+[data-page=explorations] .project .cta{font-weight:500;color:var(--ow-ink);text-underline-offset:4px}
+[data-page=explorations] .project .cta:hover{color:var(--ow-accent)}
+[data-page=explorations] .project .art svg{object-fit:cover}
+@media(max-width:850px){
+ [data-page=explorations] #experiments .project{grid-template-columns:minmax(100px,1fr) minmax(0,2.4fr);gap:6px 20px;align-items:start;padding:20px 0}
+ [data-page=explorations] .project .art{grid-column:1;grid-row:1/5;align-self:start;aspect-ratio:1.25}
+ [data-page=explorations] .project .meta{grid-column:2;grid-row:1;align-self:start}
+ [data-page=explorations] #experiments .project h3{grid-column:2;grid-row:2}
+ [data-page=explorations] .project p{grid-column:2;grid-row:3}
+ [data-page=explorations] .project .links{grid-column:2;grid-row:4;justify-content:flex-start}
+}
+@media(max-width:440px){[data-page=explorations] #experiments .project{grid-template-columns:82px minmax(0,1fr);gap:5px 14px}}
+
+/* Personal pages have a reading rhythm, not a capabilities-card catalogue. */
+[data-page=about] .page-title{padding:34px 0 31px;border-color:var(--ow-line)}
+[data-page=about] .page-title h1{font-size:clamp(39px,5.8vw,78px)}
+[data-page=about] .page-title small,[data-page=about] .profile-section small,[data-page=about] .contact small{font:400 12px/1.4 var(--ow-body);letter-spacing:0;text-transform:none;color:var(--ow-muted)}
+[data-page=about] .profile-section{gap:clamp(24px,4vw,58px);padding:33px 0}
+[data-page=about] .profile-section h2,[data-page=about] .contact h2{font-size:clamp(26px,3vw,40px)}
+[data-page=about] .capabilities{display:block}
+[data-page=about] .capabilities article,[data-page=about] .capabilities article:nth-child(n){background:transparent;border-top:1px solid var(--ow-line);padding:16px 0 19px}
+[data-page=about] .capabilities article:first-child{padding-top:0;border-top:0}
+[data-page=about] .capabilities h3,[data-page=about] .conditions h3{font-size:21px;font-weight:500;letter-spacing:-.035em}
+[data-page=about] .capabilities p,[data-page=about] .interest-grid p{font-size:15px;max-width:68ch}
+[data-page=about] .environment{background:transparent;color:var(--ow-ink);border-bottom:1px solid var(--ow-line);margin:0}
+[data-page=about] .environment p,[data-page=about] .conditions h3{color:var(--ow-ink)}
+[data-page=about] .conditions article{display:block;border-color:var(--ow-line);padding:13px 0}
+[data-page=about] .interest-grid{gap:20px 25px}
+[data-page=about] .interest-grid>div:nth-child(n){background:transparent;border:0;border-top:1px solid var(--ow-line);padding:12px 0}
+[data-page=about] .interest-grid h3,[data-page=about] .timeline-item h3{font-weight:500}
+
+/* Notes stand on their own voice. */
+[data-page=notes] :is(header,footer){max-width:1270px;padding-inline:clamp(20px,4vw,58px)}
+[data-page=notes] header{padding-block:25px 22px}
+[data-page=notes] .notes-intro{padding:26px 0 28px;border-color:var(--ow-line)}
+[data-page=notes] .notes-intro h1{font-size:clamp(38px,6vw,72px);margin:0 0 12px}
+[data-page=notes] .notes-intro p{font:400 15px/1.5 var(--ow-body)}
+[data-page=notes] .note-entry p{font:400 clamp(24px,3.5vw,41px)/1.25 var(--ow-body);letter-spacing:-.04em;color:var(--ow-ink)}
+[data-page=notes] .entry-meta{font:400 13px/1.5 var(--ow-body);letter-spacing:0;text-transform:none}
+[data-page=notes] .notes-signoff{font:400 15px/1.5 var(--ow-body);padding-block:25px 55px}
+
+/* The case index doesn't repeat the case-study illustration; detail pages retain it. */
+[data-page=case-studies] :is(header,footer){max-width:1270px;padding-inline:clamp(20px,4vw,58px)}
+[data-page=case-studies] header{padding-block:25px 22px}
+[data-page=case-studies] .case-hero{border-color:var(--ow-line)}
+[data-page=case-studies] .case-hero h1{font-size:clamp(40px,5.6vw,72px);margin:10px 0 17px}
+[data-page=case-studies] .case-main:has(.case-index) .case-hero{display:block;padding:33px 0}
+[data-page=case-studies] .case-main:has(.case-index) .case-hero p{font-size:17px}
+[data-page=case-studies] .case-index{padding-top:14px}
+[data-page=case-studies] .case-index .case-entry{border-top:0}
+[data-page=case-studies] .case-current{font:400 24px/1.2 var(--ow-body);letter-spacing:-.035em;margin:10px 0}
+@media(max-width:760px){[data-page] header .ow-main{font-size:12px;gap:0 13px}}
+@media(max-width:420px){[data-page] header .ow-main{gap:0 7px}}
