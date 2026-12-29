@@ -1,0 +1,53 @@
+/* Room entrances: common wayfinding, each project has its own atmosphere.
+   This stylesheet is loaded only by the four introduction pages, not by tools. */
+[data-room] .ow-trail{margin:12px 0 0;padding:0;gap:0 12px;font:400 12px/1.4 system-ui,sans-serif}
+[data-room] .ow-trail a{min-height:36px;text-decoration:none}
+[data-room] .ow-trail a:hover{text-decoration:underline}
+[data-room] .ow-trail .ow-back{font-weight:600}
+[data-room] .ow-related{font:400 13px/1.5 system-ui,sans-serif}
+
+/* Felt: a listening room. Warm tones, understated type, art as the record sleeve. */
+[data-room=felt] .brand{font:500 38px/.95 system-ui,sans-serif;letter-spacing:-.08em}
+[data-room=felt] .hero{padding-block:32px 50px;gap:clamp(24px,5vw,72px)}
+[data-room=felt] :is(h1,h2){font-family:system-ui,sans-serif;font-weight:400;letter-spacing:-.05em}
+[data-room=felt] h1{font-size:clamp(37px,5.1vw,70px);line-height:1.05}
+[data-room=felt] h1 em{font:inherit;color:var(--ink)}
+[data-room=felt] h2{font-size:clamp(24px,3vw,37px);line-height:1.15}
+[data-room=felt] .eyebrow{font:400 12px/1.5 system-ui,sans-serif;text-transform:none;letter-spacing:0;margin-bottom:14px}
+[data-room=felt] .cover{min-height:0;aspect-ratio:1/1;padding:clamp(14px,4vw,48px)}
+[data-room=felt] .enter{border-radius:0}
+[data-room=felt] .story{padding-block:36px}
+
+/* DreamsCatcher: cinema rather than another software landing. */
+[data-room=dreamscatcher] .brand{font:500 30px/1 system-ui,sans-serif;letter-spacing:-.06em}
+[data-room=dreamscatcher] .hero{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(23px,4vw,56px);padding:38px 0 40px}
+[data-room=dreamscatcher] h1{font:400 clamp(38px,5vw,68px)/1.04 system-ui,sans-serif;letter-spacing:-.05em}
+[data-room=dreamscatcher] h1 em{font:inherit;color:inherit}
+[data-room=dreamscatcher] h2,[data-room=dreamscatcher] .sequence article h3{font-family:system-ui,sans-serif;font-weight:400;letter-spacing:-.04em}
+[data-room=dreamscatcher] h2{font-size:clamp(25px,3.2vw,38px)}
+[data-room=dreamscatcher] .eyebrow{font:400 12px/1.5 system-ui,sans-serif;letter-spacing:0;text-transform:none}
+[data-room=dreamscatcher] .cover{aspect-ratio:1.65;display:grid;place-items:center}
+[data-room=dreamscatcher] .cover img{height:100%;object-fit:contain}
+
+/* Elsewhere: a field guide, retaining its aerial photography and separate palette. */
+[data-room=elsewhere] .brand{font:500 34px/1 system-ui,sans-serif;letter-spacing:-.065em}
+[data-room=elsewhere] .landing-hero{grid-template-columns:minmax(0,1fr) minmax(120px,205px);padding-block:25px 32px}
+[data-room=elsewhere] .landing-hero figure{max-width:205px}
+[data-room=elsewhere] .landing-hero h1{font:400 clamp(39px,5.3vw,68px)/1.02 system-ui,sans-serif;letter-spacing:-.055em}
+[data-room=elsewhere] .landing-hero .eyebrow{font:400 12px/1.5 system-ui,sans-serif;letter-spacing:0;text-transform:none}
+[data-room=elsewhere] .collection-heading h2{font:400 clamp(25px,3.2vw,36px)/1.1 system-ui,sans-serif;letter-spacing:-.04em}
+
+/* Intent + Signal: research notebook. The interactive example is unchanged. */
+[data-room=intent-signal] header strong{font:500 30px/1 system-ui,sans-serif;letter-spacing:-.055em}
+[data-room=intent-signal] header strong span{color:inherit}
+[data-room=intent-signal] .overview-hero h1{font:500 clamp(34px,4.6vw,58px)/1.08 system-ui,sans-serif;letter-spacing:-.045em}
+[data-room=intent-signal] .overview-hero{padding-top:25px}
+[data-room=intent-signal] .diagram-panel h2{font:500 clamp(21px,2.25vw,29px)/1.15 system-ui,sans-serif;letter-spacing:-.035em}
+@media(max-width:720px){
+ [data-room=felt] .hero,[data-room=dreamscatcher] .hero{grid-template-columns:1fr;gap:24px;padding:25px 0 32px}
+ [data-room=felt] .cover{aspect-ratio:1.5}
+ [data-room=elsewhere] .landing-hero{grid-template-columns:minmax(0,1fr) 94px;gap:16px;padding-block:18px 25px}
+ [data-room=elsewhere] .landing-hero h1{font-size:clamp(32px,6.1vw,48px)}
+ [data-room=elsewhere] .landing-hero figure{max-width:94px}
+}
+@media(max-width:380px){[data-room=elsewhere] .landing-hero{grid-template-columns:1fr}[data-room=elsewhere] .landing-hero figure{max-width:120px;justify-self:start}}
