@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Last Seen — Otherwise.</title><meta name="theme-color" content="#100a0c"><meta name="description" content="One postcard between Ottawa and Delhi. A photograph and a memory on each side.">
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse at 40% 20%,#290e16,transparent 62%),#0e0a0c;color:#f2e6dc;font:16px/1.5 Arial,sans-serif;--rose:#d499a0;--rule:#d9a0a331}
+header,main,footer{width:min(91%,1100px);margin:auto}header,footer,.row,.cities,.actions{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header,footer{padding:22px 0;font-size:14px}header{border-bottom:1px solid var(--rule)}
+a,button{color:inherit;cursor:pointer;text-decoration:none}a:hover{text-decoration:underline}button,input,textarea{font:inherit}button{border:0;background:none;padding:0;min-height:46px}button:disabled{opacity:.6}
+:focus-visible{outline:2px solid #fec1c8;outline-offset:5px}header a:first-child{font-size:23px;letter-spacing:-1.6px;font-weight:900}
+h1,h2,p{margin:0}h1,h2,.serif{font:normal clamp(52px,7.5vw,110px)/1 Georgia,serif;letter-spacing:-.07em}
+h1 i{color:var(--rose)}.row{padding:34px 0 26px;align-items:end}.cities{gap:clamp(20px,5vw,76px);padding-bottom:5px}.cities div{display:grid;gap:3px}.cities time{font:16px monospace;color:#e6c2c1}
+.tiny,.cities span{font:12px/1.5 monospace;text-transform:uppercase;letter-spacing:.14em;color:var(--rose)}
+article{position:relative;isolation:isolate;background:#430f1e;box-shadow:0 16px 54px #0005;display:grid;grid-template-columns:1.6fr 1fr;min-height:clamp(340px,36vw,540px)}
+article img{width:100%;height:100%;min-height:0;position:absolute;inset:0;object-fit:contain;background:#110d0e}
+.frame{position:relative;min-height:320px}.content{display:flex;flex-direction:column;justify-content:space-between;gap:32px;padding:clamp(25px,3vw,52px);background:linear-gradient(120deg,#40101e,#2d0d16)}
+.note{font:normal clamp(24px,2.35vw,38px)/1.22 Georgia,serif;letter-spacing:-.04em;white-space:pre-wrap;overflow-wrap:anywhere}
+.note.long{font-size:clamp(20px,1.8vw,27px)}.place{font:italic 34px Georgia;letter-spacing:-1.6px}.date{color:#d9adaf;font-size:15px}
+.waiting{display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;padding:clamp(24px,4vw,60px);background:radial-gradient(ellipse at 70% 125%,#b95f65 0%,#64182d 35%,transparent 68%),linear-gradient(150deg,#120e11,#400f1d 70%);border:1px solid var(--rule)}
+.waiting:before{content:"";position:absolute;z-index:-1;inset:0;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' opacity='.22' d='M0 0h160v160H0z'/%3E%3C/svg%3E")}
+.clock{font:normal clamp(64px,11vw,162px)/1 Georgia;letter-spacing:-.085em;font-variant-numeric:tabular-nums}
+.waiting .place{font-size:clamp(36px,5vw,75px);letter-spacing:-.055em}.stamp{position:absolute;right:6%;top:12%;border:1px solid #dc9da986;outline:1px solid #dc9da986;outline-offset:6px;border-radius:50%;width:clamp(68px,11vw,138px);aspect-ratio:1;display:grid;place-content:center;text-align:center;transform:rotate(13deg);font:clamp(10px,1vw,14px)/1.7 monospace;letter-spacing:.12em;color:#e6adb4}
+.actions{padding:20px 0;flex-wrap:wrap}.cta{display:inline-flex;align-items:center;justify-content:center;border-radius:3px;padding:12px 23px;background:#efdcd5;color:#231014;font-weight:bold;min-height:48px}.cta:hover{background:#ffc1ca}.line{color:#d1a5a9}.line:hover{text-decoration:underline}
+#info{display:block;margin:clamp(44px,8vw,108px) 0 24px;border-block:1px solid var(--rule);padding:clamp(38px,5vw,76px) 0;text-decoration:none}
+#info h2{display:flex;justify-content:space-between;font-size:clamp(36px,6.4vw,86px);align-items:center;margin:12px 0 20px}#info h2 span{font:normal .8em Arial;color:var(--rose);transition:transform .3s}#info:hover h2 span{transform:translate(4px,-5px)}#info p{font-size:clamp(17px,2vw,22px);color:#d7baba;max-width:51ch}
+footer{color:#be949a}form,#send{max-width:650px;margin:24px auto 50px}form h2,#send h2{font-size:clamp(38px,5vw,56px)}label{display:block;margin:22px 0 8px}input,textarea{display:block;width:100%;padding:14px;border:1px solid #825361;border-radius:3px;background:#160e12;color:inherit;margin-top:6px}input::file-selector-button{padding:9px;margin-right:12px;border:none;background:#ead4d4;cursor:pointer}textarea{resize:vertical}form p,#send p,#shareNote{color:#d8b5b7;margin:14px 0}#status{color:#ffd1d8;margin:12px 0}
+@media(max-width:680px){header,footer{padding:14px 0}.row{align-items:center;padding:22px 0}h1{font-size:clamp(36px,10vw,58px)}.cities{gap:13px;padding:0}.cities time{font-size:13px}.cities span,.tiny{font-size:11px}.cities span{letter-spacing:.07em}.waiting{min-height:365px}.stamp{top:12%;right:10%}article:not(.waiting){display:block}.frame{min-height:0}.frame img{position:static;display:block;max-height:65svh;height:auto}.content{gap:20px;padding:22px}.actions{gap:10px}.actions .cta{flex:1}.actions .tiny{font-size:10px}.place{font-size:28px}#info{margin-top:35px}}
+</style></head><body>
+<header><a href="https://utkarshanand.github.io/otherwise/">otherwise.</a><a href="https://utkarshanand.github.io/otherwise/last-seen/what-im-building/">What I’m building</a></header>
+<main><div class="row"><h1>Last <i>Seen</i></h1><div class="cities"><div><span>Ottawa</span><time id="o"></time></div><div><span>Delhi</span><time id="d"></time></div></div></div>
+<article id="card" class="waiting" aria-live="polite">
+<div class="frame" hidden><img id="photo" alt=""></div>
+<div class="content" hidden><div><div class="place" id="place"></div><div class="date" id="date"></div></div><p class="note" id="note"></p><span class="tiny" id="mark"></span></div>
+<div id="empty" class="tiny">Ottawa &nbsp; / &nbsp; Delhi</div><div id="stamp" class="stamp">LAST SEEN<br>·<br>YOW / DEL</div><div id="city" class="place">Ottawa</div><div id="clock" class="clock"></div>
+</article>
+<div class="actions" id="controls"><span class="tiny" id="side"></span><button id="flip" class="line" hidden></button><button id="add" class="cta" hidden></button></div>
+<form hidden id="editor"><h2 id="title"></h2><p id="intro"></p>
+<label>Photograph<input id="file" type="file" accept="image/*" required></label>
+<label>When <span class="line">(optional)</span><input id="when" maxlength="55" placeholder="A date, a season, a year"></label>
+<label>What do you remember?<textarea rows="4" id="memory" maxlength="380" required placeholder="A detail only you would notice…"></textarea></label>
+<button class="cta" id="preview">Preview your side</button></form>
+<div id="review" hidden><p>Publishing puts this photo and note on the public Last Seen page. Leave out names and anything private. Your side is final once published.</p><div class="actions"><button id="edit" class="line">Keep editing</button><button class="cta" id="save">Publish my side</button></div></div>
+<section id="send" hidden><h2 id="shareHeading"></h2><p id="message"></p><div class="actions"><button id="copy" class="cta">Copy link</button><button id="share" class="line">Share</button></div><input id="url" aria-label="Link to share" readonly hidden><p role="status" id="shareNote"></p></section>
+<p role="status" id="status"></p>
+<a id="info" href="https://utkarshanand.github.io/otherwise/last-seen/what-im-building/"><span class="tiny">Behind Last Seen</span><h2>What I’m building <span>↗</span></h2><p>What happens to the places someone knows by heart when you’ve only ever seen them through a screen?</p></a>
+</main><footer><span>Last Seen</span><a href="https://utkarshanand.github.io/otherwise/explorations/">Around the studio</a></footer>
+<script>
+const el=id=>document.getElementById(id),show=(id,on)=>el(id).hidden=!on,put=(id,v)=>el(id).textContent=v
+const home='https://utkarshanand.github.io/otherwise/last-seen/',app='https://otherwise-postcards-ua.silkyaphid131072.chatgpt.site/'
+const api=(location.hostname==='utkarshanand.github.io'?app:'/')+'api/seen'
+const token=new URLSearchParams(location.hash.slice(1)).get('write')||''
+let initial={},data={},admin=false,canWrite=false,back=false,preview=false,blob,src,shareURL,orientation
+const times=['America/Toronto','Asia/Kolkata'].map(timeZone=>new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone}))
+function tick(){const now=new Date();put('o',times[0].format(now));put('d',times[1].format(now));put('clock',times[+back].format(now))}
+tick();setInterval(tick,10000)
+function render(draft){
+ const side=back?'back':'front',face=draft||data[side],city=back?'Delhi':'Ottawa'
+ tick();el('card').classList.toggle('waiting',!face)
+ for(const id of ['stamp','city','clock','empty'])show(id,!face)
+ for(const cls of ['.frame','.content'])document.querySelector(cls).hidden=!face
+ put('empty',back?'Side B · Awaiting a reply':'Side A · Local time')
+ put('city',city)
+ if(face){
+ put('place',city);put('date',face.date);put('note',face.note);el('note').classList.toggle('long',face.note.length>115)
+ put('mark',back?'Delhi  /  Ottawa':'Ottawa  /  Delhi')
+ el('photo').alt='Photograph from '+city
+ el('photo').src=draft?src:api+'?image='+side
+ el('card').style.gridTemplateColumns=face.orientation==='portrait'?'1fr 1.35fr':'1.6fr 1fr'
+ }else el('card').style.gridTemplateColumns=''
+ put('side',back?'Side B · Delhi':'Side A · Ottawa')
+ show('flip',!!data.back||!data.front||!canWrite)
+ put('flip',back?'Flip to Ottawa ↻':'Flip to Delhi ↻')
+ show('add',canWrite);put('add',admin?'Add your Ottawa photograph':'Add your side')
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)el('card').animate([{opacity:.4,transform:'perspective(900px) rotateY(-9deg)'},{opacity:1,transform:'none'}],{duration:460})
+}
+el('flip').onclick=()=>{back=!back;render()}
+function sharing(invite){
+ shareURL=invite?app+'#write='+invite:home
+ show('send',true);put('shareHeading',invite?'Your side is saved.':'Both sides are here.')
+ put('message',invite?'Send this one-use link to the person in Delhi. Anyone with it can publish the second side until it’s filled.':'Send the finished postcard back. This link opens both sides without sign-in.')
+ show('share',!!navigator.share);put('copy',invite?'Copy invitation':'Copy finished postcard link')
+ el('url').value=shareURL
+}
+el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(shareURL);put('shareNote','Copied. Paste it into your conversation.')}catch{show('url',true);el('url').select()}}
+el('share').onclick=async()=>{try{await navigator.share({title:'Last Seen',url:shareURL})}catch(e){if(e.name!=='AbortError')el('copy').click()}}
+async function start(){
+ try{
+ const response=await fetch(api,{cache:'no-store'})
+ if(!response.ok)throw Error()
+ data=await response.json()
+ if(token){
+ const r=await fetch(api,{method:'POST',headers:{'X-Last-Seen':token,'X-Action':'check'}})
+ if(!r.ok)put('status','This invitation is unavailable. Check the link you received.')
+ else{
+ const state=await r.json();admin=state.admin;initial=state.draft||{};canWrite=admin?!data.front:!!data.front&&!data.back
+ if(state.invite)sharing(state.invite)
+ if(data.back){back=!admin;sharing()}
+ }
+ }
+ render()
+ }catch{if(location.hostname==='utkarshanand.github.io'){location.replace(app);return}put('status','Couldn’t load the postcard. Refresh to try again.')}
+}
+function scrollToCard(){el('card').scrollIntoView({block:'start'})}
+el('add').onclick=()=>{
+ put('title',admin?'Your side of Ottawa':'Your side of Delhi')
+ put('intro',admin?'Choose the photograph you want to send. Your note and dates are editable.':'Choose a place you’d take them to. Add one photograph and a few words.')
+ if(admin){el('memory').value=initial.note||'';el('when').value=initial.date||''}
+ show('controls',false);show('editor',true);el('editor').scrollIntoView({block:'start'})
+}
+el('editor').onsubmit=async e=>{
+ e.preventDefault();put('status','')
+ const note=el('memory').value.trim()
+ if(!note){el('memory').focus();return}
+ el('preview').disabled=true
+ try{
+ const bitmap=await createImageBitmap(el('file').files[0]),c=document.createElement('canvas')
+ const k=Math.min(1,2200/Math.max(bitmap.width,bitmap.height))
+ c.width=Math.max(1,Math.round(bitmap.width*k));c.height=Math.max(1,Math.round(bitmap.height*k))
+ orientation=c.height>c.width?'portrait':'landscape'
+ c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);bitmap.close()
+ blob=await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',.9))
+ if(!blob||blob.size>5000000)throw Error()
+ if(src)URL.revokeObjectURL(src);src=URL.createObjectURL(blob)
+ back=!admin;preview=true;render({note,date:el('when').value.trim(),orientation})
+ show('editor',false);show('review',true);scrollToCard()
+ }catch{put('status','Try a smaller JPEG or PNG. This photo couldn’t be opened.')}finally{el('preview').disabled=false}
+}
+el('edit').onclick=()=>{show('editor',true);show('review',false);put('status','');el('editor').scrollIntoView({block:'start'})}
+el('save').onclick=async()=>{
+ if(!preview)return
+ el('save').disabled=el('edit').disabled=true;put('status','Saving your photograph…')
+ const f=new FormData();f.set('photo',blob,'memory.jpg');f.set('date',el('when').value.trim());f.set('note',el('memory').value.trim());f.set('orientation',orientation)
+ try{
+ const r=await fetch(api,{method:'POST',headers:{'X-Last-Seen':token},body:f})
+ if(r.status===409){location.reload();return}
+ if(!r.ok)throw Error()
+ const result=await r.json()
+ data[admin?'front':'back']={note:f.get('note'),date:f.get('date'),orientation}
+ canWrite=preview=false;render();show('review',false);show('controls',true);put('status','');sharing(result.invite)
+ el('send').scrollIntoView({block:'center'})
+ }catch{put('status','Couldn’t confirm the save. Your preview is still here. Try again.')}finally{el('save').disabled=el('edit').disabled=false}
+}
+start()
+</script></body></html>
