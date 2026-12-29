@@ -194,14 +194,11 @@ header .ow-main a[aria-current]{text-decoration-thickness:1px}
 [data-page=home] .feeling:hover .feeling-link{text-decoration:underline;color:var(--ow-ink)}
 [data-page=home] .specimen{aspect-ratio:2.15;min-height:150px;background:#382b30}
 [data-page=home] #work{margin-top:43px}
-[data-page=home] #work .work{grid-template-columns:minmax(0,1fr) minmax(0,.83fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:end}
+[data-page=home] #work .work{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2.1vw,28px);align-items:start}
 [data-page=home] #work .project .info{border:0;padding:12px 0 15px}
 [data-page=home] #work .project h3{font-weight:400}
-[data-page=home] #work .project[data-project=intent-signal] .art{aspect-ratio:1.16}
-[data-page=home] #work .project[data-project=elsewhere] .art{display:block;aspect-ratio:auto}
-[data-page=home] #work .project[data-project=elsewhere] .studio-image{position:static;width:100%;height:auto;object-fit:contain}
-[data-page=home] #work .project[data-project=dreamscatcher] .art{aspect-ratio:1.6}
-[data-page=home] #work .project[data-project=felt] .art{aspect-ratio:1.25}
+[data-page=home] #work .project .art{aspect-ratio:640/390;min-height:0;flex:none;overflow:hidden}
+[data-page=home] #work .project[data-project=elsewhere] .studio-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 44%}
 [data-page=home] .a1{background:#d5d2c6}
 [data-page=home] .a4{background:#d0bd7c}
 [data-page=home][data-theme=dark] .a1{background:#303b38}
@@ -213,6 +210,9 @@ header .ow-main a[aria-current]{text-decoration-thickness:1px}
 [data-page=notes] .feeling-entry p{font:300 clamp(43px,7vw,87px)/1.05 var(--ow-display);letter-spacing:-.045em}
 [data-page=notes] .note-entry.current{border-top:1px solid var(--ow-line)}
 [data-page=notes] .notes-list{padding-bottom:54px}
+@media(max-width:1000px){
+ [data-page=home] #work .work{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px}
+}
 @media(max-width:760px){
  [data-page=home] header{padding-block:20px 13px}
  [data-page=home] .desk-layout{grid-template-columns:1fr;gap:30px}
@@ -227,5 +227,4 @@ header .ow-main a[aria-current]{text-decoration-thickness:1px}
  [data-page=home] .feeling{min-height:160px;align-items:flex-start;padding-left:12px}
  [data-page=home] .specimen{aspect-ratio:1.85}
  [data-page=home] #work .work{grid-template-columns:1fr;gap:21px}
- [data-page=home] #work .project[data-project=elsewhere] .art{max-width:80%;margin-inline:auto}
 }
