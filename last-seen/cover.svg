@@ -1,1 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 390"><defs><radialGradient id="g" cx=".7" cy="1" r="1"><stop stop-color="#a14957"/><stop offset=".55" stop-color="#551326"/><stop offset="1" stop-color="#170c11"/></radialGradient><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3"/></filter></defs><path fill="url(#g)" d="M0 0h640v390H0z"/><path filter="url(#n)" opacity=".21" d="M0 0h640v390H0z"/><g fill="#f1e6df"><text x="45" y="59" style="font:17px monospace;letter-spacing:3px">OTTAWA / DELHI</text><text x="40" y="322" style="font:110px Georgia;letter-spacing:-7px">Last <tspan fill="#e2a6ad" font-style="italic">Seen</tspan></text></g><g transform="translate(524 109) rotate(13)" stroke="#d58d99" fill="none"><circle r="67"/><circle r="61"/><text x="0" y="5" style="font:15px monospace" text-anchor="middle" stroke="none" fill="#e6aab4">YOW / DEL</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 390" width="640" height="390">
+<title>Ottawa and Delhi</title>
+<path fill="#401f29" d="M0 0H640V390H0Z"/>
+<g stroke="#e4c7bf" stroke-opacity=".55" fill="none"><path d="M0 285L640 105M320 0V390" stroke-dasharray="3 8"/><path d="M55 0V390M585 0V390" opacity=".5"/></g>
+<g stroke="#e9c6bf" stroke-width="1.12" opacity=".92" fill="none"><ellipse rx="90" ry="162" transform="translate(210 226) rotate(-52)"/>
+<ellipse rx="90" ry="162" transform="translate(222.2 222.55) rotate(-46.4)"/>
+<ellipse rx="90" ry="162" transform="translate(234.4 219.1) rotate(-40.8)"/>
+<ellipse rx="90" ry="162" transform="translate(246.6 215.65) rotate(-35.2)"/>
+<ellipse rx="90" ry="162" transform="translate(258.8 212.2) rotate(-29.6)"/>
+<ellipse rx="90" ry="162" transform="translate(271 208.75) rotate(-24)"/>
+<ellipse rx="90" ry="162" transform="translate(283.2 205.3) rotate(-18.40)"/>
+<ellipse rx="90" ry="162" transform="translate(295.4 201.85) rotate(-12.80)"/>
+<ellipse rx="90" ry="162" transform="translate(307.6 198.4) rotate(-7.20)"/>
+<ellipse rx="90" ry="162" transform="translate(319.8 194.95) rotate(-1.60)"/>
+<ellipse rx="90" ry="162" transform="translate(332 191.5) rotate(4)"/>
+<ellipse rx="90" ry="162" transform="translate(344.2 188.05) rotate(9.60)"/>
+<ellipse rx="90" ry="162" transform="translate(356.4 184.6) rotate(15.20)"/>
+<ellipse rx="90" ry="162" transform="translate(368.6 181.15) rotate(20.80)"/>
+<ellipse rx="90" ry="162" transform="translate(380.80 177.7) rotate(26.40)"/>
+<ellipse rx="90" ry="162" transform="translate(393 174.25) rotate(32)"/>
+<ellipse rx="90" ry="162" transform="translate(405.2 170.8) rotate(37.60)"/>
+<ellipse rx="90" ry="162" transform="translate(417.4 167.35) rotate(43.20)"/>
+<ellipse rx="90" ry="162" transform="translate(429.6 163.9) rotate(48.8)"/></g>
+<circle cx="210" cy="226" r="18" fill="#e29aa7"/><circle cx="430" cy="164" r="18" fill="#f4e3d4"/>
+<g font-family="monospace" font-size="12" letter-spacing="2" fill="#ecd2cb"><text x="72" y="31">OTTAWA</text><text x="568" y="367" text-anchor="end">DELHI</text></g>
+</svg>
