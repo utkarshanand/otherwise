@@ -3,12 +3,12 @@
 A personal music studio for discovery and intentional composition. Felt is built by making music, observing creative friction, and iterating on it rather than copying a DAW feature checklist.
 
 - **Story:** https://utkarshanand.github.io/otherwise/felt/
-- **Studio:** https://utkarshanand.github.io/otherwise/felt/studio.html
+- **Studio:** https://utkarshanand.github.io/otherwise/felt/studio/
 - **Release journal:** https://utkarshanand.github.io/otherwise/felt/release-notes/
 
 ## Run and test
 
-No account, package installation, external audio service or build step is needed. From the repository root, run `python -m http.server 8000` and open `http://localhost:8000/felt/` for the story or `http://localhost:8000/felt/studio.html` for the instrument. Audio starts after a user gesture in a browser with Web Audio support. Run the dependency-free model regression tests with `node --test felt/*.test.cjs` (Node 20+). Run `node --check felt/studio.js`, `node --check felt/model.js`, `node --check felt/project.js`, `node --check felt/sketch.js`, `node --check felt/arrangement.js`, and `node --check felt/synth.js` for syntax checks.
+No account, package installation, external audio service or build step is needed. From the repository root, run `python -m http.server 8000` and open `http://localhost:8000/felt/` for the story or `http://localhost:8000/felt/studio/` for the instrument. Audio starts after a user gesture in a browser with Web Audio support. Run the dependency-free model regression tests with `node --test felt/*.test.cjs` (Node 20+). Run `node --check felt/studio.js`, `node --check felt/model.js`, `node --check felt/project.js`, `node --check felt/sketch.js`, `node --check felt/arrangement.js`, and `node --check felt/synth.js` for syntax checks.
 
 ## Current scope — 0.19.0
 
@@ -55,7 +55,7 @@ No account, package installation, external audio service or build step is needed
 | File | Responsibility |
 |---|---|
 | `index.html`, `story.css`, `cover.svg` | Editorial introduction and link to the studio |
-| `studio.html` | Semantic workspace and controls |
+| `studio/index.html` | Semantic workspace and controls (`studio.html` redirects here) |
 | `studio.css` | Visual system and responsive layout |
 | `model.js` | Pure timeline transformations and validation; also usable from Node |
 | `project.js` | Layer model, preset banks, legacy migration and shared loop/mute rules |

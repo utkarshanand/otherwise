@@ -73,7 +73,7 @@ Separate instrument identity from preset selection. Ghost Keys uses a velocity-s
 
 ## Public entry — the story behind the instrument
 
-The project now opens on an editorial page at `/felt/`. It introduces firsthand composition friction and the practice of building Felt by making instrumentals, then offers a direct studio link. The new `/felt/studio.html` path serves the same workspace, audio implementation and storage key on the same origin. The artwork reuses Felt’s existing Otherwise cover. No new version of the instrument, audio behavior, storage schema or data migration is introduced. Existing bookmarks to `/felt/` now open the introduction; the release journal links directly to the studio.
+The project now opens on an editorial page at `/felt/`. It introduces firsthand composition friction and the practice of building Felt by making instrumentals, then offers a direct studio link. The new `/felt/studio/` path serves the same workspace, audio implementation and storage key on the same origin. The artwork reuses Felt’s existing Otherwise cover. No new version of the instrument, audio behavior, storage schema or data migration is introduced. Existing bookmarks to `/felt/` now open the introduction; the release journal links directly to the studio.
 
 
 ## 0.8.0 — A bridge from an idea to sound
