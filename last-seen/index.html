@@ -211,7 +211,7 @@ article.print{--ratio:1.46;position:relative;isolation:isolate;overflow:hidden;a
 .exposed:before{content:'';z-index:-1;position:absolute;inset:0;background:radial-gradient(ellipse 83% 82% at center,transparent 43%,#0002 74%,#0007)}
 .where,.captionBlock{padding:5%;position:relative}
 .where{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;column-gap:10px;row-gap:4px;font-weight:700;line-height:1.16;letter-spacing:-.03em}
-.where span:last-child{font-size:.84em;font-weight:500}
+.where span:last-child{font-size:clamp(18px,1.85vw,22px);font-weight:700;line-height:1.15;letter-spacing:-.035em}
 .where:before,.captionBlock:before{content:'';position:absolute;inset:0 0 -52%;z-index:-1;background:linear-gradient(#000b,#0007 54%,transparent)}
 .captionBlock{margin-top:auto}
 .captionBlock:before{inset:-45% 0 0;background:linear-gradient(transparent,#0006 32%,#000b)}
@@ -237,7 +237,7 @@ article.print{flex:none;min-height:210px;aspect-ratio:min(var(--ratio),1.46)}
 article.print.blank{aspect-ratio:auto;height:auto;min-height:clamp(166px,28svh,225px)}
 .print h2{font-size:clamp(21px,6.1vw,29px)}
 .print.position3 h2{font-size:clamp(18px,5.1vw,26px)}
-.print.extended h2{font-size:17px}.signature{font-size:13px;margin-top:14px}.where{font-size:14px}.where span:last-child{font-size:12px}.where{flex-direction:column;align-items:flex-start}.where span:last-child:empty{display:none}
+.print.extended h2{font-size:17px}.signature{font-size:13px;margin-top:14px}.where{font-size:14px}.where span:last-child{font-size:17px}.where{flex-direction:column;align-items:flex-start}.where span:last-child:empty{display:none}
 }
 .print .where,.print .captionBlock{flex-shrink:0}article.print.exposed:not(.extended){min-block-size:max-content}article.print.blank{min-height:210px}@media(max-width:790px){article.print.blank{min-height:clamp(166px,28svh,225px)}}
 main.single{width:min(92%,820px);margin:auto;display:flex;flex-direction:column;align-items:stretch;gap:16px;padding:clamp(14px,4svh,45px) 0;min-height:auto}
