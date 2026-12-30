@@ -1,8 +1,8 @@
 /* Change this selection when your attention changes.
-   Project keys: intent-signal, elsewhere, felt, dreamscatcher.
+   Project keys: intent-signal, elsewhere, felt, dreamscatcher, last-seen.
    The HTML includes a usable default even when JavaScript is disabled. */
 (() => {
-  const desk = { project: 'felt', focus: 'Currently exploring sampling and the music-making workflow.', update: { project: 'felt', href: './felt/release-notes/', meta: 'From the release journal · 0.19.0', title: 'Play a sound you found. ↗' } };
+  const desk = { project: 'last-seen', focus: 'Exploring how shared memories connect people through places and time.', update: { project: 'last-seen', href: './last-seen/what-im-building/', meta: 'Last Seen / Field notes', title: 'What I’m building. ↗' } };
   const featured = document.getElementById('desk-project');
   const around = document.getElementById('studio-projects');
   const focus = document.getElementById('desk-focus');
