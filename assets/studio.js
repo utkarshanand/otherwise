@@ -2,7 +2,7 @@
    Project keys: intent-signal, elsewhere, felt, dreamscatcher, last-seen.
    The HTML includes a usable default even when JavaScript is disabled. */
 (() => {
-  const desk = { project: 'last-seen', focus: 'Exploring how shared memories connect people through places and time.', update: { project: 'last-seen', href: './last-seen/what-im-building/', meta: 'Last Seen / Field notes', title: 'What I’m building. ↗' } };
+  const desk = { project: 'last-seen', focus: 'Exploring how a simple exchange can grow into a collective archive.', update: { project: 'last-seen', href: './last-seen/what-im-building/', meta: 'Last Seen / Field notes', title: 'What I’m building. ↗' } };
   const featured = document.getElementById('desk-project');
   const around = document.getElementById('studio-projects');
   const focus = document.getElementById('desk-focus');
