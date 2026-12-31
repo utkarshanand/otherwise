@@ -86,16 +86,33 @@ function commit(before,message) {
   history.push(before);if(history.length>50)history.shift();future=[];updateHistory();
   if(message)setStatus(message);save();
 }
+function snapshotSound(){
+  return {sound:{instrument,preset,params:params.slice(),envelope:activeLayer().envelope}};
+}
+function restoreSound(from,to){
+  to.push(snapshotSound());
+  applySound(from.pop().sound);
+  updateHistory();save();setStatus(P.soundName(activeLayer()));
+}
+function applySound(sound){
+  stop();stopWander();
+  Object.assign(activeLayer(),sound);
+  ({instrument,preset,params}=activeLayer());
+  synth.dispose();engines.delete(activeLayerId);
+  synth=engineFor(activeLayer());refreshAudio();refreshLayerControls();
+}
 function replaceNotes(next,message) {
   const before=M.snapshot(notes);notes=next;if(!chosen())selected=null;
   clearPreview(false);paintNotes();commit(before,message);
 }
 function undo() {
   if(drag)cancelDrag();if(!history.length)return;groupClear();
+  if(history.at(-1).sound)return restoreSound(history,future);
   future.push(M.snapshot(notes));notes=history.pop();selected=null;clearPreview(false);paintNotes();updateHistory();setStatus('Last edit undone');save();
 }
 function redo() {
   if(drag)cancelDrag();if(!future.length)return;groupClear();
+  if(future.at(-1).sound)return restoreSound(future,history);
   history.push(M.snapshot(notes));notes=future.pop();selected=null;clearPreview(false);paintNotes();updateHistory();setStatus('Edit restored');save();
 }
 
@@ -215,13 +232,19 @@ function refreshInstrument(){
   $('#preset').value=preset;
   $('#instrumentChoice').value=instrument;
   $('#instrumentChoice').disabled=atmosphere;
-  $('.instrument-heading h2').textContent=sampling?'Sampler.':atmosphere?'Atmosphere.':instrument==='piano'?'Acoustic piano.':instrument==='ghost'?'Ghost keys.':'Soft circuit.';
+  $('.instrument-heading h2').textContent=instrument==='harmonium'?'Angan.':sampling?'Sampler.':atmosphere?'Atmosphere.':instrument==='piano'?'Acoustic piano.':instrument==='ghost'?'Ghost keys.':'Soft circuit.';
   $('#atmospherePreview').hidden=!atmosphere;if(!atmosphere)$('#atmosphereRegion').hidden=true;$('#wander').hidden=atmosphere;
   $('.envelope').hidden=atmosphere;$('.instrument-extra').hidden=atmosphere;
   $('#pianoView').disabled=atmosphere;$('#example').disabled=atmosphere;
   $('#p2').closest('.control').hidden=atmosphere;
   renderAtmosphereBars();
-  const names=atmosphere?['Texture','Warmth',null,null,'Movement','Space']:instrument==='piano'?['Hammer','Tuning','Brightness',null,'Body','Space']:instrument==='ghost'?['Tines','Pitch drift','Brightness',null,'Motion','Space']:defs;
+  $('#changeSound').hidden=sampling;
+  $('#reedTips').hidden=instrument!=='harmonium';
+  for(const input of document.querySelectorAll('#controls input')){
+    if(instrument==='harmonium')input.setAttribute('aria-describedby',input.id+'-hint');
+    else input.removeAttribute('aria-describedby');
+  }
+  const names=instrument==='harmonium'?['Reeds','Spread','Brightness',null,'Bellows','Space']:atmosphere?['Texture','Warmth',null,null,'Movement','Space']:instrument==='piano'?['Hammer','Tuning','Brightness',null,'Body','Space']:instrument==='ghost'?['Tines','Pitch drift','Brightness',null,'Motion','Space']:defs;
   names.forEach((n,i)=>{if(n)document.querySelector('label[for="p'+i+'"]').textContent=n;});refreshEnvelope();
 }
 refreshInstrument();

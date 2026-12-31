@@ -1,0 +1,33 @@
+#sounds{width:min(680px,96vw);height:min(690px,94dvh);padding:20px;border:1px solid #5f5140;border-radius:16px;background:var(--panel);color:var(--ink);box-shadow:0 30px 90px #0008}
+#sounds[open]{display:flex;flex-direction:column;gap:12px}
+#sounds::backdrop{background:#0c0b09c9}
+#sounds header,#feelings,#sounds .sources,#sounds .compare,#tryKeys{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#sounds header{justify-content:space-between}
+#sounds h2{font:normal 32px Georgia,serif;letter-spacing:-.04em;margin:4px 0}
+#sounds button,#sounds select{min-height:34px}
+#sounds [hidden]{display:none}
+#feelings button{border-radius:24px;flex:1}
+#feelings [aria-pressed=true],#sounds #keepSound{background:#e2b58d;color:#24190f}
+#source{flex:1;min-width:120px}
+#soundsList{display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow:auto;min-height:0;flex:1;align-content:start;padding:3px}
+#soundsList button{display:grid;gap:4px;text-align:left;white-space:normal;padding:14px;background:#282620;height:auto;border-radius:10px}
+#soundsList button:is(:hover,[aria-pressed=true]){border-color:#deb78e;background:#3c3026}
+#soundsList small{color:#deba95;letter-spacing:.06em}
+#soundsList strong{font:normal 22px Georgia,serif}
+#soundsList span,#reedTips{color:#c6bcaa;font-size:12px}
+#sounds footer{display:grid;gap:10px;border-top:1px solid #514637;padding-top:10px}
+#tryKeys button{flex:1;color:#2d281f;background:#ddd1ba;padding:4px}
+#tryKeys button:active{background:#d59362}
+#keepSound{margin-left:auto}
+#changeSound{font-size:12px;padding:6px}
+#reedTips{min-height:32px;margin:0}
+@media(max-width:550px){
+ #sounds{padding:10px;font-size:12px}
+ #sounds[open]{gap:7px}
+ #sounds h2{font-size:23px}
+ #sounds button,#sounds select{font-size:11px;padding:5px}
+ #soundsList{grid-template-columns:1fr}
+ #soundsList button{padding:9px}
+ #soundsList strong{font-size:18px}
+ #sounds .sources,#sounds .compare,#feelings,#tryKeys{gap:3px}
+}

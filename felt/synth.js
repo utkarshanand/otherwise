@@ -28,6 +28,9 @@ class FeltSynth {
   }
   settings(params,bpm) {
     this.params=params.slice();this.bpm=bpm;this.effects();
+    if(this.instrument==='harmonium'&&this.context){
+      for(const v of this.voices)v.shape?.(this.params,this.context.currentTime);
+    }
     if(this.instrument==='atmosphere'&&this.context)for(const v of this.voices)if(v.atmosphere){
       const {kind,filter,body,motion,depth}=v.atmosphere,p=this.params.map(x=>x/100),now=this.context.currentTime;
       filter.frequency.setTargetAtTime(Math.min(this.context.sampleRate*.44,[900,4500,600,8700,1400,650][kind]*Math.pow(2,(.5-p[1])*2.8)),now,.08);
@@ -52,6 +55,7 @@ class FeltSynth {
   updateGain(){if(this.context)this.master.gain.setTargetAtTime(this.muted?0:.55*this.volume/100,this.context.currentTime,.035);}
   dispose(){this.stopAll();if(this.context){this.master.disconnect();this.analyser.disconnect();this.feedback.disconnect();this.delay.disconnect();}}
   voice(m,t,duration,velocity=96) {
+    if(this.instrument==='harmonium')return this.reedVoice(m,t,duration,velocity);
     if(this.instrument==='sample')return this.sampleVoice(m,t,duration,velocity);
     if(this.instrument==='atmosphere')return this.atmosphereVoice(t,duration,velocity);
     if(this.instrument==='piano')return this.pianoVoice(m,t,duration,velocity);
@@ -73,6 +77,54 @@ class FeltSynth {
     this.voices.add(v);all.forEach(o=>o.start(t));
     a.onended=()=>{v.ended=true;this.voices.delete(v);[...all,ag,bg,sg,filter,env,lg].forEach(n=>n.disconnect());};
     if(duration!=null)this.release(v,t+Math.max(this.envelope ? .001 : envelope.attack,duration));
+    return v;
+  }
+  reedVoice(m,t,duration,velocity){
+    const ac=this.context;if(!ac)return null;
+    const [mix,spread,brightness,,motion]=this.params.map(x=>x/100);
+    const hz=440*2**((m-69)/12);
+    // Two free reeds, with a slightly different upper spectrum on the second rank.
+    if(!this.reeds)this.reeds=[
+      [0,1,.59,.42,.19,.26,.12,.13,.084,.05,.06,.04,.02],
+      [0,1,.48,.57,.28,.19,.16,.08,.11,.07,.04,.03]
+    ].map(partials=>ac.createPeriodicWave(new Float32Array(partials.length),Float32Array.from(partials)));
+    const body=ac.createBiquadFilter(),pressure=ac.createGain(),env=ac.createGain();
+    body.frequency.value=Math.min(ac.sampleRate*.44,hz+520*10**brightness);
+    body.Q.value=1.1;
+    const gains=[];
+    const all=this.reeds.map((wave,i)=>{
+      const reed=ac.createOscillator(),gain=ac.createGain();
+      reed.setPeriodicWave(wave);reed.frequency.value=hz;
+      const cents=(i?1:-1)*spread*9;
+      reed.detune.setValueAtTime(cents-7,t);
+      reed.detune.setTargetAtTime(cents,t,.021);
+      gains.push(gain);
+      gain.gain.value=i?mix*.6:1-mix*.38;
+      reed.connect(gain).connect(body);
+      return reed;
+    });
+    const pump=ac.createOscillator(),depth=ac.createGain();
+    pump.frequency.value=.66+motion*.6;depth.gain.value=.21*motion;
+    pump.connect(depth).connect(pressure.gain);all.push(pump);
+    body.connect(pressure).connect(env);env.connect(this.dry);env.connect(this.delay);
+    const envelope=E.resolve(this.instrument,this.params,this.envelope),peak=.108*velocity/127;
+    E.start(env.gain,t,peak,envelope);
+    const v={env,all,envelope,peak,ended:false,start:t,releaseAt:Infinity};
+    v.shape=(values,now)=>{
+      const [blend,width,tone,,air]=values.map(x=>x/100);
+      const smooth=(param,value)=>param.setTargetAtTime(value,now,.03);
+      smooth(gains[0].gain,1-blend*.38);smooth(gains[1].gain,blend*.6);
+      smooth(all[0].detune,-width*9);smooth(all[1].detune,width*9);
+      smooth(body.frequency,Math.min(ac.sampleRate*.44,hz+520*10**tone));
+      smooth(pump.frequency,.66+air*.6);smooth(depth.gain,air*.21);
+    };
+    this.voices.add(v);
+    all[0].onended=()=>{
+      v.ended=true;this.voices.delete(v);
+      [...all,depth,body,pressure,env].forEach(node=>node.disconnect());
+    };
+    all.forEach(o=>o.start(t));
+    if(duration!=null)this.release(v,t+duration);
     return v;
   }
   sampleVoice(m,t,duration,velocity){
