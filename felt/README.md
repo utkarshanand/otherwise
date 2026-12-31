@@ -10,7 +10,7 @@ A personal music studio for discovery and intentional composition. Felt is built
 
 No account, package installation, external audio service or build step is needed. From the repository root, run `python -m http.server 8000` and open `http://localhost:8000/felt/` for the story or `http://localhost:8000/felt/studio/` for the instrument. Audio starts after a user gesture in a browser with Web Audio support. Run the dependency-free model regression tests with `node --test felt/*.test.cjs` (Node 20+). Run `node --check felt/studio.js`, `node --check felt/model.js`, `node --check felt/project.js`, `node --check felt/sketch.js`, `node --check felt/arrangement.js`, and `node --check felt/synth.js` for syntax checks.
 
-## Current scope — 0.22.0
+## Current scope — 0.22.1
 
 - Collections, favourites, contextual instrument panel, direct arrangement selection and editing, inline percussion with original After hours and Angan Baithak kits. One rhythm kit per project; switching maps existing hits to the four new strokes. Original Felt piano is distinct from the legacy sampled piano. See [creator rights](CREATOR-RIGHTS.md). Older projects retain legacy voice identifiers and kit when they contain hits.
 
@@ -112,3 +112,5 @@ Each note has an integer MIDI pitch `m` (36–83), absolute sixteenth-note `star
 
 ### Sound library direction
 Collections are curated creative explorations, not instrument categories. Angan explores memory and belonging; Ghost Keys explores the space between dreams and reality; Stillroom explores intimacy. Every available sound is also reachable by instrument or feeling. Atmosphere is a first-class path for scoring visuals, environmental texture and sound design as well as music. This release surfaces existing procedural atmospheres; future work should explore scene-aligned timing and transitions without requiring a musical grid.
+
+Sound shaping uses engine-specific copy and endpoint labels in sound-controls.js. Only relevant parameters are exposed, and hover/focus help is bounded to a fixed-height region. The scope is optional, sized by a ResizeObserver and only drawn while visible; its bitmap cannot resize the inspector. Sound synthesis and project values remain unchanged. Most tonal changes on piano, soft synth and electric keys apply to newly started notes; harmonium, atmosphere and echo support live changes.

@@ -232,23 +232,4 @@
   $('#changeDrumKit').onclick=()=>open(false,null,true);
   $('#drumCollection').onclick=()=>open(true,'angan');
 
-  const tips={
-    p0:'Blend in a second reed for a fuller note.',
-    p1:'Move the reeds slightly out of tune for a gentle shimmer.',
-    p2:'Let more of the high reed buzz through.',
-    p4:'Make air pressure rise and fall as the note holds.',
-    p5:'Turn up the echo to move the sound farther away.'
-  };
-  const tip=$('#reedTips'),hint=tip.textContent;
-  for(const [key,copy] of Object.entries(tips)){
-    const input=$('#'+key),row=input.closest('.control');
-    const show=()=>{if(instrument==='harmonium')tip.textContent=copy;};
-    const reset=()=>{tip.textContent=hint;};
-    row.addEventListener('pointerenter',show);row.addEventListener('pointerleave',reset);
-    input.addEventListener('focus',show);input.addEventListener('input',show);
-    input.addEventListener('blur',reset);
-    const description=document.createElement('span');
-    description.hidden=true;description.id=key+'-hint';description.textContent=copy;
-    row.append(description);
-  }
 })();

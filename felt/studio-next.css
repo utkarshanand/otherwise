@@ -7,7 +7,6 @@
 #shapeSound{border-top:1px solid var(--line);margin-top:8px;padding-top:10px}
 #shapeSound>summary{cursor:pointer;font-size:13px;color:#e5d4bb;list-style-position:inside}
 #shapeSound[open]>summary{margin-bottom:12px}
-#reedTips{min-height:0}
 #keys .key{background:#ddd1ba;color:#302820;border:1px solid #8b7963;min-height:45px;font-family:Georgia,serif}
 #keys .key.active{background:#efa86d;color:#24170d}
 .instrument-body .scope-shell{margin-top:8px}
@@ -68,3 +67,26 @@
 #drumArrangement.kit-active .track-edit{margin-left:0}
 #drumArrangement.kit-active #drumEditButton{margin-left:6px}
 @media(max-width:740px){#drumArrangement.kit-active .arrangement-label{flex-direction:column;align-items:stretch}#drumArrangement.kit-active .arrangement-label .arrangement-title{flex:0 1 auto}#drumArrangement.kit-active .arrangement-mix{justify-content:flex-start}}
+
+/* Stable inspector geometry. The waveform bitmap and changing help never size the panel. */
+#instrument{min-width:0;overflow-x:hidden;overflow-y:auto;scrollbar-gutter:stable;overflow-anchor:none;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#595044 #211f1b}
+#instrument .instrument-body,#instrument .instrument-links,#instrument #drumInspector{flex-shrink:0;min-width:0}
+#instrument .instrument-heading>div{min-width:0;overflow-wrap:anywhere}
+#changeSound{flex-shrink:0}
+#collectionCurrent{white-space:normal}
+#shapeSound{min-width:0}
+#shapeSound .sound-help{position:sticky;top:0;z-index:2;box-sizing:border-box;height:70px;overflow:auto;margin:10px 0 11px;padding:8px 9px;border:1px solid #50483b;border-radius:6px;background:#292720;color:#ded0bb;font:12px/1.35 system-ui,sans-serif}
+#shapeSound #controls,#shapeSound #envelopeControls{display:grid;gap:12px}
+#shapeSound .shape-control{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 7px;min-width:0}
+#shapeSound .shape-control label{display:block;font:500 12px/1.2 system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#e8dfd0;white-space:normal}
+#shapeSound .shape-control output{font:11px ui-monospace,monospace;min-width:32px;text-align:right;color:#d4c3ac;font-variant-numeric:tabular-nums;white-space:nowrap}
+#shapeSound .shape-control input{grid-column:1/-1;width:100%;min-width:0}
+#shapeSound .range-endpoints{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px;font:10px/1.25 system-ui,sans-serif;color:#bcb09e}
+#shapeSound .range-endpoints span:last-child{text-align:right}
+#shapeSound .envelope{margin-top:16px}
+#shapeSound #waveformDetails{margin-top:14px;border-top:1px solid var(--line);padding-top:9px}
+#shapeSound #waveformDetails>summary{cursor:pointer;color:var(--muted);font-size:12px}
+#shapeSound .scope-shell{contain:layout paint;min-width:0;max-width:100%}
+#scope{width:100%;height:70px;display:block;contain:strict}
+#envelopeShape{contain:strict;max-width:100%}
+@media(max-width:740px){#shapeSound .sound-help{position:static;height:55px}#instrument{scrollbar-gutter:auto}}
