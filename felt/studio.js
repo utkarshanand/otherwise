@@ -22,6 +22,8 @@ const held=new Map(),grid=$('#grid'),wrap=$('.gridwrap'),status=$('#feedback'),s
 const limit=()=>barCount*BAR, loopEnd=()=>{syncLayer();return Math.max(P.loopEnd(layers,limit()),Math.min(limit(),Math.ceil(D.lastTick(drums,limit())/BAR)*BAR));}, noteName=m=>names[m%12]+(Math.floor(m/12)-1);
 const length=()=>tool==='stamp'?stampLength:drawLength;
 const chosen=()=>notes.find(n=>n.id===selected);
+const ux=(event,props={})=>window.owTrack?.(event,{app:'felt',surface:'studio',...props});
+let hasPlaced=false,hasAuditioned=false;
 const setStatus=message=>{status.textContent=message;};
 let storageReadFailed=false,loadedProject=false;
 function load(){
@@ -53,7 +55,7 @@ function save(){
   syncLayer();refreshLayerCards();syncDrumSummary();if(finishSource||finishBusy)stopFinished(true);else $('#finishStats').textContent='';refreshMixControls();
   if(storageReadFailed){saveStatus.textContent='Storage unreadable';return;}
   try{localStorage.setItem(STORAGE,JSON.stringify({schema:7,name:trackName,finish:finishMode,bpm,root,mode,barCount,layers,activeLayerId,drums}));saveStatus.textContent='Saved locally';saveStatus.parentElement.dataset.state='saved';}
-  catch(error){saveStatus.textContent='Not saved';saveStatus.parentElement.dataset.state='error';setStatus('Local storage is unavailable. Keep this tab open to preserve your work.');}
+  catch(error){ux('felt_save_failed',{reason:'storage'});saveStatus.textContent='Not saved';saveStatus.parentElement.dataset.state='error';setStatus('Local storage is unavailable. Keep this tab open to preserve your work.');}
 }
 load();
 const engines=new Map(),histories=new Map();
@@ -83,6 +85,7 @@ async function resumeEngine(engine){
 refreshAudio();
 function updateHistory(){ $('#bedUndo').disabled=!history.length;$('#bedRedo').disabled=!future.length; $('#undo').disabled=!history.length;$('#redo').disabled=!future.length;$('#undoChord').disabled=!history.length||!!voicingDirty(); }
 function commit(before,message) {
+  if(!hasPlaced&&notes.length>0&&notes.length>before.length){hasPlaced=true;ux('felt_first_note_placed');}
   history.push(before);if(history.length>50)history.shift();future=[];updateHistory();
   if(message)setStatus(message);save();
 }
@@ -126,14 +129,15 @@ $('#play').onclick=async()=>{
   if(playing){stop();return;}
   syncLayer();
   if(!layers.some(l=>l.notes.some(n=>n.start<limit()))&&!D.lastTick(drums,limit())){
+    ux('felt_playback_blocked',{reason:'empty'});
     if(!$('#mixPanel').hidden)showMix(false);
     if(!$('#drumPanel').hidden){setStatus('Click a square to add a drum hit, then press Play.');return;}
     if(viewMode==='overview')focusLayer(activeLayerId,0);
     setStatus(instrument==='atmosphere'?'Choose a bar for this sound, then press Play.':'Click the grid to add a note, then press Play.');return;
   }
   stopPreview();const token=++run;
-  try{syncLayer();refreshAudio();await Promise.all(layers.map(l=>resumeEngine(engineFor(l))));if(D.lastTick(drums,limit()))await ensureDrumSamples();if(token!==run)return;const ac=audioContext;playing=true;step=0;nextTime=ac.currentTime+.065;$('#play').textContent='■ Stop';$('#mixPlay').textContent='■ Stop loop';$('#play').setAttribute('aria-pressed','true');schedule();timer=setInterval(schedule,25);}
-  catch(error){setStatus('Could not start playback. Check audio and drum sample availability.');}
+  try{syncLayer();refreshAudio();await Promise.all(layers.map(l=>resumeEngine(engineFor(l))));if(D.lastTick(drums,limit()))await ensureDrumSamples();if(token!==run)return;const ac=audioContext;playing=true;ux('felt_playback_started',{has_content:true});step=0;nextTime=ac.currentTime+.065;$('#play').textContent='■ Stop';$('#mixPlay').textContent='■ Stop loop';$('#play').setAttribute('aria-pressed','true');schedule();timer=setInterval(schedule,25);}
+  catch(error){ux('felt_playback_failed',{reason:'audio'});setStatus('Could not start playback. Check audio and drum sample availability.');}
 };
 function renderAtmosphereBars(){
   const el=$('#atmosphereBars');if(instrument!=='atmosphere')return;
@@ -251,7 +255,7 @@ function keys() {
 async function press(i,key){
   if(held.has(key))return;const entry={i,v:null,engine:synth};held.set(key,entry);
   document.querySelector('[data-key="'+i+'"]')?.classList.add('active');
-  try{const ac=await resumeEngine(entry.engine);if(held.get(key)!==entry)return;entry.v=entry.engine.voice(keyMidi(i),ac.currentTime,null);}catch(error){unpress(key);}
+  try{const ac=await resumeEngine(entry.engine);if(held.get(key)!==entry)return;entry.v=entry.engine.voice(keyMidi(i),ac.currentTime,null);if(!hasAuditioned){hasAuditioned=true;ux('felt_note_auditioned');}}catch(error){unpress(key);}
 }
 function unpress(key){
   const e=held.get(key);if(!e)return;held.delete(key);if(e.v)e.engine.release(e.v);
@@ -326,7 +330,7 @@ function addLayer(role,sampled=null){
   if(!l){setStatus('This project supports up to '+P.MAX_LAYERS+' layers');return;}
   if(role==='atmosphere'){if(playing)stop();l.notes=[{id:id(),m:60,start:0,len:loopEnd(),vel:100}];}
   if(sampled)Object.assign(l,sampled);
-  layers.push(l);refreshAudio();renderLayers();switchLayer(l.id);
+  layers.push(l);ux('felt_layer_added',{role});refreshAudio();renderLayers();switchLayer(l.id);
   if(playing)resumeEngine(synth).catch(()=>setStatus('Audio unavailable for new layer'));
   if(viewMode!=='piano')focusLayer(l.id,0);
   showInstrument(true);setStatus(role==='atmosphere'?'Atmosphere added · choose a sound and toggle bars':l.name+' added · choose a sound and draw notes or add a chord');
@@ -1388,6 +1392,7 @@ function syncDrumSummary(){
   renderDrumArrangement(count);
 }
 function drumChange(next){
+  ux('felt_drums_edited');
   drumHistory.push(D.load(drums));if(drumHistory.length>30)drumHistory.shift();
   drums=next;refreshAudio();renderDrums();save();
 }
@@ -1499,7 +1504,7 @@ $('#confirmProject').onclick=()=>{
     // Persist a recoverable previous state before replacing anything.
     localStorage.setItem(BACKUP_STORAGE,JSON.stringify(snapshotProject()));
     localStorage.setItem(STORAGE,JSON.stringify(X.snapshot(pendingOpen)));
-    location.reload();
+    ux('felt_project_opened',{mode:projectAction});location.reload();
   }catch(e){$('#projectInfo').textContent='Could not store the replacement project safely. Your current workspace has not been replaced. Download your backup and free browser storage.';}
 };
 
@@ -1587,7 +1592,7 @@ function updateExportControls(){
   }
   $('#confirmExport').disabled=!exportPlan()||exporting;
 }
-$('#exportAudio').onclick=()=>{stopPreview();$('#exportStatus').textContent='';$('#exportName').value=trackName;updateExportControls();exportDialog.showModal();};
+$('#exportAudio').onclick=()=>{ux('felt_export_opened');stopPreview();$('#exportStatus').textContent='';$('#exportName').value=trackName;updateExportControls();exportDialog.showModal();};
 $('#exportFormat').onchange=$('#exportRepeats').onchange=()=>{$('#exportStatus').textContent='';updateExportControls();};
 $('#exportName').onchange=rememberTrackName;
 $('#exportFinish').onchange=e=>{finishMode=F.normalize(e.target.value);save();updateExportControls();};
@@ -1596,8 +1601,8 @@ exportDialog.oncancel=e=>{if(exporting)e.preventDefault();};
 $('#confirmExport').onclick=async()=>{
   if(exporting)return;const plan=exportPlan();if(!plan)return;rememberTrackName();stopWander();const project=snapshotProject(),format=$('#exportFormat').value,end=audioFormat(format)?loopEnd():limit(),repeat=audioFormat(format)?+$('#exportRepeats').value:1;
   const audible=audibleTracks(project,end);
-  if(audioFormat(format)&&!audible.layers.length&&!audible.drums.length){$('#exportStatus').textContent='Add some audible notes or drum hits first.';return;}
-  exporting=true;stop();for(const el of ['confirmExport','cancelExport','closeExport','exportRepeats','exportFormat','exportName','exportFinish'])$('#'+el).disabled=true;
+  if(audioFormat(format)&&!audible.layers.length&&!audible.drums.length){ux('felt_export_blocked',{format,reason:'empty'});$('#exportStatus').textContent='Add some audible notes or drum hits first.';return;}
+  ux('felt_export_attempted',{format});exporting=true;stop();for(const el of ['confirmExport','cancelExport','closeExport','exportRepeats','exportFormat','exportName','exportFinish'])$('#'+el).disabled=true;
   const progress=message=>{$('#exportStatus').textContent=message;};
   try{
     let name,blob;
@@ -1612,8 +1617,8 @@ $('#confirmExport').onclick=async()=>{
       }else blob=new Blob([R.wav(buffer)],{type:'audio/wav'});
       name=downloadBlob(blob,R.filename(project.name,format,project.bpm,repeat));
     }
-    progress(formatNames[format]+' ready · '+name);
-  }catch(e){progress('Export failed. '+(e.message||'Try a shorter export.'));}
+    ux('felt_export_completed',{format});progress(formatNames[format]+' ready · '+name);
+  }catch(e){ux('felt_export_failed',{format,reason:'failed'});progress('Export failed. '+(e.message||'Try a shorter export.'));}
   finally{exporting=false;for(const el of ['confirmExport','cancelExport','closeExport','exportRepeats','exportFormat','exportName','exportFinish'])$('#'+el).disabled=false;updateExportControls();}
 };
 
