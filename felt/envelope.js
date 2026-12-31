@@ -10,7 +10,7 @@
     const p=clamp((Number(params?.[3])||0)/100,0,1);
     if(instrument==='harmonium')return {attack:.025+p*.11,decay:.32,sustain:.91,release:.09+p*.18};
     if(instrument==='sample')return {attack:.002,decay:.1,sustain:1,release:.05};
-    if(instrument==='piano')return {attack:.003,decay:1.8+p*3.2,sustain:.035,release:.15+p*.35};
+    if(['piano','piano-original'].includes(instrument))return {attack:.003,decay:1.8+p*3.2,sustain:.035,release:.15+p*.35};
     return instrument==='ghost'?{attack:.006+p*.035,decay:5*(.55+p),sustain:.035/.115,release:.15+p*1.3}:
       {attack:.008+p*p*.48,decay:.75,sustain:.095/.13,release:.06+p*p*1.1};
   }

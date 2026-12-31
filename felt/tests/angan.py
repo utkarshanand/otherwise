@@ -27,7 +27,7 @@ p.mouse.down()
 p.wait_for_timeout(200)
 assert ev('held.size===1 && synth.voices.size===1')
 p.mouse.up()
-p.hover('#p4')
+click('#shapeSound summary');p.hover('#p4')
 assert 'pressure' in p.inner_text('#reedTips')
 ev("replaceNotes([{m:60,start:4,len:8,vel:96,id:'one'},{m:64,start:4,len:8,vel:80,id:'two'}]);drums.hits.kick[4]=110;save()")
 saved=ev('localStorage.getItem(STORAGE)')
@@ -43,11 +43,11 @@ assert ev('localStorage.getItem(STORAGE)')==saved
 click('#changeSound')
 click('[data-sound=grand]')
 click('#keepSound')
-assert ev("instrument==='piano'&&notes.length===2")
+assert ev("instrument==='piano-original'&&notes.length===2")
 click('#undo')
 assert ev('localStorage.getItem(STORAGE)')==saved
 click('#redo')
-assert ev("instrument==='piano'")
+assert ev("instrument==='piano-original'")
 click('#undo')
 p.reload()
 assert ev("instrument==='harmonium'&&notes.length===2 && drums.hits.kick[4]===110")
@@ -91,7 +91,7 @@ print('legacy OK')
 assert not errors
 print(ev("""async()=>{
 const project=snapshotProject(),l=project.layers[0],results={};
-for(const kind of ['soft','ghost','piano','atmosphere','harmonium','sample']){
+for(const kind of ['soft','ghost','piano','piano-original','atmosphere','harmonium','sample']){
  const bank=P.bank(kind);
  for(const preset of kind==='sample'?['haze']:Object.keys(bank)){
  Object.assign(l,{instrument:kind,preset,params:bank[preset]});
@@ -106,6 +106,78 @@ for(const kind of ['soft','ghost','piano','atmosphere','harmonium','sample']){
 }
 return results}"""))
 assert not errors
+# Studio journey with collections, single rhythm surface and ownership-compatible engines.
+p.set_viewport_size({'width':1280,'height':850})
+click('#addLayerMenu summary')
+click('#byCollection')
+assert p.is_visible('#collectionStory') and p.locator('[data-sound=tabla]').count()==1
+click('[aria-label="Favourite Courtyard"]')
+click('#byFavorite')
+assert p.locator('[data-sound=angan]').count()==1
+click('#byCollection')
+click('[data-sound=tabla]')
+p.wait_for_timeout(100)
+click('#keepSound')
+assert ev("drums.kit==='tabla' && !$('#drumPanel').hidden && $('#arrangement').contains($('#drumPanel'))")
+assert 'Ge' in p.inner_text('#drumGrid')
+click('[data-voice=kick][data-tick="0"]')
+assert ev('drums.hits.kick[0]>0')
+p.select_option('#rhythmIdea','steady')
+p.once('dialog',lambda d:d.accept())
+click('#useRhythm')
+assert ev('drums.hits.hat[4]>0')
+before=ev('JSON.stringify(drums.hits)')
+click('#changeDrumKit')
+click('[data-sound=original]')
+click('#keepSound')
+assert ev("drums.kit==='original'&&JSON.stringify(drums.hits)")==before
+click('#drumUndo')
+assert ev("drums.kit==='tabla'")
+click('#drumEditButton')
+assert ev("$('#drumPanel').hidden")
+click('#addLayerMenu summary')
+click('[data-sound=angan]')
+click('#keepSound')
+ev("replaceNotes([{m:60,start:0,len:8,vel:96,id:'next'}])")
+click('#arrangementView')
+# Header selection should keep timeline overview; block double-click enters focused editor.
+p.locator('.arrangement-title').first.click()
+assert ev("viewMode==='overview'")
+p.locator('.arrangement-target').first.dblclick(position={'x':30,'y':20})
+assert ev("viewMode==='focused'")
+print('timeline direct edit passed')
+p.reload()
+assert ev("drums.kit==='tabla'")
+print(ev("""async()=>{
+const project=snapshotProject(),results={};
+for(const kit of ['original','tabla','legacy']){
+ project.drums.kit=kit;
+ for(const voice of D.voices)project.drums.hits[voice][0]=100;
+ const buffer=await renderOffline(project,R.plan(16,bpm,1),16,1,[],D.voices);
+ let peak=0;for(const x of buffer.getChannelData(0))peak=Math.max(peak,Math.abs(x));
+ if(!(peak>.001&&peak<1))throw Error(kit+' peak '+peak);
+ results[kit]=peak;
+}
+return results}"""))
+# Tap capture and legacy warning are visible with real DOM controls.
+click('#drumEditButton')
+click('#tapRhythm')
+p.keyboard.press('1')
+p.wait_for_timeout(200)
+p.keyboard.press('2')
+assert ev("D.lastTick(drums,limit())>0")
+click('#tapRhythm')
+if ev('playing'):click('#play')
+click('#drumEditButton')
+click('#exportAudio')
+assert not p.is_visible('#exportRightsWarning')
+click('#closeExport')
+ev("drums.kit='legacy';save()")
+click('#exportAudio')
+assert p.is_visible('#exportRightsWarning')
+click('#closeExport')
+assert not errors
+
 b.close()
 w.stop()
 server.shutdown()

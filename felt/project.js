@@ -14,11 +14,11 @@
   const atmospherePresets={room:[48,72,48,0,18,24],rain:[70,45,60,20,45,42],city:[58,65,50,40,32,35],tape:[64,36,50,60,8,12],wind:[60,55,50,80,72,48],dream:[40,70,50,100,28,78]};
   const labels={angan:"Courtyard",lamp:"Lamplight",terrace:"Open terrace",haze:'Haze',after:'After hours',glass:'Glass',weight:'Weight',midnight:'Midnight',distant:'Distant',tines:'Tines',velvet:'Velvet',amber:'Amber pad',worn:'Worn keys',grand:'Natural grand',felt:'Soft piano',upright:'Bright piano',room:'Empty room',rain:'Distant rain',city:'City hum',tape:'Tape hiss',wind:'Soft wind',dream:'Dream haze',custom:'Custom'};
   const colors=['#c9ac8e','#92b6ae','#ac9dc9','#c49292','#a9b98c','#85a6c7','#d2b77d','#c4a3b5'];
-  const bank=instrument=>instrument==="harmonium"?reeds:instrument==='piano'?pianoPresets:instrument==='atmosphere'?atmospherePresets:instrument==='ghost'?ghostPresets:presets;
-  const instrumentName=instrument=>instrument==="harmonium"?"Angan harmonium":instrument==='sample'?'Sampler':instrument==='piano'?'Acoustic piano':instrument==='atmosphere'?'Atmosphere':instrument==='ghost'?'Ghost Keys':'Soft Circuit';
+  const bank=instrument=>instrument==="harmonium"?reeds:['piano','piano-original'].includes(instrument)?pianoPresets:instrument==='atmosphere'?atmospherePresets:instrument==='ghost'?ghostPresets:presets;
+  const instrumentName=instrument=>instrument==="harmonium"?"Angan harmonium":instrument==='sample'?'Sampler':instrument==='piano-original'?'Felt piano':instrument==='piano'?'Legacy acoustic piano':instrument==='atmosphere'?'Atmosphere':instrument==='ghost'?'Ghost Keys':'Soft Circuit';
   const soundName=l=>l.instrument==='sample'?'Sample · '+((l.sample.end-l.sample.start)/S.rate).toFixed(2)+' s':instrumentName(l.instrument)+' · '+labels[l.preset];
   function layer(raw,makeId,index=0){
-    const instrument=raw.instrument==="harmonium"?"harmonium":raw.instrument==='sample'?'sample':raw.instrument==='piano'?'piano':raw.instrument==='atmosphere'?'atmosphere':raw.instrument==='ghost'?'ghost':'soft', choices=bank(instrument);
+    const instrument=raw.instrument==="harmonium"?"harmonium":raw.instrument==='sample'?'sample':raw.instrument==='piano-original'?'piano-original':raw.instrument==='piano'?'piano':raw.instrument==='atmosphere'?'atmosphere':raw.instrument==='ghost'?'ghost':'soft', choices=bank(instrument);
     const preset=Object.hasOwn(choices,raw.preset)?raw.preset:raw.preset==='custom'?'custom':Object.keys(choices)[0];
     const params=Array.isArray(raw.params)&&raw.params.length===6?raw.params.map(x=>M.clamp(Number(x)||0,0,100)):(choices[preset]||Object.values(choices)[0]).slice();
     return {id:typeof raw.id==='string'&&raw.id?raw.id:makeId(),name:typeof raw.name==='string'&&raw.name.trim()?raw.name.trim().slice(0,40):'Layer '+(index+1),
@@ -44,7 +44,7 @@
   }
   function addLayer(layers,role,makeId){
     if(layers.length>=MAX_LAYERS)return null;
-    const choices={harmonium:["Angan","harmonium","angan"],piano:['Piano','piano','grand'],melody:['Melody','ghost','tines'],atmosphere:['Atmosphere','atmosphere','room'],pad:['Atmospheric pad','soft','haze'],bass:['Bass','soft','weight'],warm:['Warm synth','soft','velvet'],blank:['Layer','soft','haze']};
+    const choices={harmonium:["Angan","harmonium","angan"],piano:['Piano','piano-original','grand'],'piano-original':['Piano','piano-original','grand'],melody:['Melody','ghost','tines'],atmosphere:['Atmosphere','atmosphere','room'],pad:['Atmospheric pad','soft','haze'],bass:['Bass','soft','weight'],warm:['Warm synth','soft','velvet'],blank:['Layer','soft','haze']};
     const [base,instrument,preset]=choices[role]||choices.blank;
     let name=role==='blank'?'Layer '+(layers.length+1):base,n=2;
     while(layers.some(l=>l.name===name))name=base+' '+n++;

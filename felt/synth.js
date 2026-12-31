@@ -58,6 +58,7 @@ class FeltSynth {
     if(this.instrument==='harmonium')return this.reedVoice(m,t,duration,velocity);
     if(this.instrument==='sample')return this.sampleVoice(m,t,duration,velocity);
     if(this.instrument==='atmosphere')return this.atmosphereVoice(t,duration,velocity);
+    if(this.instrument==='piano-original')return this.originalPiano(m,t,duration,velocity);
     if(this.instrument==='piano')return this.pianoVoice(m,t,duration,velocity);
     if(this.instrument==='ghost')return this.ghostVoice(m,t,duration,velocity);
     const ac=this.context;if(!ac)return null;
@@ -189,6 +190,29 @@ class FeltSynth {
     this.voices.add(v);source.start(t);motion.start(t);
     source.onended=()=>{v.ended=true;this.voices.delete(v);[...all,high,filter,env,depth,body].forEach(n=>n.disconnect());};
     if(duration!=null)this.release(v,t+Math.max(.1,duration));return v;
+  }
+  /* Original struck-string approximation. No sampled performances. */
+  originalPiano(m,t,duration,velocity=96){
+    const ac=this.context;if(!ac)return null;
+    const p=this.params.map(x=>x/100),f=440*2**((m-69)/12),vel=velocity/127;
+    const env=ac.createGain(),body=ac.createBiquadFilter(),all=[],nodes=[env,body];
+    body.type='lowshelf';body.frequency.value=300;body.gain.value=(p[4]-.5)*9;
+    body.connect(env);env.connect(this.dry);env.connect(this.delay);
+    for(let h=1;h<=12;h++){
+      const freq=f*h*Math.sqrt(1+.00024*h*h);if(freq>ac.sampleRate*.43)break;
+      const osc=ac.createOscillator(),g=ac.createGain(),strength=(1/h**(1.65-p[2]*.65))*(h===1?1:.72+p[0]*.34)*Math.pow(vel,h===1?.1:.7);
+      osc.frequency.value=freq;osc.detune.value=(p[1]-.5)*35;
+      g.gain.setValueAtTime(strength,t);g.gain.setTargetAtTime(strength*.008,t+.006,(.9+p[4]*1.15)/(1+h*.68));
+      osc.connect(g).connect(body);all.push(osc);nodes.push(g);
+      if(h<=3&&m>47){
+        const pair=ac.createOscillator(),level=ac.createGain();pair.frequency.value=freq;pair.detune.value=3.3+(p[1]-.5)*40;
+        level.gain.setValueAtTime(strength*.27,t);level.gain.setTargetAtTime(0,t+.004,.41/h);pair.connect(level).connect(body);all.push(pair);nodes.push(level);
+      }
+    }
+    const envelope=E.resolve('piano-original',this.params,this.envelope),peak=.15*vel**1.15;
+    E.start(env.gain,t,peak,envelope);const v={env,all,envelope,peak,ended:false,start:t,releaseAt:Infinity};
+    this.voices.add(v);all[0].onended=()=>{v.ended=true;this.voices.delete(v);[...all,...nodes].forEach(x=>x.disconnect());};
+    all.forEach(o=>o.start(t));if(duration!=null)this.release(v,t+duration);return v;
   }
   pianoVoice(m,t,duration,velocity=96){
     const ac=this.context,data=root.FeltPianoSamples;if(!ac||!data)return null;

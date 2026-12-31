@@ -16,3 +16,19 @@ Every new sound must have documented provenance and rights permitting distributi
 - Audit remaining presets, samples and dependencies for embedded audio.
 
 Preserve existing project data and instrument identifiers during any replacement; test playback, export and reopening. Do not silently change existing recordings. This policy does not purport to grant third-party rights that Otherwise does not control.
+
+## 0.21.0 — library provenance
+
+| Source | Implementation | New work status |
+| --- | --- | --- |
+| Angan harmonium | synth.js reedVoice, original oscillator model | Original generated timbre |
+| Soft Circuit / Ghost Keys | synth.js original oscillator graphs | Original generated timbres |
+| Atmospheres | synth.js seeded noise / filters | No external recording |
+| Felt piano | synth.js originalPiano, original additive struck-string model | Original generated timbre; distinguish from legacy Piano 1 |
+| After hours | percussion.js deterministic one-shots | Original generated timbres |
+| Angan / Baithak | percussion.js deterministic resonant stroke models | Original generated timbres; approximations, not real tabla recordings |
+| Legacy acoustic piano | samples/piano, TimGM6mb GPL-2 | Existing projects only, third-party clearance unresolved |
+| Legacy drum kit | samples/*.wav, earlier Sound generation | Existing projects only, standalone asset redistribution review outstanding |
+| Imported audio | user file or microphone | User responsible |
+
+The original sound sources above use generated elementary waveforms or noise, not embedded third-party recordings. Otherwise grants the creative-work permission above for rights it controls. The legacy sources are retained to avoid changing previous compositions; they are not available as new choices in the discovery catalogue. Warnings identify legacy source use in the studio and export flow. The public statement is at `creator-rights.html`. Artwork in Angan is a CSS composition with no external images. The policy does not independently certify ownership of imported material or a finished composition.

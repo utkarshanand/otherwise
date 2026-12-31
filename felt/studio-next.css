@@ -1,0 +1,76 @@
+/* Studio 0.21 — retain the arrangement as the main editing surface. */
+.legacy-control{display:none!important}
+.monitor{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted)}
+.monitor input{width:58px}
+#instrumentFamily{display:block;color:var(--muted);margin-top:3px}
+#collectionCurrent,#drumCollection{color:#d5ac84;border:none;padding:3px 0;background:none;text-align:left}
+#shapeSound{border-top:1px solid var(--line);margin-top:8px;padding-top:10px}
+#shapeSound>summary{cursor:pointer;font-size:13px;color:#e5d4bb;list-style-position:inside}
+#shapeSound[open]>summary{margin-bottom:12px}
+#reedTips{min-height:0}
+#keys .key{background:#ddd1ba;color:#302820;border:1px solid #8b7963;min-height:45px;font-family:Georgia,serif}
+#keys .key.active{background:#efa86d;color:#24170d}
+.instrument-body .scope-shell{margin-top:8px}
+#legacyPiano,#legacyDrums{color:#e9b981;font-size:12px;line-height:1.4}
+.arrangement{--track-label:205px}
+.arrangement-row{min-height:84px}
+.arrangement-label .arrangement-mix{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.arrangement-mix input.track-volume{width:52px;min-width:24px}
+.track-level{font-size:10px;color:#c4b59e;min-width:29px}
+.arrangement-mix .track-edit{font-size:10px;padding:3px 5px;margin-left:auto;color:#e6bd93}
+.arrangement-row.current .arrangement-label{border-left:3px solid var(--track-color,#d2b18e)}
+#drumPanel{margin:0 0 8px;padding:10px 12px;border-radius:0 0 9px 9px;max-height:none;background:#262922}
+#drumPanel[hidden]{display:none!important}
+#drumArrangement.kit-active{border-radius:9px 9px 0 0;margin-bottom:0}
+#drumPanel .drum-scroll{overflow-x:auto;max-height:220px}
+.rhythm-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:7px 0}
+#tapRhythm[aria-pressed=true]{background:#bd744e;color:#14130f}
+#tapHelp{color:#e4b795;font-size:11px}
+#kitPreview{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+#kitPreview button{padding:15px 4px;border:1px solid #967c5f;background:#392e23;color:#f1d0aa}
+#kitPreview button:active{background:#ad7650;color:#fff}
+#sounds .discover-tabs{display:flex;gap:5px;border-bottom:1px solid #514638}
+#sounds .discover-tabs button{background:none;border:0;border-radius:0;color:var(--muted);padding:7px 12px}
+#sounds .discover-tabs button[aria-pressed=true]{color:#efc79f;border-bottom:2px solid #e4b285}
+#collectionStory:not([hidden]){display:grid;gap:8px;grid-template-columns:100px 1fr;align-items:center}
+.angan-cover{min-height:105px;display:grid;place-items:center;background:radial-gradient(ellipse at 28% 25%,#e4ae71 0 8%,#be7f42 9% 14%,transparent 15%),repeating-linear-gradient(90deg,#653b2b 0 12px,#7d4b32 12px 13px,#533028 13px 26px);border:1px solid #b3835e;color:#f7e3bf;font:italic 30px Georgia,serif;box-shadow:inset 0 0 25px #33170c80}
+.collection-copy h3{font:normal 25px Georgia,serif;margin:0;color:#eacaa4}
+.collection-copy p{font-size:12px;line-height:1.45;color:#cfc2af;margin:4px 0}
+.sound-entry{position:relative;min-width:0}
+#soundsList .sound-entry>button:first-child{width:100%;padding-right:42px}
+#soundsList button.favorite{position:absolute;right:7px;top:7px;padding:4px 7px;min-height:26px;color:#c9a77e;background:transparent;border:0;font-size:18px;line-height:1}
+#soundsList button.favorite[aria-pressed=true]{color:#efc995}
+@media(max-width:740px){
+ .arrangement{--track-label:155px}
+ .arrangement-row{min-height:86px}
+ .arrangement-mix .track-edit{margin-left:0}
+ .monitor{display:none}
+ #sounds #collectionStory:not([hidden]){grid-template-columns:67px 1fr}
+ .angan-cover{min-height:76px;font-size:22px}
+ .collection-copy h3{font-size:20px}
+ .collection-copy p{font-size:11px}
+ #shapeSound{grid-column:1/-1}
+}
+.arrangement .arrangement-row{height:auto;min-height:96px}
+.arrangement .arrangement-label{min-height:96px;height:auto;overflow:visible}
+.arrangement .arrangement-plot{min-height:96px;height:auto}
+.editor[data-view="focused"] .arrangement .arrangement-row{min-height:86px}
+#drumArrangement.kit-active{grid-template-columns:1fr;gap:0;border:1px solid #58604c;border-radius:9px;overflow:hidden}
+#drumArrangement.kit-active .arrangement-label{display:flex;gap:16px;align-items:center;min-height:52px;border-radius:0}
+#drumArrangement.kit-active .arrangement-label .arrangement-title{flex:0 1 230px}
+#drumArrangement.kit-active #drumArrangementPlot{display:none}
+#drumArrangement.kit-active #drumPanel{grid-column:1/-1;margin:0;border-radius:0;min-width:0}
+#drumArrangement.kit-active .arrangement-mix{flex:1}
+#drumArrangement:not(.kit-active) #changeDrumKit,#drumArrangement:not(.kit-active) #drumCollection{display:none}
+#legacyRhythmNotice{color:#d9ad7d}
+@media(max-width:740px){.arrangement .arrangement-row,.arrangement .arrangement-label,.arrangement .arrangement-plot{min-height:105px}#drumArrangement.kit-active .arrangement-label{flex-wrap:wrap;gap:4px}}
+.rights-warning{font-size:12px;color:#e5b67c;line-height:1.4;border-left:2px solid #bd8854;padding:6px 9px}
+#drumArrangement{height:auto;min-height:96px}
+#drumArrangement.kit-active{height:auto;grid-template-rows:auto auto;align-items:start}
+#drumArrangement.kit-active .arrangement-label{flex-direction:row;justify-content:space-between;box-shadow:none;position:relative;left:auto;z-index:auto}
+#drumArrangement.kit-active .arrangement-label .arrangement-title{flex:0 1 230px}
+#drumArrangement.kit-active .arrangement-mix{justify-content:flex-end;align-items:center}
+#drumArrangement.kit-active #drumPanel{height:auto;overflow:visible}
+#drumArrangement.kit-active .track-edit{margin-left:0}
+#drumArrangement.kit-active #drumEditButton{margin-left:6px}
+@media(max-width:740px){#drumArrangement.kit-active .arrangement-label{flex-direction:column;align-items:stretch}#drumArrangement.kit-active .arrangement-label .arrangement-title{flex:0 1 auto}#drumArrangement.kit-active .arrangement-mix{justify-content:flex-start}}

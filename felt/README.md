@@ -10,7 +10,9 @@ A personal music studio for discovery and intentional composition. Felt is built
 
 No account, package installation, external audio service or build step is needed. From the repository root, run `python -m http.server 8000` and open `http://localhost:8000/felt/` for the story or `http://localhost:8000/felt/studio/` for the instrument. Audio starts after a user gesture in a browser with Web Audio support. Run the dependency-free model regression tests with `node --test felt/*.test.cjs` (Node 20+). Run `node --check felt/studio.js`, `node --check felt/model.js`, `node --check felt/project.js`, `node --check felt/sketch.js`, `node --check felt/arrangement.js`, and `node --check felt/synth.js` for syntax checks.
 
-## Current scope — 0.19.0
+## Current scope — 0.21.0
+
+- Collections, favourites, contextual instrument panel, direct arrangement selection and editing, inline percussion with original After hours and Angan Baithak kits. One rhythm kit per project; switching maps existing hits to the four new strokes. Original Felt piano is distinct from the legacy sampled piano. See [creator rights](CREATOR-RIGHTS.md). Older projects retain legacy voice identifiers and kit when they contain hits.
 
 - **Sampler** — + Layer → Sample accepts browser-decodable audio files up to 32 MiB and five minutes, or a microphone take of up to 30 seconds where MediaRecorder is available. Select by dragging or entering seconds. Zoom to slice for fine edits. Add & slice again keeps the source open for another layer. New layers optionally start with a C4 note at bar 1. C4 is the original speed. Note length gates playback. Reverse and held loops are available in Edit slice.
 - **Local storage** — The initial selection is embedded in the layer as base64 mono 16-bit PCM at 32 kHz. The project budget is 20 seconds combined, including material hidden by subsequent non-destructive trims. Local browser quotas vary. Download a .felt copy before clearing storage. A .felt file contains the sound, including the full initially selected region. MIDI carries triggers only. Audio exports and stems render the sound. Use 0.19.0 or later to reopen sampled projects.

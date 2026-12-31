@@ -24,3 +24,5 @@ test('export plans include tail and guard memory; WAV has correct PCM16 stereo h
 test('new warm presets and layer role preserve existing preset names',()=>{
  const l=P.addLayer([],'warm',()=> 'warm');assert.equal(l.preset,'velvet');assert.equal(P.labels[l.preset],'Velvet');assert.ok(P.presets.amber);assert.ok(P.ghostPresets.worn);assert.ok(P.presets.haze);
 });
+
+test('new and legacy kit identifiers round trip without changing hit slots',()=>{const fresh=D.load();assert.equal(fresh.kit,'original');fresh.hits.kick[7]=96;const old=JSON.parse(JSON.stringify(fresh));delete old.kit;assert.equal(D.load(old).kit,'legacy');fresh.kit='tabla';const saved=D.load(JSON.parse(JSON.stringify(fresh)));assert.equal(saved.kit,'tabla');assert.equal(saved.hits.kick[7],96);});

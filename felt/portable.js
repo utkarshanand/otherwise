@@ -65,7 +65,7 @@
         const start=tick*STEP+Math.round(D.swingOffset(project.drums,tick,STEP));
         note(events,DRUM_CHANNEL,drumNotes[voice],velocity,start,Math.min(end,start+STEP/2));
       }
-      return {name:D.labels[voice],events,channel:DRUM_CHANNEL,voice};
+      return {name:project.drums.kit==='tabla'?{kick:'Ge',snare:'Na',hat:'Tin',open:'Dha'}[voice]:D.labels[voice],events,channel:DRUM_CHANNEL,voice};
     });
     return {end,limit,synth,drums};
   }
