@@ -1,8 +1,17 @@
 /* Auditions own their audio graph. Only Keep or Add writes a sound to the project. */
 (()=>{
   'use strict';
-  const dialog=$('#sounds'),list=$('#soundsList'),source=$('#source'),info=$('#listenInfo');
-  const families={harmonium:'Angan · Harmonium','piano-original':'Felt piano',rhythm:'Percussion',ghost:'Ghost Keys',soft:'Soft Circuit',atmosphere:'Atmosphere'};
+  const dialog=$('#sounds'),list=$('#soundsList'),info=$('#listenInfo');
+  const families={'piano-original':'Piano',harmonium:'Harmonium',ghost:'Electric keys',soft:'Synths',atmosphere:'Atmosphere',rhythm:'Percussion'};
+  const collections={
+    angan:{name:'Angan',line:'Somewhere we belong.',story:'An exploration of memory, heritage and the familiarity of home. Breathing reeds and resonant strokes, reimagined for the music we haven’t made yet.',kinds:['harmonium','rhythm'],includes:(k,n)=>k==='harmonium'||k==='rhythm'&&n==='tabla'},
+    ghost:{name:'Ghost Keys',line:'Somewhere between here and elsewhere.',story:'Exploring distance, uncertainty and the spaces between dreams and reality. Electric keys that shimmer, drift and linger.',kinds:['ghost'],includes:k=>k==='ghost'},
+    stillroom:{name:'Stillroom',line:'A little closer.',story:'An exploration of intimacy, vulnerability and the beauty of sounds that barely need to speak. Our first voices are struck strings, heard close enough to feel their movement.',kinds:['piano-original'],includes:k=>k==='piano-original'}
+  };
+  const feelings=['Warm','Soft','Airy','Bright','Alive','Rhythmic'];
+  const familyRoutes=[['piano-original','Piano'],['harmonium','Harmonium'],['ghost','Electric keys'],['soft','Synths'],['bass','Bass'],['rhythm','Percussion'],['atmosphere','Atmosphere']];
+  const collectionFor=(kind,name)=>Object.entries(collections).find(([,c])=>c.includes(kind,name))?.[0];
+  let allowed=[],route='home',filter='';
   const descriptions={
     angan:['Warm Alive','Two reeds swell together. Hold a key.'],
     lamp:['Warm Soft','A quieter edge and a slow breath.'],
@@ -27,16 +36,49 @@
     wind:['Soft Airy','A breeze rising and falling.'],
     dream:['Soft Alive','A low shifting cloud.']
   };
-  let adding,feeling,choice,runId=0,cleanup=()=>{},timer,tab='feeling',rhythmOnly=false;
+  let adding,choice,runId=0,cleanup=()=>{},timer,rhythmOnly=false;
   let favorites=new Set();try{favorites=new Set(JSON.parse(localStorage.getItem('felt-sound-favorites')||'[]'));}catch{}
   const rhythms={original:['After hours','Warm Rhythmic','Dusty electronic percussion'],tabla:['Baithak','Alive Rhythmic','Tabla-inspired resonant bass and ringing strokes']};
   const isRhythm=l=>l?.instrument==='rhythm';
-  const collectionCopy='<div class="angan-cover" aria-hidden="true">angan.</div><div class="collection-copy"><h3>Some sounds take you somewhere.</h3><p>Angan explores the instruments of the Indian subcontinent and the feeling of home. Its first voices are the breathing reeds of a harmonium and the resonant strikes of a tabla. Each sound is a starting point for your own story.</p></div>';
-  function setTab(next){
-    tab=next;
-    for(const [id,name] of [['byFeeling','feeling'],['byCollection','collection'],['byFavorite','favorite']])$('#'+id).setAttribute('aria-pressed',String(tab===name));
-    $('#collectionStory').hidden=tab!=='collection';$('#collectionStory').innerHTML=tab==='collection'?collectionCopy:'';
-    $('#source').hidden=tab!=='feeling';$('#feelings').hidden=tab!=='feeling';draw();
+  const home=$('#libraryHome'),story=$('#collectionStory'),footer=$('#soundAudition');
+  function navigate(next,value=''){
+    silence();choice=null;route=next;filter=value;
+    home.hidden=next!=='home';list.hidden=next==='home';footer.hidden=true;
+    $('#soundBack').hidden=next==='home';
+    story.hidden=next!=='collection';
+    $('#soundTitle').textContent=next==='home'?'Find your sound.':next==='collection'?collections[value].name:next==='family'?familyRoutes.find(([id])=>id===value)?.[1]:next==='feeling'?value: 'Favourites';
+    if(next==='collection'){
+      const c=collections[value];story.innerHTML='<div class="collection-cover cover-'+value+'" aria-hidden="true"></div><div class="collection-copy"><h3>'+c.line+'</h3><p>'+c.story+'</p></div>';
+    }else story.replaceChildren();
+    if(next==='home'){drawHome();list.replaceChildren();home.scrollTop=0;}
+    else draw();
+  }
+  function link(label,handler,attrs={}){
+    const b=document.createElement('button');b.textContent=label;Object.assign(b.dataset,attrs);b.onclick=handler;return b;
+  }
+  function drawHome(){
+    const shelves=$('#libraryCollections');shelves.replaceChildren();
+    for(const [id,c] of Object.entries(collections)){
+      if(!c.kinds.some(k=>allowed.includes(k))||rhythmOnly&&id!=='angan')continue;
+      const b=link('',()=>navigate('collection',id),{collection:id});b.className='collection-tile cover-'+id;
+      b.innerHTML='<span class="cover-text"><strong>'+c.name+'</strong><small>'+c.line+'</small></span>';
+      shelves.append(b);
+    }
+    $('#collectionShelf').hidden=!shelves.childElementCount;
+    const familiesList=$('#libraryFamilies');familiesList.replaceChildren();
+    for(const [id,label] of familyRoutes){
+      if(!allowed.includes(id==='bass'?'soft':id))continue;
+      const b=link(label,()=>navigate('family',id),{family:id});
+      if(id==='atmosphere'){b.classList.add('atmosphere-route');const hint=document.createElement('small');hint.textContent='Score a scene · create space';b.append(hint);}
+      familiesList.append(b);
+    }
+    const chips=$('#feelings');chips.replaceChildren();
+    for(const tag of feelings)if(availableSounds().some(s=>s.tags.includes(tag)))chips.append(link(tag,()=>navigate('feeling',tag),{feeling:tag}));
+  }
+  function availableSounds(){
+    return allowed.flatMap(kind=>kind==='rhythm'?Object.entries(rhythms).map(([name,[label,tags,description]])=>({kind,name,data:null,tags,description,label})):Object.entries(P.bank(kind)).map(([name,data])=>{
+      const [tags,description]=descriptions[name];return {kind,name,data,tags,description,label:P.labels[name]};
+    }));
   }
   function silence(){
     runId++;clearTimeout(timer);cleanup();cleanup=()=>{};
@@ -113,72 +155,54 @@
   }
   function draw(){
     silence();list.replaceChildren();choice=null;
-    const allowed=[...source.options].slice(1).map(o=>o.value);
-    let first=null;
+    footer.hidden=true;
+    let count=0,lastGroup=null;
     function card(kind,name,data,tags,description,label){
-      if(tab==='feeling'&&source.value&&source.value!==kind)return;
-      if(tab==='feeling'&&feeling!=='All'&&!tags.includes(feeling))return;
-      if(tab==='collection'&&kind!=='harmonium'&&!(kind==='rhythm'&&name==='tabla'))return;
+      if(route==='feeling'&&!tags.includes(filter))return;
+      if(route==='family'&&(filter==='bass'?kind!=='soft'||name!=='weight':kind!==filter))return;
+      if(route==='collection'&&!collections[filter].includes(kind,name))return;
       const key=kind+'/'+name;
-      if(tab==='favorite'&&!favorites.has(key))return;
+      if(route==='favorite'&&!favorites.has(key))return;
+      const collection=collectionFor(kind,name);
+      if(route==='collection'&&filter==='angan'&&lastGroup!==kind){
+        const group=document.createElement('h3');group.className='sound-group';group.textContent=kind==='rhythm'?'Tabla':families[kind];list.append(group);lastGroup=kind;
+      }
       const entry=document.createElement('div');entry.className='sound-entry';
       const b=document.createElement('button');
-      b.innerHTML='<small>'+(kind==='rhythm'&&name==='tabla'?'Angan · Tabla':families[kind])+'</small><strong>'+label+'</strong><span>'+description+'</span>';
-      b.dataset.sound=name;
+      b.innerHTML='<small>'+(collection?collections[collection].name+' · ':'')+(kind==='rhythm'&&name==='tabla'?'Tabla':families[kind])+'</small><strong>'+label+'</strong><span>'+description+'</span>';
+      b.dataset.sound=name;b.setAttribute('aria-pressed','false');
       function select(){
         list.querySelector('button[data-sound][aria-pressed=true]')?.setAttribute('aria-pressed','false');
         b.setAttribute('aria-pressed','true');choice={instrument:kind,preset:name,params:data?.slice()||null,envelope:null};
-        info.textContent=message(choice);
+        footer.hidden=false;$('#listenSound').disabled=false;info.textContent=message(choice);
         $('#tryKeys').hidden=atmosphere(choice);
         const pitches=isRhythm(choice)?D.voices.map((v,i)=>[FeltPercussion.label(name,v),i]):scales[mode].map(offset=>[noteName(48+root+offset),48+root+offset]);
         $('#tryKeys').replaceChildren(...pitches.map(([label,key])=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>listen(false,key);return b;}));
         $('#inMix').disabled=false;
         $('#keepSound').textContent=isRhythm(choice)?'Use rhythm kit':adding?'Add sound':'Keep sound';$('#keepSound').disabled=adding&&!isRhythm(choice)&&layers.length>=P.MAX_LAYERS;
       }
-      b.onclick=()=>{select();listen();};
+      b.onclick=()=>{select();b.scrollIntoView({block:'nearest',inline:'nearest'});listen();};
       const star=document.createElement('button');star.className='favorite';star.textContent=favorites.has(key)?'★':'☆';star.setAttribute('aria-pressed',String(favorites.has(key)));star.setAttribute('aria-label','Favourite '+label);
-      star.onclick=()=>{if(favorites.has(key))favorites.delete(key);else favorites.add(key);try{localStorage.setItem('felt-sound-favorites',JSON.stringify([...favorites]));}catch{};star.textContent=favorites.has(key)?'★':'☆';star.setAttribute('aria-pressed',String(favorites.has(key)));if(tab==='favorite')draw();};
-      entry.append(b,star);list.append(entry);if(!first)first=select;
+      star.onclick=()=>{if(favorites.has(key))favorites.delete(key);else favorites.add(key);try{localStorage.setItem('felt-sound-favorites',JSON.stringify([...favorites]));}catch{};star.textContent=favorites.has(key)?'★':'☆';star.setAttribute('aria-pressed',String(favorites.has(key)));if(route==='favorite'&&!favorites.has(key)){draw();}};
+      entry.append(b,star);list.append(entry);count++;
     }
-    for(const kind of allowed){
-      if(kind==='rhythm'){
-        for(const [name,[label,tags,description]] of Object.entries(rhythms))card(kind,name,null,tags,description,label);
-      }else for(const [name,values] of Object.entries(P.bank(kind))){
-        const [tags,description]=descriptions[name];card(kind,name,values,tags,description,P.labels[name]);
-      }
-    }
-    if(first)first();else{info.textContent=tab==='favorite'?'Save a sound with its star to find it here.':'No matching sounds.';$('#tryKeys').hidden=true;}
-    $('#listenSound').disabled=!first;$('#keepSound').disabled=!first||(adding&&!isRhythm(choice)&&layers.length>=P.MAX_LAYERS);
+    for(const s of availableSounds())card(s.kind,s.name,s.data,s.tags,s.description,s.label);
+    if(!count){const empty=document.createElement('p');empty.className='library-empty';empty.textContent=route==='favorite'?'Save a sound with its star to find it here.':'No compatible sounds here.';list.append(empty);}
     list.scrollTop=0;
   }
-  function open(add,collection=false,rhythm=false){
+  function open(add,collection=null,rhythm=false){
     adding=add;rhythmOnly=rhythm;
     stop();stopWander();syncLayer();
     $('#soundMode').textContent=rhythm?'Change rhythm kit':add?'New sound':'Change sound · '+activeLayer().name;
-    $('#keepSound').textContent=add?'Add layer':'Keep sound';
     $('#originalSound').hidden=add;
-    for(const id of ['recordSound','blankSound'])$('#'+id).hidden=!add;$('#kitSound').hidden=true;
-    source.replaceChildren(new Option('All sounds',''));
-    for(const [kind,label] of Object.entries(families)){
-      if(rhythm?kind==='rhythm':add||kind!=='rhythm'&&(kind==='atmosphere')===(instrument==='atmosphere'))source.add(new Option(label,kind));
-    }
-    $('#tryKeys').replaceChildren(...scales[mode].map(offset=>{
-      const b=document.createElement('button'),m=48+root+offset;
-      b.textContent=noteName(m);b.onclick=()=>listen(false,m);return b;
-    }));
+    for(const id of ['recordSound','blankSound'])$('#'+id).hidden=!add;
+    allowed=Object.keys(families).filter(kind=>rhythm?kind==='rhythm':add||kind!=='rhythm'&&(kind==='atmosphere')===(instrument==='atmosphere'));
     $('#inMix').checked=false;
-    feeling='All';$('#feelings button').click();setTab(collection?'collection':'feeling');dialog.showModal();
+    navigate(collection?'collection':rhythm||allowed.length===1?'family':'home',collection||allowed[0]);
+    dialog.showModal();
   }
-  for(const tag of ['All','Warm','Soft','Airy','Bright','Alive','Rhythmic']){
-    const b=document.createElement('button');b.textContent=tag;
-    b.onclick=()=>{
-      feeling=tag;
-      for(const chip of $('#feelings').children)chip.setAttribute('aria-pressed',String(chip===b));
-      draw();
-    };
-    $('#feelings').append(b);
-  }
-  source.onchange=draw;$('#byFeeling').onclick=()=>setTab('feeling');$('#byCollection').onclick=()=>setTab('collection');$('#byFavorite').onclick=()=>setTab('favorite');
+  $('#soundBack').onclick=()=>navigate('home');
+  $('#byFavorite').onclick=()=>navigate('favorite');
   dialog.onkeydown=e=>e.stopPropagation();
   dialog.oncancel=silence;
   dialog.onclose=silence;
@@ -187,7 +211,6 @@
   $('#listenSound').onclick=()=>listen();
   $('#silenceSound').onclick=silence;
   $('#recordSound').onclick=()=>{dialog.close();$('#newSample').click();};
-  $('#kitSound').onclick=()=>{dialog.close();showDrums(true);};
   $('#blankSound').onclick=()=>{dialog.close();addLayer('blank');};
   $('#keepSound').onclick=()=>{
     silence();dialog.close();
@@ -205,9 +228,9 @@
   };
   $('#addLayerMenu summary').onclick=e=>{e.preventDefault();open(true);};
   $('#changeSound').onclick=()=>open(false);
-  $('#collectionCurrent').onclick=()=>open(true,true);
-  $('#changeDrumKit').onclick=()=>open(false,false,true);
-  $('#drumCollection').onclick=()=>open(true,true);
+  $('#collectionCurrent').onclick=()=>open(true,collectionFor(instrument,preset));
+  $('#changeDrumKit').onclick=()=>open(false,null,true);
+  $('#drumCollection').onclick=()=>open(true,'angan');
 
   const tips={
     p0:'Blend in a second reed for a fuller note.',

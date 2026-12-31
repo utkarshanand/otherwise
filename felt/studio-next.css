@@ -29,11 +29,6 @@
 #kitPreview{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
 #kitPreview button{padding:15px 4px;border:1px solid #967c5f;background:#392e23;color:#f1d0aa}
 #kitPreview button:active{background:#ad7650;color:#fff}
-#sounds .discover-tabs{display:flex;gap:5px;border-bottom:1px solid #514638}
-#sounds .discover-tabs button{background:none;border:0;border-radius:0;color:var(--muted);padding:7px 12px}
-#sounds .discover-tabs button[aria-pressed=true]{color:#efc79f;border-bottom:2px solid #e4b285}
-#collectionStory:not([hidden]){display:grid;gap:8px;grid-template-columns:100px 1fr;align-items:center}
-.angan-cover{min-height:105px;display:grid;place-items:center;background:radial-gradient(ellipse at 28% 25%,#e4ae71 0 8%,#be7f42 9% 14%,transparent 15%),repeating-linear-gradient(90deg,#653b2b 0 12px,#7d4b32 12px 13px,#533028 13px 26px);border:1px solid #b3835e;color:#f7e3bf;font:italic 30px Georgia,serif;box-shadow:inset 0 0 25px #33170c80}
 .collection-copy h3{font:normal 25px Georgia,serif;margin:0;color:#eacaa4}
 .collection-copy p{font-size:12px;line-height:1.45;color:#cfc2af;margin:4px 0}
 .sound-entry{position:relative;min-width:0}
@@ -46,7 +41,6 @@
  .arrangement-mix .track-edit{margin-left:0}
  .monitor{display:none}
  #sounds #collectionStory:not([hidden]){grid-template-columns:67px 1fr}
- .angan-cover{min-height:76px;font-size:22px}
  .collection-copy h3{font-size:20px}
  .collection-copy p{font-size:11px}
  #shapeSound{grid-column:1/-1}

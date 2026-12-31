@@ -1,14 +1,13 @@
 #sounds{width:min(680px,96vw);height:min(690px,94dvh);padding:20px;border:1px solid #5f5140;border-radius:16px;background:var(--panel);color:var(--ink);box-shadow:0 30px 90px #0008}
 #sounds[open]{display:flex;flex-direction:column;gap:12px}
 #sounds::backdrop{background:#0c0b09c9}
-#sounds header,#feelings,#sounds .sources,#sounds .compare,#tryKeys{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#sounds header,#feelings,#sounds .compare,#tryKeys{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #sounds header{justify-content:space-between}
 #sounds h2{font:normal 32px Georgia,serif;letter-spacing:-.04em;margin:4px 0}
 #sounds button,#sounds select{min-height:34px}
 #sounds [hidden]{display:none}
 #feelings button{border-radius:24px;flex:1}
 #feelings [aria-pressed=true],#sounds #keepSound{background:#e2b58d;color:#24190f}
-#source{flex:1;min-width:120px}
 #soundsList{display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow:auto;min-height:0;flex:1;align-content:start;padding:3px}
 #soundsList button{display:grid;gap:4px;text-align:left;white-space:normal;padding:14px;background:#282620;height:auto;border-radius:10px}
 #soundsList button:is(:hover,[aria-pressed=true]){border-color:#deb78e;background:#3c3026}
@@ -29,5 +28,53 @@
  #soundsList{grid-template-columns:1fr}
  #soundsList button{padding:9px}
  #soundsList strong{font-size:18px}
- #sounds .sources,#sounds .compare,#feelings,#tryKeys{gap:3px}
+ #sounds .compare,#feelings,#tryKeys{gap:3px}
 }
+
+/* The library is a shelf, not a flat list of presets. */
+#sounds{width:min(760px,96vw);height:min(720px,94dvh)}
+#sounds #soundBack{align-self:flex-start;min-height:28px;padding:3px 0;border:none;background:none;color:#d5ad87}
+#libraryHome{flex:1;min-height:0;overflow:auto;padding:0 3px 6px;display:grid;align-content:start;gap:17px}
+#libraryHome section h3{font:normal 20px Georgia,serif;margin:0 0 9px;color:var(--ink)}
+#libraryCollections{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#sounds .collection-tile{position:relative;display:flex;min-height:136px;align-items:flex-end;overflow:hidden;text-align:left;padding:12px;border-radius:10px;border:1px solid #ffffff25;white-space:normal}
+.cover-angan{background-color:#684133!important;background-image:linear-gradient(0deg,#271810e8,transparent 83%),radial-gradient(ellipse at 74% 26%,#e2b881 0 11%,#a8673f 12% 28%,transparent 29%),repeating-linear-gradient(90deg,#59392c 0 22px,#714b37 22px 24px,#81583b 24px 42px)!important}
+.cover-ghost{background-color:#333c49!important;background-image:linear-gradient(0deg,#131b2aee,transparent 85%),radial-gradient(ellipse at 75% 8%,#aab2c1 0%,#6c7a8b 15%,#4f5c71 32%,transparent 62%),repeating-linear-gradient(108deg,#242e42 0px,#3c475c 16px,#303b4b 28px)!important}
+.cover-stillroom{background-color:#62523e!important;background-image:linear-gradient(0deg,#292116ed,transparent 90%),radial-gradient(ellipse at 28% 18%,#e0c78e 0%,#b99562 20%,transparent 61%),repeating-linear-gradient(104deg,#62543e,#73654e 22px,#5c4c38 45px)!important}
+#sounds .collection-tile:hover,#sounds .collection-tile:focus-visible{border-color:#edc5a0;filter:brightness(1.13)}
+.cover-text{display:grid;gap:5px;position:relative;color:#f7e9d6}
+.cover-text strong{font:normal 24px/1 Georgia,serif;letter-spacing:-.02em}
+.cover-text small{font:12px/1.3 system-ui,sans-serif;color:#eee0d1}
+#libraryFamilies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#libraryFamilies button{min-height:40px;text-align:left;white-space:normal;padding:9px 11px;background:#282720}
+#libraryFamilies .atmosphere-route{grid-column:1/-1;display:grid;gap:3px;background:#30362e;border-color:#53614d}
+.atmosphere-route small{font-size:11px;color:#c2cbb7}
+#libraryHome #feelings{display:flex;gap:6px}
+#libraryHome #feelings button{flex:0 1 auto;padding:7px 16px}
+.library-tools{display:flex;gap:8px;border-top:1px solid #514637;padding-top:12px;flex-wrap:wrap}
+.library-tools button{background:none;padding:6px 11px}
+#sounds #collectionStory:not([hidden]){display:grid;align-items:center;grid-template-columns:100px 1fr;gap:13px}
+.collection-cover{min-height:95px;border-radius:8px;border:1px solid #ffffff26}
+#sounds #soundsList{padding:2px;scroll-padding-bottom:6px}
+#sounds #soundAudition{flex-shrink:0}
+#sounds #soundAudition[hidden],#sounds #libraryHome[hidden],#sounds #soundsList[hidden]{display:none}
+.library-empty{grid-column:1/-1;color:var(--muted);padding:12px}
+@media(max-width:550px){
+ #sounds{height:min(720px,94dvh)}
+ #libraryHome{gap:13px}
+ #libraryHome section h3{font-size:18px;margin-bottom:6px}
+ #libraryCollections{gap:5px}
+ #sounds .collection-tile{min-height:106px;padding:7px}
+ .cover-text strong{font-size:18px}
+ .cover-text small{font-size:10px}
+ #libraryFamilies{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #libraryFamilies button{padding:6px 8px;min-height:33px}
+ #libraryHome #feelings button{padding:5px 12px}
+ #sounds #collectionStory:not([hidden]){grid-template-columns:67px 1fr;gap:8px}
+ .collection-cover{min-height:76px}
+ #sounds #soundAudition{gap:5px}
+}
+
+#soundsList .sound-group{grid-column:1/-1;font:normal 17px Georgia,serif;color:#d5c3a9;margin:7px 0 0}
+
+#sounds:has(#libraryHome:not([hidden])){height:min(640px,94dvh)}

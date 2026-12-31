@@ -231,7 +231,9 @@ function refreshInstrument(){
   $('#preset').replaceChildren(...Object.keys(bank).map(k=>new Option(P.labels[k],k)),...(atmosphere?[]:[new Option('Custom','custom')]));
   $('#preset').value=preset;
   $('#soundTitleCurrent').textContent=P.labels[preset]||'Custom';
-  $('#collectionCurrent').hidden=instrument!=='harmonium';
+  const collectionName={harmonium:'Angan',ghost:'Ghost Keys','piano-original':'Stillroom'}[instrument];
+  $('#collectionCurrent').hidden=!collectionName;
+  if(collectionName)$('#collectionCurrent').textContent=collectionName+' · explore collection ↗';
   $('#legacyPiano').hidden=instrument!=='piano';
   $('#instrumentChoice').value=instrument;
   $('#instrumentChoice').disabled=atmosphere;
